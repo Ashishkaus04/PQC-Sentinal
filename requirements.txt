@@ -1,0 +1,14 @@
+# Phase 1 — Analysis Engine
+pytest>=8.0
+
+# Only needed to *run/generate* the vulnerable test fixtures realistically;
+# the scanner itself has no dependency on these being installed, since it
+# works purely on the AST (no imports are actually executed).
+cryptography>=42.0
+pycryptodome>=3.20
+rsa>=4.9
+ecdsa>=0.19
+
+# Phase 2+ (not yet used, listed here so the team knows what's coming)
+# oqs                # liboqs Python bindings — patch_agent target library
+# z3-solver           # verification/ — formal equivalence checking
