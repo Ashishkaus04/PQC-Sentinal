@@ -154,3 +154,31 @@ Known limits after round 5:
   `blocked_protocol` answers.
 - A library implies its protocol (coincurve means blockchain) even when the project only borrows the curve.
 - Scores and thresholds (3/4/2, ratio 0.75, a third of the package) were set by hand on v1 to v5.
+
+## Round 6 (2026-12-07): fixes for the v6 gaps, measured on fresh v7
+
+Changes (all general, but designed after seeing v6's errors, so v6 is now tuned-on):
+- A curve library is not a protocol: coincurve/secp256k1 no longer imply `blockchain`. The context
+  now needs a chain-specific library/import, a chain-named path, or chain words (Bitcoin, Ethereum,
+  keccak, base58, BIP/EIP/ERC/NIP numbers...) in the enclosing function or the module docstring.
+- `test_helper` context and rule: dummy/mock/fake/testing paths or "for testing purposes"-style text
+  in the enclosing function or module docstring → change_code (the project controls both ends).
+- Protocol from the import graph: a file with no protocol of its own borrows the family of the files
+  that import it (through re-exporting `__init__.py`, two levels), only if at least 2/3 of them agree
+  and never for an "it depends" family.
+- Families can run over another (`within`): WebRTC over TLS, CMS over X.509, so DTLS/X.509 citations
+  count for the more specific family instead of competing with it.
+- New `webrtc` family (sig no_pq, kex pq_spec_only, fact `webrtc_pq` with source); CMS gains its
+  algorithm RFCs (5753, 3370, 5754, 3560, 5990, 8418, ...) and a case-insensitive "pkcs7".
+- 6 new tests (`tests/test_round6.py`); 66 pass.
+
+| Set | Round 5 | Round 6 | Note |
+|---|---|---|---|
+| v1 to v3 | 232/233 | 232/233 | tuned on |
+| v4 provisional | 17/39 | 13/39 | 4 more signxml findings (`external.py`, imported by the XMLDSig signer) now `spec-no-pq`, like the other 13; same disputed call as round 5 |
+| v5 probe | 32/44, 0 wrong | 32/44, 0 wrong | unchanged |
+| v6 probe | 23/55, 9 wrong | 55/55 | now tuned on: meaningless as accuracy |
+| **v7 probe, frozen, run once** | 44/114, 49 wrong | **48/114 = 42%, 27 needs_review, 39 wrong** | **the honest number** |
+
+Details, per-repo numbers, one labeling error found after the run and the causes of the 39 wrong
+answers: `v7-class-probe/RESULTS.md`.
