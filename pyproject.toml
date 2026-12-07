@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pqc-sentinel"
+dynamic = ["version"]
+description = "Find quantum-vulnerable public-key crypto in Python code and say what it takes to migrate each use."
+readme = "README.md"
+requires-python = ">=3.9"
+# No runtime dependencies: the scanner parses code with the standard library and never imports it.
+dependencies = []
+keywords = ["post-quantum", "cryptography", "pqc", "ml-kem", "ml-dsa", "cbom", "sarif", "static-analysis"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security :: Cryptography",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.optional-dependencies]
+# Runs the fixtures against the real libraries and validates SARIF/CBOM against the schemas.
+test = [
+    "pytest>=8.0",
+    "jsonschema>=4.18",
+    "cryptography>=46.0",
+    "pycryptodome>=3.20",
+    "rsa>=4.9",
+    "ecdsa>=0.19",
+    "pynacl>=1.5",
+    "paramiko>=3.4",
+    "pyjwt>=2.8",
+]
+
+[project.scripts]
+pqc-sentinel = "pqc_sentinel.cli:main"
+
+[tool.setuptools]
+packages = ["pqc_sentinel", "pqc_sentinel.reporters"]
+
+[tool.setuptools.dynamic]
+version = {attr = "pqc_sentinel.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

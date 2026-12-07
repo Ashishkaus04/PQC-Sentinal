@@ -7,3 +7,5 @@ venv/
 *.json
 !docs/*.json
 
+build/
+dist/

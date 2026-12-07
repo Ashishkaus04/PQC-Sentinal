@@ -1,61 +1,209 @@
 # PQC Sentinel
 
-Autonomous agentic system that finds quantum-vulnerable cryptography in real
-codebases, generates verified post-quantum migration patches, and opens
-pull requests — see `PQC_Sentinel_Proposal.docx` for the full project
-proposal and `docs/semester-plan.md` for the week-by-week plan.
+PQC Sentinel finds public-key cryptography in Python code that a large quantum computer
+would break: RSA, DSA, finite-field Diffie-Hellman, ECDSA/ECDH, X25519/X448, Ed25519/Ed448,
+and EC-based PAKEs. For each place the code creates, loads or uses such a key, it says
+**what it would take to migrate**:
 
-## Current status: Phase 1 — Analysis Engine (Person A's workstream)
+| Class | Meaning |
+|---|---|
+| **change your code** | Your code picks the algorithm. You can move to ML-KEM / ML-DSA (or a hybrid) yourself, today. |
+| **upgrade a library** | A dependency picks the algorithm. Upgrade it or turn on its post-quantum option. |
+| **blocked on protocol/peer** | A standard or the other side fixes the algorithm (JWT RS256, WebAuthn, ACME, a blockchain...). Track the standard. |
+| **needs review** | The tool can't tell which protocol this belongs to. It shows its evidence and a best guess. |
+| **already hybrid** | Classical half of a post-quantum hybrid. Nothing to do. |
 
-Working today:
-- `analysis_engine/crypto_registry.py` — data table of classical-crypto APIs
-  across `cryptography`, PyCryptodome, `rsa`, and `ecdsa` libraries.
-- `analysis_engine/crypto_scanner.py` — AST-based scanner with import
-  resolution and simple forward data-flow (finds key generation, then tracks
-  what operations are later performed on that key within the same function).
-- `analysis_engine/cli.py` — run it: `python -m analysis_engine.cli scan <path>`
-- `tests/` — pytest suite + two realistic vulnerable fixture files covering
-  four different crypto libraries.
+Each finding comes with a concrete fix and sources. The library and standards facts behind
+the fixes were last checked on 2026-12-07, and they go stale.
 
-**Known limitations are documented, not hidden — see `docs/LIMITATIONS.md`.**
-The most important one: the harvest-now-decrypt-later "lifetime" scoring is
-currently a filename-based heuristic, and there's a test that proves it gets
-it wrong on purpose, so the fix has a concrete regression target already.
+Outputs: a readable text report, Markdown (for CI job summaries), JSON, **SARIF 2.1.0** for
+GitHub code scanning, and a **CycloneDX 1.6 CBOM** (cryptography bill of materials). It runs
+as a CLI or as a GitHub Action.
+
+It is a static analyzer: it parses your code and never imports or runs it. It needs Python
+3.9+ and nothing else.
 
 ## Quickstart
 
 ```bash
-pip install -r requirements.txt
+pip install .                      # from this folder (not on PyPI yet)
 
-# Scan the bundled example vulnerable files:
-python -m analysis_engine.cli scan tests/fixtures/
-
-# Scan any real repo you've cloned locally:
-python -m analysis_engine.cli scan /path/to/some/repo --json inventory.json
-
-# Run the test suite:
-pytest tests/ -v
+pqc-sentinel scan path/to/project --exclude-tests
 ```
 
-## Repo layout
+You get a summary, then every finding grouped by class and fix. From a run on paramiko:
 
 ```
-analysis_engine/    Person A — crypto detection + risk scoring (Phase 1 focus)
-patch_agent/        Person B — LLM patch-generation agent (Phase 2 focus)
-verification/       Person C — differential testing + formal verification (Phase 2-3 focus)
-delivery/           PR automation (Phase 3 focus)
-tests/               Shared test suite + fixtures
-docs/                Limitations, design notes, semester plan
+SUMMARY: 40 finding(s) in 9 file(s)
+     18  change your code
+     18  blocked on protocol/peer
+      4  already hybrid
+
+[ssh-sig-own] 18 finding(s), fix available now, classifier confidence medium
+  What to do: Add the ssh-mldsa44-ed25519 key type (enabled in OpenSSH 10.6) using cryptography>=51
+  MLDSA44Ed25519PrivateKey. It is still an Internet-Draft and has already changed once, so ship it
+  opt-in and keep classical key types for older peers.
+  - paramiko/ecdsakey.py:227 in sign_ssh_data()
+      ECDSA sign, severity 7, detection high: self.signing_key.sign()
 ```
 
-## Next concrete steps (Phase 1, Weeks 3–5 of the semester plan)
+More:
 
-- [ ] Fix the filename-based lifetime heuristic — replace with real
-      data-flow lifetime classification (Person A)
-- [ ] Add inter-procedural taint tracking across function boundaries (Person A)
-- [ ] Stand up `patch_agent/` scaffolding: sandboxed Docker exec + a first
-      generate→compile→fix loop against a single toy function (Person B)
-- [ ] Stand up `verification/` skeleton: define the differential-testing
-      "equivalence oracle" for a toy RSA→ML-KEM swap (Person C)
-- [ ] Run the scanner against 2–3 real cloned OSS repos and eyeball the
-      output for false positives/negatives before trusting the numbers
+```bash
+# Everything at once: JSON, SARIF, CBOM and Markdown next to the text report
+pqc-sentinel scan . --exclude-tests --json report.json --sarif report.sarif \
+    --cbom cbom.cdx.json --markdown summary.md
+
+# One format to stdout (text, markdown, json, sarif, cbom)
+pqc-sentinel scan . --format sarif > report.sarif
+
+# Hide heuristic findings (three-argument pow(), runtime JWT algorithms, unknown libraries)
+pqc-sentinel scan . --min-confidence medium
+```
+
+Run it from the repository root (or pass `--root`) so paths in SARIF and the CBOM are
+relative to the repository. Use the newest Python you can: the scanner parses code with the
+Python it runs on, so Python 3.9 can't read `match` statements, for example. Files it can't
+parse are listed as warnings, never skipped silently.
+
+## Using it in CI
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Scan finished and nothing matched `--fail-on` (the default, `--fail-on none`, never fails) |
+| 1 | At least one finding matched `--fail-on` |
+| 2 | Error: bad arguments, a path that doesn't exist, an unreadable baseline, or an output that couldn't be written |
+
+`--fail-on` takes class names separated by commas, plus `actionable` (change_code and
+upgrade_library) and `any` (everything except already_hybrid). `--fail-min-severity N`
+ignores findings below severity N, on a 1 to 10 scale. For example, generating an RSA key
+that protects long-lived data is 10, and verifying an Ed25519 signature is 5.
+
+### Only fail on new findings
+
+Most codebases start with findings nobody can fix this week. Save a report once and compare
+against it:
+
+```bash
+pqc-sentinel scan . --exclude-tests -q --json .pqc-sentinel-baseline.json   # commit this file
+pqc-sentinel scan . --exclude-tests --fail-on actionable --baseline .pqc-sentinel-baseline.json
+```
+
+Findings are matched by a fingerprint of file, enclosing function, call, algorithm and
+operation, not by line number, so edits elsewhere in a file don't make old findings look new.
+Moving or renaming the function does.
+
+### GitHub Action
+
+`action.yml` in this folder is a composite action. It installs the scanner in its own
+virtualenv, writes SARIF, CBOM, JSON and Markdown into `pqc-sentinel-results/`, puts the
+Markdown on the job summary, uploads the SARIF to code scanning, and only then fails the job
+if `fail-on` matched, so the alerts are uploaded either way. A workflow ready to copy is in
+[`examples/pqc-sentinel.yml`](examples/pqc-sentinel.yml):
+
+```yaml
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+steps:
+  - uses: actions/checkout@v7
+  - uses: OWNER/pqc-sentinel@v0        # wherever the action ends up published
+    with:
+      path: .
+      fail-on: none                    # start report-only; later, e.g. "actionable"
+```
+
+Inputs: `path`, `exclude-tests` (default true), `min-confidence`, `fail-on`,
+`fail-min-severity`, `baseline`, `upload-sarif` (default true), `sarif-category`,
+`output-dir`, `python-version` (default 3.13; empty uses the runner's Python). Outputs:
+`findings`, `actionable`, `exit-code`, `sarif-file`, `cbom-file`, `json-file`.
+
+Good to know:
+- Code scanning on private repositories needs GitHub Code Security.
+- In SARIF, "change your code" and "upgrade a library" are warnings with a security severity.
+  "Blocked" and "needs review" are notes without one, so they don't show up as critical
+  security alerts. "Already hybrid" is not reported.
+- The action runs on Linux and macOS runners, not Windows.
+- `.github/workflows/ci.yml` tests the package and runs the action on the bundled fixtures.
+
+## How accurate is it?
+
+It was measured on hand-labeled open-source repositories (see `../ground-truth/`). The only
+numbers that mean much are the **first run on repositories the tool had never been tuned
+on**. Every set was tuned on afterwards, and on those it now scores near 100%, which says
+little.
+
+**Finding the crypto** (detection), first untuned run per round:
+
+| Set | Repos | Recall | Precision |
+|---|---|---|---|
+| v2 held-out | fido2, securesystemslib, simplejwt, bit, ssh-audit, acme-tiny | 53.5% (46/86) | 93.2% |
+| v3 fresh | trustme, josepy, msal, eth-account | 65.4% (17/26) | 100% |
+| v4 fresh | python-nostr, pywebpush, python-keycloak, signxml | 100% (39/39) | 86.7% |
+
+Read v4 with care: the same person labeled those repos and then wrote the fallback for unknown
+libraries, so it is optimistic. The pattern behind the low runs: on libraries the registry
+knows (pyca/cryptography especially, 96% on v2) the data flow analysis works, and on a
+library it had never seen, recall was 0%. A low-confidence fallback for unknown libraries now
+exists, but it has only been measured on v4.
+
+**Classifying the migration** is the weak part. On four unseen repos (eciespy, aiortc,
+python-x3dh, pyHanko), the current classifier got 23 of 55 right (42%), said "needs review"
+for 23, and was wrong for 9. When it commits to an answer it is right 72% of the time. The
+hard part is telling which protocol a key belongs to. Most of the "needs review" cases were
+standards missing from its table.
+
+So treat the inventory as a good starting point that misses things in unfamiliar libraries,
+and treat the migration class as a suggestion to check, not a verdict.
+
+## Known limits
+
+The full list is in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The main ones:
+
+- Python only. Crypto in C extensions, other languages, config files, or TLS inside HTTP
+  clients is out of scope.
+- Keys reached through `getattr`, plugin registries, `**kwargs` or code generated at runtime
+  are not followed.
+- The algorithm is often `ANY` when a generic loader (`load_pem_private_key`) reads a key and
+  nothing in the code pins down its type.
+- Only what you scan together is "the project". Scan the whole repository, not single files.
+- "Already hybrid" is a heuristic: a classical key exchange next to ML-KEM. It does not check
+  that the two secrets are actually combined.
+- The CBOM lists algorithms, with every call site as evidence, and the libraries that provide
+  them. It doesn't yet export keys or certificates as related crypto material, key sizes, or
+  curves the scanner can't resolve.
+- Facts about libraries and standards are dated 2026-12-07 and will go stale.
+
+## Development
+
+```bash
+pip install -e ".[test]"
+pytest              # some tests run the fixtures against the real crypto libraries
+
+# Score detection against the ground truth (clone the repos first, see ../ground-truth/README.md)
+python ../ground-truth/evaluate.py --labels ../ground-truth/labels.yaml --repos-dir ~/gt-repos --scanner-root .
+```
+
+Layout:
+
+```
+pqc_sentinel/
+  crypto_registry.py, crypto_registry_extra.py   which library calls create, load or use keys (data)
+  crypto_scanner.py         whole-project data flow analysis over the AST
+  migration_rules.py        dated facts, protocol contexts and ordered rules (data)
+  protocol_specs.py, protocol_attribution.py     which protocol a finding belongs to
+  migration_classifier.py   applies the rules to each finding
+  report.py                 report model, fingerprints, baseline
+  reporters/                text, markdown, sarif, cbom
+  cli.py                    the pqc-sentinel command
+action.yml                  GitHub Action
+examples/                   workflow to copy
+tests/                      pytest suite, runnable fixtures, SARIF and CycloneDX schemas
+docs/LIMITATIONS.md
+```
+
+The Python package was called `analysis_engine` before it became installable. Older result
+files in `../ground-truth/` use that name.

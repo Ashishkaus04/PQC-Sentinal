@@ -1,0 +1,139 @@
+name: PQC Sentinel
+description: Find quantum-vulnerable public-key crypto in Python code, classify how to migrate it, and upload the results to GitHub code scanning.
+author: PQC Sentinel
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  path:
+    description: Files or directories to scan, space-separated, relative to the repository root. Scanned together as one project.
+    default: "."
+  exclude-tests:
+    description: Skip tests/, test_*.py, *_test.py and conftest.py.
+    default: "true"
+  min-confidence:
+    description: Drop findings below this detection confidence (low, medium, high). "low" includes heuristics such as three-argument pow().
+    default: "low"
+  fail-on:
+    description: >-
+      Comma-separated migration classes that fail the job: change_code, upgrade_library,
+      blocked_protocol, needs_review, actionable (= change_code,upgrade_library), any, or none.
+      Default none: report only.
+    default: "none"
+  fail-min-severity:
+    description: Only findings with severity >= this (1-10) count for fail-on.
+    default: "1"
+  baseline:
+    description: Path to a JSON report from an earlier run (pqc-sentinel --json). Findings already in it never fail the job and are marked unchanged in SARIF.
+    default: ""
+  upload-sarif:
+    description: "Upload SARIF to GitHub code scanning (needs security-events: write; private repos need GitHub Code Security)."
+    default: "true"
+  sarif-category:
+    description: Code scanning category, so these alerts don't replace other tools' alerts.
+    default: "pqc-sentinel"
+  output-dir:
+    description: Where to write pqc-sentinel.sarif, pqc-sentinel.cdx.json (CBOM), pqc-sentinel.json and pqc-sentinel.md.
+    default: "pqc-sentinel-results"
+  python-version:
+    description: Python used to run the scanner. Its parser decides which syntax can be read, so use the newest your code needs. Empty = use the runner's python3.
+    default: "3.13"
+
+outputs:
+  findings:
+    description: Number of findings.
+    value: ${{ steps.scan.outputs.findings }}
+  actionable:
+    description: Findings classed change_code or upgrade_library.
+    value: ${{ steps.scan.outputs.actionable }}
+  exit-code:
+    description: pqc-sentinel exit code (0 ok, 1 fail-on matched, 2 error).
+    value: ${{ steps.scan.outputs.exit-code }}
+  sarif-file:
+    description: Path of the SARIF file.
+    value: ${{ steps.scan.outputs.sarif-file }}
+  cbom-file:
+    description: Path of the CycloneDX 1.6 CBOM.
+    value: ${{ steps.scan.outputs.cbom-file }}
+  json-file:
+    description: Path of the full JSON report (use it as a baseline later).
+    value: ${{ steps.scan.outputs.json-file }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      if: inputs.python-version != ''
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install PQC Sentinel
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        PY=python; command -v python >/dev/null || PY=python3
+        "$PY" -m venv "$RUNNER_TEMP/pqc-sentinel-venv"
+        "$RUNNER_TEMP/pqc-sentinel-venv/bin/python" -m pip install --quiet --disable-pip-version-check "$ACTION_PATH"
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        IN_PATH: ${{ inputs.path }}
+        IN_EXCLUDE_TESTS: ${{ inputs.exclude-tests }}
+        IN_MIN_CONFIDENCE: ${{ inputs.min-confidence }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_FAIL_MIN_SEVERITY: ${{ inputs.fail-min-severity }}
+        IN_BASELINE: ${{ inputs.baseline }}
+        IN_OUTPUT_DIR: ${{ inputs.output-dir }}
+      run: |
+        set +e
+        out="$IN_OUTPUT_DIR"
+        mkdir -p "$out"
+        read -ra paths <<< "$IN_PATH"
+        args=(scan "${paths[@]}" --root "$GITHUB_WORKSPACE"
+              --min-confidence "$IN_MIN_CONFIDENCE"
+              --fail-on "$IN_FAIL_ON" --fail-min-severity "$IN_FAIL_MIN_SEVERITY"
+              --json "$out/pqc-sentinel.json" --sarif "$out/pqc-sentinel.sarif"
+              --cbom "$out/pqc-sentinel.cdx.json" --markdown "$out/pqc-sentinel.md")
+        [ "$IN_EXCLUDE_TESTS" = "true" ] && args+=(--exclude-tests)
+        [ -n "$IN_BASELINE" ] && args+=(--baseline "$IN_BASELINE")
+        "$RUNNER_TEMP/pqc-sentinel-venv/bin/pqc-sentinel" "${args[@]}"
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ "$code" -ge 2 ]; then
+          echo "::error title=PQC Sentinel::scan failed (exit $code), see the log above"
+          exit "$code"
+        fi
+        [ -f "$out/pqc-sentinel.md" ] && cat "$out/pqc-sentinel.md" >> "$GITHUB_STEP_SUMMARY"
+        "$RUNNER_TEMP/pqc-sentinel-venv/bin/python" - "$out/pqc-sentinel.json" >> "$GITHUB_OUTPUT" <<'PY'
+        import json, sys
+        d = json.load(open(sys.argv[1]))
+        c = d["summary"]["by_class"]
+        print(f"findings={d['summary']['findings']}")
+        print(f"actionable={c.get('change_code', 0) + c.get('upgrade_library', 0)}")
+        PY
+        {
+          echo "sarif-file=$out/pqc-sentinel.sarif"
+          echo "cbom-file=$out/pqc-sentinel.cdx.json"
+          echo "json-file=$out/pqc-sentinel.json"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Upload SARIF to code scanning
+      if: inputs.upload-sarif == 'true' && steps.scan.outputs.sarif-file != ''
+      uses: github/codeql-action/upload-sarif@v4
+      with:
+        sarif_file: ${{ steps.scan.outputs.sarif-file }}
+        category: ${{ inputs.sarif-category }}
+
+    - name: Enforce fail-on
+      if: steps.scan.outputs.exit-code == '1'
+      shell: bash
+      env:
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        echo "::error title=PQC Sentinel::findings matched fail-on=$IN_FAIL_ON (see the job summary and code scanning alerts)"
+        exit 1

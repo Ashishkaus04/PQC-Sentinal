@@ -1,0 +1,228 @@
+"""
+Stage 3: tag each scanner finding with a migration class and a concrete remediation.
+
+All decisions are data in migration_rules.py; this module only computes the signals
+(imports, paths, source text, project flags) and walks the rules in order.
+
+    from pqc_sentinel.migration_classifier import classify_findings
+    result = scan_project(paths)
+    for f, c in classify_findings(result.findings):
+        print(f.file, f.line, c.migration_class, c.fix)
+"""
+
+import ast
+import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+from pqc_sentinel import migration_rules as R
+from pqc_sentinel import protocol_specs as S
+from pqc_sentinel.protocol_attribution import Attributor
+from pqc_sentinel.crypto_scanner import read_source
+
+
+@dataclass
+class Classification:
+    migration_class: str
+    rule: str
+    fix: str
+    ready: bool
+    confidence: str
+    contexts: list = field(default_factory=list)
+    sources: list = field(default_factory=list)
+    protocol: str = ""          # attributed protocol family, if any
+    protocol_evidence: list = field(default_factory=list)
+    best_guess: str = ""        # for needs_review: the class the next rule would give
+
+    def to_dict(self):
+        return {"migration_class": self.migration_class, "migration_rule": self.rule,
+                "remediation": self.fix, "remediation_ready": self.ready,
+                "classification_confidence": self.confidence, "contexts": self.contexts,
+                "sources": self.sources, "protocol": self.protocol,
+                "protocol_evidence": self.protocol_evidence, "best_guess": self.best_guess}
+
+
+def _canon_lib(lib: str) -> str:
+    return R.LIBRARY_ALIASES.get(lib, lib)
+
+
+@dataclass
+class _FileInfo:
+    path: str
+    text: str
+    imports: set
+
+
+def _imports_of(tree) -> set:
+    out = set()
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Import):
+            out |= {a.name for a in n.names}
+        elif isinstance(n, ast.ImportFrom) and n.module and not n.level:
+            out.add(n.module)
+            out |= {f"{n.module}.{a.name}" for a in n.names}
+    return out
+
+
+def _under(mods, prefixes) -> bool:
+    return any(m == p or m.startswith(p + ".") for m in mods for p in prefixes)
+
+
+class ProjectContext:
+    """Per-file and per-project signals for the files the findings live in.
+
+    `files` should be every file that was scanned (so project-wide signals see them all);
+    files only named by findings are read on demand.
+    """
+
+    def __init__(self, files=()):
+        self.files = {}
+        self.attributor = Attributor(self.files)
+        for p in files:
+            self._load(str(p))
+
+    def _load(self, path):
+        if path not in self.files:
+            try:
+                text = read_source(path)
+                imports = _imports_of(ast.parse(text))
+            except Exception:
+                text, imports = "", set()
+            self.files[path] = _FileInfo(path, text, imports)
+            self._project_cache = None
+        return self.files[path]
+
+    def project(self):
+        if getattr(self, "_project_cache", None) is None:
+            imports = set().union(*(f.imports for f in self.files.values())) if self.files else set()
+            flags = {k for k, rx in R.PROJECT_FLAGS.items()
+                     if any(re.search(rx, f.text) for f in self.files.values())}
+            self._project_cache = (imports, flags)
+        return self._project_cache
+
+    def contexts_for(self, finding) -> list:
+        fi = self._load(finding.file)
+        p_imports, _ = self.project()
+        lib = _canon_lib(finding.library)
+        on = []
+        for name, sig in R.CONTEXTS.items():
+            if (lib in sig.get("library", ()) or
+                    _under(fi.imports, sig.get("file_import", ())) or
+                    _under(p_imports, sig.get("project_import", ())) or
+                    ("path" in sig and re.search(sig["path"], fi.path.replace("\\", "/"))) or
+                    ("file_text" in sig and _search(sig["file_text"], fi.text)) or
+                    ("project_text" in sig and any(_search(sig["project_text"], f.text)
+                                                   for f in self.files.values()))):
+                on.append(name)
+        return on
+
+
+@lru_cache(maxsize=None)
+def _rx(pattern):
+    return re.compile(pattern)
+
+
+def _search(pattern, text):
+    return _rx(pattern).search(text) is not None
+
+
+def _matches(when, *, finding, lib, kind, contexts, flags, attr=None) -> bool:
+    attr = attr or {}
+    if "spec_status" in when and attr.get("spec_status") not in when["spec_status"]:
+        return False
+    if "spec_conflict" in when and bool(attr.get("spec_conflict")) != when["spec_conflict"]:
+        return False
+    if "interop" in when and bool(attr.get("interop")) != when["interop"]:
+        return False
+    if "unknown_dominant" in when and bool(attr.get("unknown_dominant")) != when["unknown_dominant"]:
+        return False
+    if "hybrid" in when and bool(finding.hybrid) != when["hybrid"]:
+        return False
+    if "context" in when and not set(when["context"]) & set(contexts):
+        return False
+    if "context_all" in when and not set(when["context_all"]) <= set(contexts):
+        return False
+    if "not_context" in when and set(when["not_context"]) & set(contexts):
+        return False
+    if "library_in" in when and lib not in when["library_in"]:
+        return False
+    if "library_kind" in when:
+        want = when["library_kind"]
+        if kind not in (want if isinstance(want, list) else [want]):
+            return False
+    if "operation_in" in when and finding.operation not in when["operation_in"]:
+        return False
+    if "algorithm_in" in when and finding.algorithm.value not in when["algorithm_in"]:
+        return False
+    if "algorithm_not_in" in when and finding.algorithm.value in when["algorithm_not_in"]:
+        return False
+    if "project_flag" in when and not set(when["project_flag"]) <= flags:
+        return False
+    return True
+
+
+KEX_OPS = ("key_exchange", "encrypt", "decrypt")
+
+
+def _strong_interop(a) -> bool:
+    """Generic evidence that the code implements an interoperable format/protocol the spec table
+    doesn't know: it (or its package) cites an uncatalogued standard, or it has an algorithm
+    identifier table plus one more independent signal (wire encoding, network code)."""
+    if any(e.startswith(("cites", "package:")) for e in a.interop):
+        return True                  # an uncatalogued standard, in the file or its package
+    return any(e.startswith("algorithm table") for e in a.interop) and len(a.interop) >= 2
+
+
+def classify(finding, ctx: ProjectContext) -> Classification:
+    lib = _canon_lib(finding.library)
+    if lib in R.PRIMITIVE_LIBS:
+        kind = "primitive"
+    elif lib and getattr(finding, "evidence", "") != "fallback":
+        kind = "protocol"
+    elif lib:
+        kind = "unknown-lib"     # structural fallback: a package the registry doesn't model
+    else:
+        kind = "unknown"
+    contexts = ctx.contexts_for(finding)
+    _, flags = ctx.project()
+    a = ctx.attributor.attribute(finding.file, finding.line, lib)
+    is_kex = finding.algorithm.value in R.KEX_ALGS or finding.operation in KEX_OPS
+    status = a.status(is_kex)
+    attr = {"spec_status": status, "spec_conflict": bool(a.conflict),
+            "interop": _strong_interop(a),
+            "unknown_dominant": a.unknown_dominant}
+    if a.family:
+        contexts = contexts + [f"spec:{a.family}"]
+    if attr["interop"]:
+        contexts = contexts + ["interop"]
+    fam = S.SPEC_FAMILIES.get(a.family, {})
+    fills = {"family": a.family or "", "conflict": a.conflict,
+             "family_fix": fam.get("fix", {}).get(status, "") if isinstance(fam.get("fix"), dict) else "",
+             "interop": "; ".join(a.interop)}
+    hit = guess = None
+    for rule in R.RULES:
+        if _matches(rule["when"], finding=finding, lib=lib, kind=kind, contexts=contexts, flags=flags, attr=attr):
+            if hit is None:
+                hit = rule
+                if rule["class"] != "needs_review":
+                    break
+            elif rule["class"] != "needs_review":
+                guess = rule
+                break
+    if hit is None:
+        raise AssertionError("RULES must end with a catch-all rule")
+    sources = []
+    for fid in hit["facts"] + (fam.get("facts", []) if hit["id"].startswith("spec-") else []):
+        sources += R.FACTS[fid]["sources"]
+    return Classification(hit["class"], hit["id"], hit["fix"].format(**fills), hit["ready"], hit["confidence"],
+                          contexts, list(dict.fromkeys(sources)), protocol=a.family or "",
+                          protocol_evidence=a.evidence + (["also " + a.conflict] if a.conflict else []),
+                          best_guess=guess["class"] if guess else "")
+
+
+def classify_findings(findings, files=()):
+    """[(finding, Classification)] for scanner findings. Pass the scanned file list as
+    `files` so project-wide signals (imports, PQ already present) see every file."""
+    ctx = ProjectContext(files or sorted({f.file for f in findings}))
+    return [(f, classify(f, ctx)) for f in findings]

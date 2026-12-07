@@ -1,0 +1,45 @@
+# CI for PQC Sentinel itself: unit tests on the oldest and newest supported Python,
+# then the action run against the bundled fixtures (SARIF upload off, it is a self-test).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[test]"
+      - run: python -m pytest -q
+
+  action-self-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the action on the fixtures
+        id: pqc
+        uses: ./
+        with:
+          path: tests/fixtures
+          exclude-tests: "false"
+          upload-sarif: "false"
+          fail-on: none
+      - name: Check outputs
+        env:
+          FINDINGS: ${{ steps.pqc.outputs.findings }}
+          SARIF: ${{ steps.pqc.outputs.sarif-file }}
+          CBOM: ${{ steps.pqc.outputs.cbom-file }}
+        run: |
+          test "$FINDINGS" -gt 0
+          test -s "$SARIF" && test -s "$CBOM"

@@ -1,18 +1,24 @@
-"""Sample vulnerable module using PyCryptodome for wallet-style encryption —
-this is the kind of ECDSA/RSA usage the harvest-now-decrypt-later threat
-model cares about most, since wallet keys are long-lived and high-value."""
+"""Wallet-style code on PyCryptodome and the `ecdsa` package: long-lived keys,
+RSA-OAEP encrypted seed backup, ECDSA transaction signatures."""
 
-from Crypto.PublicKey import RSA as RSAKey
 import ecdsa
+from Crypto.Cipher import PKCS1_OAEP
+from Crypto.PublicKey import RSA as RSAKey
 
 
-def create_wallet_keypair():
+def backup_wallet_seed(seed: bytes) -> tuple[bytes, bytes]:
     key = RSAKey.generate(2048)
-    encrypted_backup = key.encrypt(b"seed-phrase-placeholder", 32)
-    return encrypted_backup
+    cipher = PKCS1_OAEP.new(key.publickey())
+    encrypted_backup = cipher.encrypt(seed)
+    return key.export_key(), encrypted_backup
 
 
-def sign_transaction(tx_bytes: bytes):
-    signing_key = ecdsa.SigningKey.generate()
+def restore_wallet_seed(pem: bytes, encrypted_backup: bytes) -> bytes:
+    key = RSAKey.import_key(pem)
+    return PKCS1_OAEP.new(key).decrypt(encrypted_backup)
+
+
+def sign_transaction(tx_bytes: bytes) -> bytes:
+    signing_key = ecdsa.SigningKey.generate(curve=ecdsa.SECP256k1)
     signature = signing_key.sign(tx_bytes)
     return signature

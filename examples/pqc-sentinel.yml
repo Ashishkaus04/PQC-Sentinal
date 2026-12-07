@@ -1,0 +1,42 @@
+# Copy to .github/workflows/pqc-sentinel.yml in the repository you want to scan.
+# Replace OWNER/pqc-sentinel@v0 with wherever the action is published.
+name: PQC Sentinel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"   # weekly: library and standards facts change over time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write   # upload SARIF to code scanning
+  actions: read            # needed by upload-sarif on private repositories
+
+jobs:
+  pqc-sentinel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Scan for quantum-vulnerable crypto
+        id: pqc
+        uses: OWNER/pqc-sentinel@v0
+        with:
+          path: .
+          exclude-tests: "true"
+          # Report only to start with. Once you have looked at the results, fail on new,
+          # fixable findings, for example:
+          #   fail-on: actionable
+          #   fail-min-severity: "7"
+          #   baseline: .pqc-sentinel-baseline.json   # commit a JSON report from a clean run
+          fail-on: none
+
+      - name: Keep the CBOM and reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pqc-sentinel-results
+          path: pqc-sentinel-results/
