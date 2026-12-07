@@ -1,0 +1,475 @@
+{
+  "findings": [
+    {
+      "repo": "python-nostr",
+      "file": "nostr/event.py",
+      "line": 78,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "secp256k1.PublicKey",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/event.py",
+      "line": 79,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "pub_key.schnorr_verify()",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/key.py",
+      "line": 26,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "secp256k1.PublicKey",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/key.py",
+      "line": 27,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "pk.schnorr_verify()",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/key.py",
+      "line": 44,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "secp256k1.PrivateKey",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/key.py",
+      "line": 62,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "secp256k1.PrivateKey",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/key.py",
+      "line": 66,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "secp256k1.PublicKey",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/key.py",
+      "line": 67,
+      "algorithm": "ECDH",
+      "category": "key_exchange",
+      "call": "pk.ecdh()",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/key.py",
+      "line": 101,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "secp256k1.PrivateKey",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-nostr",
+      "file": "nostr/key.py",
+      "line": 102,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "sk.schnorr_sign()",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 244,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 252,
+      "algorithm": "ECDSA",
+      "category": "encryption",
+      "call": "http_ece.encrypt",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 264,
+      "algorithm": "ECDSA",
+      "category": "encryption",
+      "call": "http_ece.encrypt",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 506,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "py_vapid.Vapid.from_file",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 510,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "py_vapid.Vapid.from_string",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 513,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "vv.sign()",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 631,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "py_vapid.Vapid.from_file",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 635,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "py_vapid.Vapid.from_string",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "pywebpush",
+      "file": "pywebpush/__init__.py",
+      "line": 638,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "vv.sign()",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-keycloak",
+      "file": "src/keycloak/keycloak_openid.py",
+      "line": 796,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "jwcrypto.jwk.JWK",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "python-keycloak",
+      "file": "src/keycloak/keycloak_openid.py",
+      "line": 1658,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "jwcrypto.jwk.JWK",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/external.py",
+      "line": 140,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "self._public_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/external.py",
+      "line": 143,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "self._public_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/external.py",
+      "line": 145,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "self._public_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/external.py",
+      "line": 147,
+      "algorithm": "DSA",
+      "category": "verification",
+      "call": "self._public_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/external.py",
+      "line": 149,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "self._public_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/signer.py",
+      "line": 248,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "certificate.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/signer.py",
+      "line": 267,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/signer.py",
+      "line": 311,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signing_settings.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/signer.py",
+      "line": 315,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signing_settings.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/signer.py",
+      "line": 319,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signing_settings.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/signer.py",
+      "line": 321,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signing_settings.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/signer.py",
+      "line": 325,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signing_settings.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/signer.py",
+      "line": 329,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signing_settings.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 168,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 170,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "signing_certificate.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 179,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 198,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ecpn.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 202,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 211,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "dsapn.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 216,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 222,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(e=exponent, n=modulus).public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 229,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 385,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "signing_cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 400,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "signing_cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/verifier.py",
+      "line": 829,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "signxml",
+      "file": "signxml/xades/xades.py",
+      "line": 331,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    }
+  ],
+  "errors": []
+}

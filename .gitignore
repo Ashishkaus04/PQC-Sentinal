@@ -9,3 +9,6 @@ venv/
 
 build/
 dist/
+
+# Recorded scanner findings re-scored by ground-truth/evaluate.py
+!ground-truth/**/*.json

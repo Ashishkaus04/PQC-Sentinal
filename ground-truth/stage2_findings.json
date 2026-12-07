@@ -1,0 +1,1053 @@
+{
+  "findings": [
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 333,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 544,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_public_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 548,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 555,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 672,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "numbers.private_key()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 675,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "RSAPublicNumbers(from_base64url_uint(obj['e']), from_base....public_key()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 683,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "key.sign()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 688,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 744,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_public_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 746,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 757,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 766,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "key.sign()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 782,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "public_key.verify()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 901,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "public_numbers.public_key()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 909,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "EllipticCurvePrivateNumbers(int.from_bytes(d, byteorder='....private_key()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 919,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "key.sign()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 931,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 976,
+      "algorithm": "EdDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 978,
+      "algorithm": "EdDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 980,
+      "algorithm": "EdDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_public_key"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 999,
+      "algorithm": "EdDSA",
+      "category": "signing",
+      "call": "key.sign()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 1023,
+      "algorithm": "EdDSA",
+      "category": "verification",
+      "call": "public_key.verify()"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 1109,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 1110,
+      "algorithm": "Ed448",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed448.Ed448PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 1114,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.from_private_bytes"
+    },
+    {
+      "repo": "pyjwt",
+      "file": "jwt/algorithms.py",
+      "line": 1116,
+      "algorithm": "Ed448",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed448.Ed448PrivateKey.from_private_bytes"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ecdsakey.py",
+      "line": 169,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ecdsakey.py",
+      "line": 227,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "self.signing_key.sign()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ecdsakey.py",
+      "line": 243,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "self.verifying_key.verify()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ecdsakey.py",
+      "line": 270,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ecdsakey.py",
+      "line": 287,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ecdsakey.py",
+      "line": 307,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.derive_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ed25519key.py",
+      "line": 58,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "nacl.signing.VerifyKey"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ed25519key.py",
+      "line": 151,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "nacl.signing.SigningKey"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ed25519key.py",
+      "line": 204,
+      "algorithm": "Ed25519",
+      "category": "signing",
+      "call": "self._signing_key.sign()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ed25519key.py",
+      "line": 212,
+      "algorithm": "Ed25519",
+      "category": "verification",
+      "call": "self._verifying_key.verify()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_curve25519.py",
+      "line": 30,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_curve25519.py",
+      "line": 37,
+      "algorithm": "X25519",
+      "category": "key_exchange",
+      "call": "self.key.exchange()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_curve25519.py",
+      "line": 45,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_curve25519.py",
+      "line": 71,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_curve25519.py",
+      "line": 109,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_ecdh_nist.py",
+      "line": 59,
+      "algorithm": "ECDH",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_ecdh_nist.py",
+      "line": 67,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_ecdh_nist.py",
+      "line": 71,
+      "algorithm": "ECDH",
+      "category": "key_exchange",
+      "call": "self.P.exchange()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_ecdh_nist.py",
+      "line": 113,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_ecdh_nist.py",
+      "line": 117,
+      "algorithm": "ECDH",
+      "category": "key_exchange",
+      "call": "self.P.exchange()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_gex.py",
+      "line": 201,
+      "algorithm": "DH",
+      "category": "key_generation",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_gex.py",
+      "line": 213,
+      "algorithm": "DH",
+      "category": "key_generation",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_gex.py",
+      "line": 214,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_gex.py",
+      "line": 257,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_group14.py",
+      "line": 58,
+      "algorithm": "DH",
+      "category": "key_generation",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_group14.py",
+      "line": 62,
+      "algorithm": "DH",
+      "category": "key_generation",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_group14.py",
+      "line": 103,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_group14.py",
+      "line": 126,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_mlkem.py",
+      "line": 76,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_mlkem.py",
+      "line": 84,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_mlkem.py",
+      "line": 111,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/kex_mlkem.py",
+      "line": 112,
+      "algorithm": "X25519",
+      "category": "key_exchange",
+      "call": "self.x25519_key.exchange()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/pkey.py",
+      "line": 219,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/pkey.py",
+      "line": 224,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/rsakey.py",
+      "line": 79,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(e=msg.get_mpint(), n=msg.get_mpint()).public_key()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/rsakey.py",
+      "line": 142,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "self.key.sign()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/rsakey.py",
+      "line": 171,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/rsakey.py",
+      "line": 189,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/rsakey.py",
+      "line": 208,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/rsakey.py",
+      "line": 216,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPrivateNumbers(p=p, q=q, d=d, dmp1=d % (p - 1), dm....private_key()"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_cryptography_rsa.py",
+      "line": 54,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "self._pubkey.verify()"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_cryptography_rsa.py",
+      "line": 80,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cert.public_key()"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_cryptography_rsa.py",
+      "line": 83,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_cryptography_rsa.py",
+      "line": 112,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "self._key.sign()"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_cryptography_rsa.py",
+      "line": 133,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_cryptography_rsa.py",
+      "line": 150,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_python_rsa.py",
+      "line": 94,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "rsa.pkcs1.verify"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_python_rsa.py",
+      "line": 125,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PublicKey.load_pkcs1"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_python_rsa.py",
+      "line": 127,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PublicKey.load_pkcs1"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_python_rsa.py",
+      "line": 162,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "rsa.pkcs1.sign"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_python_rsa.py",
+      "line": 186,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.key.PrivateKey.load_pkcs1"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/_python_rsa.py",
+      "line": 193,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.key.PrivateKey.load_pkcs1"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/es.py",
+      "line": 98,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "self._pubkey.verify()"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/es.py",
+      "line": 124,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cert.public_key()"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/es.py",
+      "line": 127,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/es.py",
+      "line": 170,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "self._key.sign()"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/es.py",
+      "line": 199,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "google-auth",
+      "file": "google/auth/crypt/es.py",
+      "line": 220,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/helpers/decoded_public_key_to_cryptography.py",
+      "line": 55,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "EllipticCurvePublicNumbers(x, y, curve).public_key()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/helpers/decoded_public_key_to_cryptography.py",
+      "line": 66,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "RSAPublicNumbers(e, n).public_key()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/helpers/decoded_public_key_to_cryptography.py",
+      "line": 79,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/helpers/verify_signature.py",
+      "line": 45,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "public_key.verify()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/helpers/verify_signature.py",
+      "line": 48,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "public_key.verify()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/helpers/verify_signature.py",
+      "line": 51,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "public_key.verify()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/helpers/verify_signature.py",
+      "line": 60,
+      "algorithm": "Ed25519",
+      "category": "verification",
+      "call": "public_key.verify()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/registration/formats/android_key.py",
+      "line": 125,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "attestation_cert.get_pubkey()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/registration/formats/android_safetynet.py",
+      "line": 182,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "attestation_cert.public_key()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/registration/formats/apple.py",
+      "line": 102,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "attestation_cert.public_key()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/registration/formats/fido_u2f.py",
+      "line": 76,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "leaf_cert.public_key()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/registration/formats/packed.py",
+      "line": 67,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "attestation_cert.public_key()"
+    },
+    {
+      "repo": "py_webauthn",
+      "file": "webauthn/registration/formats/tpm.py",
+      "line": 192,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "attestation_cert.public_key()"
+    },
+    {
+      "repo": "httpsig",
+      "file": "httpsig/sign.py",
+      "line": 35,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "Crypto.PublicKey.RSA.importKey"
+    },
+    {
+      "repo": "httpsig",
+      "file": "httpsig/sign.py",
+      "line": 54,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "self._rsa.sign()"
+    },
+    {
+      "repo": "httpsig",
+      "file": "httpsig/verify.py",
+      "line": 33,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "self._rsa.verify()"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/account.py",
+      "line": 220,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "josepy.JWK.json_loads"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/client.py",
+      "line": 68,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "acme.client.ClientNetwork"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/client.py",
+      "line": 199,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/client.py",
+      "line": 420,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "acme.crypto_util.make_csr"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/main.py",
+      "line": 1378,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "josepy.JWK.load"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/ocsp.py",
+      "line": 182,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/ocsp.py",
+      "line": 223,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "issuer_cert.public_key()"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/ocsp.py",
+      "line": 232,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "responder_cert.public_key()"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/renewal.py",
+      "line": 753,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/storage.py",
+      "line": 1097,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 126,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "acme.crypto_util.make_csr"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 160,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "req.is_signature_valid"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 177,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 178,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "req.is_signature_valid"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 178,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "req.public_key()"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 264,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 274,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 305,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 343,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "chain.public_key()"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 372,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "public_key.verify()"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 376,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "public_key.verify()"
+    },
+    {
+      "repo": "magic-wormhole",
+      "file": "src/wormhole/_dilation/connection.py",
+      "line": 402,
+      "algorithm": "X25519",
+      "category": "key_exchange",
+      "call": "self._noise.write_message()"
+    },
+    {
+      "repo": "magic-wormhole",
+      "file": "src/wormhole/_dilation/connection.py",
+      "line": 411,
+      "algorithm": "X25519",
+      "category": "key_exchange",
+      "call": "self._noise.read_message()"
+    },
+    {
+      "repo": "magic-wormhole",
+      "file": "src/wormhole/_dilation/connector.py",
+      "line": 45,
+      "algorithm": "X25519",
+      "category": "configuration",
+      "call": "noise.connection.NoiseConnection.from_name"
+    },
+    {
+      "repo": "magic-wormhole",
+      "file": "src/wormhole/_key.py",
+      "line": 186,
+      "algorithm": "SPAKE2-Ed25519",
+      "category": "key_generation",
+      "call": "spake2.SPAKE2_Symmetric"
+    },
+    {
+      "repo": "magic-wormhole",
+      "file": "src/wormhole/_key.py",
+      "line": 188,
+      "algorithm": "SPAKE2-Ed25519",
+      "category": "key_exchange",
+      "call": "self._sp.start()"
+    },
+    {
+      "repo": "magic-wormhole",
+      "file": "src/wormhole/_key.py",
+      "line": 200,
+      "algorithm": "SPAKE2-Ed25519",
+      "category": "key_exchange",
+      "call": "self._sp.finish()"
+    },
+    {
+      "repo": "fabric",
+      "file": "fabric/auth.py",
+      "line": 101,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "paramiko.PKey.from_path"
+    },
+    {
+      "repo": "fabric",
+      "file": "fabric/auth.py",
+      "line": 120,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "paramiko.PKey.from_path"
+    },
+    {
+      "repo": "fabric",
+      "file": "fabric/auth.py",
+      "line": 138,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "paramiko.PKey.from_path"
+    },
+    {
+      "repo": "fabric",
+      "file": "fabric/connection.py",
+      "line": 672,
+      "algorithm": "ANY",
+      "category": "key_exchange",
+      "call": "self.client.connect()"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,141 @@
+{
+  "findings": [
+    {
+      "repo": "trustme",
+      "file": "src/trustme/__init__.py",
+      "line": 223,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+    },
+    {
+      "repo": "trustme",
+      "file": "src/trustme/__init__.py",
+      "line": 225,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key"
+    },
+    {
+      "repo": "trustme",
+      "file": "src/trustme/__init__.py",
+      "line": 501,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "trustme",
+      "file": "src/trustme/__init__.py",
+      "line": 548,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwa.py",
+      "line": 109,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "key.sign()"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwa.py",
+      "line": 120,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwa.py",
+      "line": 160,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "key.sign()"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwa.py",
+      "line": 182,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwk.py",
+      "line": 94,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_private_key"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwk.py",
+      "line": 102,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwk.py",
+      "line": 219,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "public_numbers.public_key()"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwk.py",
+      "line": 255,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPrivateNumbers(p, q, d, dp, dq, qi, public_numbers).private_key()"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwk.py",
+      "line": 390,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "public_numbers.public_key()"
+    },
+    {
+      "repo": "josepy",
+      "file": "src/josepy/jwk.py",
+      "line": 394,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePrivateNumbers(d, public_numbers).private_key()"
+    },
+    {
+      "repo": "msal",
+      "file": "msal/application.py",
+      "line": 131,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.pkcs12.load_key_and_certificates"
+    },
+    {
+      "repo": "msal",
+      "file": "msal/application.py",
+      "line": 143,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "msal",
+      "file": "msal/oauth2cli/assertion.py",
+      "line": 122,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "jwt.encode"
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,517 @@
+{
+  "findings": [
+    {
+      "repo": "python-fido2",
+      "file": "fido2/arkg.py",
+      "line": 106,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "EllipticCurvePublicNumbers(x3, y3, p1.curve).public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/arkg.py",
+      "line": 262,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.derive_private_key"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/arkg.py",
+      "line": 296,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.derive_private_key"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/arkg.py",
+      "line": 319,
+      "algorithm": "ECDH",
+      "category": "key_exchange",
+      "call": "sk_prime.exchange()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/attestation/android.py",
+      "line": 72,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/attestation/base.py",
+      "line": 127,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "pub.verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/attestation/base.py",
+      "line": 135,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "pub.verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/attestation/packed.py",
+      "line": 96,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/attestation/tpm.py",
+      "line": 453,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(exponent, modulus).public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/attestation/tpm.py",
+      "line": 456,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(unique.x), bytes2....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/attestation/tpm.py",
+      "line": 521,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/attestation/u2f.py",
+      "line": 70,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 154,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(self[-2]), bytes2....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 154,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(self[-2]), bytes2....verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 194,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(self[-2]), bytes2....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 194,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(self[-2]), bytes2....verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 225,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(self[-2]), bytes2....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 225,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(self[-2]), bytes2....verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 254,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(bytes2int(self[-2]), bytes2int(self[....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 254,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "rsa.RSAPublicNumbers(bytes2int(self[-2]), bytes2int(self[....verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 270,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(bytes2int(self[-2]), bytes2int(self[....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 270,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "rsa.RSAPublicNumbers(bytes2int(self[-2]), bytes2int(self[....verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 294,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 294,
+      "algorithm": "Ed25519",
+      "category": "verification",
+      "call": "ed25519.Ed25519PublicKey.from_public_bytes(self[-2]).verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 323,
+      "algorithm": "Ed448",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed448.Ed448PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 323,
+      "algorithm": "Ed448",
+      "category": "verification",
+      "call": "ed448.Ed448PublicKey.from_public_bytes(self[-2]).verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 345,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(bytes2int(self[-2]), bytes2int(self[....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 345,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "rsa.RSAPublicNumbers(bytes2int(self[-2]), bytes2int(self[....verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 363,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(self[-2]), bytes2....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 363,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(self[-2]), bytes2....verify()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/cose.py",
+      "line": 383,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePublicNumbers(bytes2int(cose[-2]), bytes2....public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/ctap2/pin.py",
+      "line": 113,
+      "algorithm": "ECDH",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/ctap2/pin.py",
+      "line": 125,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePublicNumbers(x, y, ec.SECP256R1()).public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/ctap2/pin.py",
+      "line": 126,
+      "algorithm": "ECDH",
+      "category": "key_exchange",
+      "call": "sk.exchange()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/mds3.py",
+      "line": 436,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()"
+    },
+    {
+      "repo": "python-fido2",
+      "file": "fido2/mds3.py",
+      "line": 523,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "leaf.public_key()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/_gpg/dsa.py",
+      "line": 63,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "dsa.DSAPublicNumbers(y, parameter_numbers).public_key()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/_gpg/dsa.py",
+      "line": 222,
+      "algorithm": "DSA",
+      "category": "verification",
+      "call": "pubkey_object.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/_gpg/eddsa.py",
+      "line": 177,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/_gpg/eddsa.py",
+      "line": 229,
+      "algorithm": "Ed25519",
+      "category": "verification",
+      "call": "pubkey_object.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/_gpg/rsa.py",
+      "line": 59,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(e, n).public_key()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/_gpg/rsa.py",
+      "line": 195,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "pubkey_object.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_aws_signer.py",
+      "line": 178,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_azure_signer.py",
+      "line": 213,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cpub.public_key()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_crypto_signer.py",
+      "line": 334,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_crypto_signer.py",
+      "line": 352,
+      "algorithm": "Ed25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.generate"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_crypto_signer.py",
+      "line": 375,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_crypto_signer.py",
+      "line": 406,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_crypto_signer.py",
+      "line": 447,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self._private_key.sign()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_hsm_signer.py",
+      "line": 150,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 326,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 330,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 468,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 484,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 500,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 516,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 521,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 526,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 531,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_key.py",
+      "line": 536,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify()"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_tkey_signer.py",
+      "line": 171,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key"
+    },
+    {
+      "repo": "securesystemslib",
+      "file": "securesystemslib/signer/_vault_signer.py",
+      "line": 128,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes"
+    },
+    {
+      "repo": "bit",
+      "file": "bit/curve.py",
+      "line": 17,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)"
+    },
+    {
+      "repo": "ssh-audit",
+      "file": "src/ssh_audit/kexdh.py",
+      "line": 74,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)"
+    }
+  ],
+  "errors": []
+}

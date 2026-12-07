@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ecdsakey.py",
+      "line": 270,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/ecdsakey.py",
+      "line": 271,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "private_key.public_key(...)"
+    },
+    {
+      "repo": "paramiko",
+      "file": "paramiko/rsakey.py",
+      "line": 189,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/_internal/client.py",
+      "line": 199,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 264,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key"
+    },
+    {
+      "repo": "certbot",
+      "file": "certbot/src/certbot/crypto_util.py",
+      "line": 274,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key"
+    }
+  ],
+  "errors": []
+}
