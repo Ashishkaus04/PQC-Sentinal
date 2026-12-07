@@ -26,7 +26,7 @@ It is a static analyzer: it parses your code and never imports or runs it. It ne
 ## Quickstart
 
 ```bash
-pip install .                      # from this folder (not on PyPI yet)
+pip install pqc-sentinel
 
 pqc-sentinel scan path/to/project --exclude-tests
 ```
@@ -97,11 +97,11 @@ Moving or renaming the function does.
 
 ### GitHub Action
 
-`action.yml` in this folder is a composite action. It installs the scanner in its own
+`action.yml` in this repository is a composite action. It installs the scanner in its own
 virtualenv, writes SARIF, CBOM, JSON and Markdown into `pqc-sentinel-results/`, puts the
 Markdown on the job summary, uploads the SARIF to code scanning, and only then fails the job
 if `fail-on` matched, so the alerts are uploaded either way. A workflow ready to copy is in
-[`examples/pqc-sentinel.yml`](examples/pqc-sentinel.yml):
+[`examples/pqc-sentinel.yml`](https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/examples/pqc-sentinel.yml):
 
 ```yaml
 permissions:
@@ -110,11 +110,15 @@ permissions:
   actions: read
 steps:
   - uses: actions/checkout@v7
-  - uses: OWNER/pqc-sentinel@v0        # wherever the action ends up published
+  - uses: Ashishkaus04/PQC-Sentinal@v0   # or @v0.1.0 to pin an exact release
     with:
       path: .
       fail-on: none                    # start report-only; later, e.g. "actionable"
 ```
+
+`@v0` follows the newest 0.x release. Pin `@v0.1.0`, or a commit SHA, if you want the
+scanner and its migration facts to change only when you choose. The action installs the
+scanner from its own checkout, so the action tag and the scanner version always match.
 
 Inputs: `path`, `exclude-tests` (default true), `min-confidence`, `fail-on`,
 `fail-min-severity`, `baseline`, `upload-sarif` (default true), `sarif-category`,
@@ -161,7 +165,7 @@ and treat the migration class as a suggestion to check, not a verdict.
 
 ## Known limits
 
-The full list is in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The main ones:
+The full list is in [`docs/LIMITATIONS.md`](https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/docs/LIMITATIONS.md). The main ones:
 
 - Python only. Crypto in C extensions, other languages, config files, or TLS inside HTTP
   clients is out of scope.
@@ -176,6 +180,13 @@ The full list is in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The main ones:
   them. It doesn't yet export keys or certificates as related crypto material, key sizes, or
   curves the scanner can't resolve.
 - Facts about libraries and standards are dated 2026-12-07 and will go stale.
+
+## Versioning
+
+Releases follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may
+change the CLI, the JSON report or the migration classes; see
+[`CHANGELOG.md`](https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/CHANGELOG.md). Library and standards facts also change between
+releases, so the same code can be classified differently after an upgrade.
 
 ## Development
 
@@ -205,5 +216,14 @@ tests/                      pytest suite, runnable fixtures, SARIF and CycloneDX
 docs/LIMITATIONS.md
 ```
 
+Releasing: bump `__version__` in `pqc_sentinel/__init__.py`, move the `Unreleased` notes in
+`CHANGELOG.md` under the new version, merge, then push a tag `vX.Y.Z`.
+`.github/workflows/release.yml` tests, builds, publishes to PyPI with trusted publishing,
+creates the GitHub release and moves the `vX` tag.
+
 The Python package was called `analysis_engine` before it became installable. Older result
 files in `ground-truth/` use that name.
+
+## License
+
+Apache License 2.0. See [`LICENSE`](https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/LICENSE).

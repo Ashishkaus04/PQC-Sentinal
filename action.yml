@@ -1,6 +1,6 @@
 name: PQC Sentinel
 description: Find quantum-vulnerable public-key crypto in Python code, classify how to migrate it, and upload the results to GitHub code scanning.
-author: PQC Sentinel
+author: Ashish Kaushik
 branding:
   icon: shield
   color: purple
