@@ -35,12 +35,19 @@ NEUTRAL_RFCS = {
     6455, 3492, 5890, 5891, 1034, 1035,
 }
 
+# Words that only appear in code about a chain (used here and by migration_rules CONTEXTS).
+BLOCKCHAIN_TEXT = (r"\bBIP[- ]?\d{2,3}\b|\bEIP[- ]?\d{2,4}\b|\bERC[- ]?\d{2,4}\b|\bNIP[- ]?\d{2}\b|"
+                   r"(?i:\b(bitcoin|ethereum|satoshis?|keccak(256)?|base58(check)?|bech32m?|segwit|"
+                   r"p2pkh|p2wpkh|p2tr|nostr|eth[_ ]address|checksum[_ ]address)\b)")
+
 # family -> how to recognize it and what it allows.
 #   rfcs        RFC numbers (citing one is strong evidence)
 #   draft       regex on cited draft names (IETF working group names are in the draft name)
 #   text        regex on file text naming the protocol
 #   path        regex on the file path
 #   sig / kex   status for signature-type and key-exchange-type findings
+#   within      families this one runs over (webrtc over tls, cms over x509): when this family is
+#               attributed, their evidence counts for it instead of competing with it
 #   facts       FACTS ids in migration_rules.py
 #   fix         remediation text
 SPEC_FAMILIES = {
@@ -60,14 +67,14 @@ SPEC_FAMILIES = {
                 "path": r"(?i)webpush", "handled_by_rules": True},
     "acme": {"rfcs": [8555, 8737, 8738, 8823], "draft": r"-acme-", "text": r"(?i)\bACME\b",
              "path": r"(?i)(^|/)acme", "handled_by_rules": True},
-    "blockchain": {"rfcs": [], "draft": r"$^", "text": r"\bBIP[- ]?\d{2,3}\b|\bEIP[- ]?\d{2,4}\b|\bNIP[- ]?\d{2}\b",
+    "blockchain": {"rfcs": [], "draft": r"$^", "text": BLOCKCHAIN_TEXT,
                    "path": r"(?i)(^|/)(bitcoin|ethereum|eth|nostr|wallet)", "handled_by_rules": True},
     "http_signatures": {"rfcs": [9421], "draft": r"cavage|httpbis-message-signatures",
                         "text": r"(?i)http[-_ ]signature", "path": r"(?i)httpsig", "handled_by_rules": True},
 
     # ---- families decided here
     "tls": {"rfcs": [2246, 4346, 5246, 2817, 8446, 6066, 6347, 9147, 8422, 7627, 7250, 7685, 8449, 9000, 9001,
-                     9250, 5764, 8827, 8842, 8915, 9325, 9849],
+                     9250, 8915, 9325, 9849],
             "draft": r"-tls-|-quic-|-dtls|ecdhe-mlkem|-uta-", "text": r"\bTLS ?1\.[23]\b|\bDTLS\b|\bClientHello\b",
             "path": r"(?i)(^|/)(tls|dtls|quic|ssl)(/|\.py$|_)",
             "kex": "pq_ready", "sig": "depends", "facts": ["tls_hybrid_draft", "openssl35_hybrid_tls", "webpki"],
@@ -85,14 +92,30 @@ SPEC_FAMILIES = {
                                 "can issue them, but every verifier must accept them. Fine for a private PKI you "
                                 "control both ends of; blocked for certs that browsers or public clients verify. "
                                 "Review by hand which one this is."}},
-    "cms": {"rfcs": [5652, 3852, 2630, 8551, 8933, 5035, 3161, 5126, 5544, 8419, 9882, 9936, 9629, 2315],
-            "draft": r"-lamps-cms|-smime", "text": r"Cryptographic Message Syntax|\bPKCS ?#?7\b|\bS/MIME\b|\bCAdES\b|\bPAdES\b|ISO[ -]32000",
+    "cms": {"rfcs": [5652, 3852, 2630, 8551, 8933, 5035, 3161, 5126, 5544, 8419, 9882, 9936, 9629, 2315,
+                    # algorithms in CMS (round 6): ECC, RSA-OAEP, RSA-KEM, X25519/Ed25519, SHA-2, attributes
+                    3370, 5753, 5754, 3560, 5990, 8418, 8702, 6211, 5083, 5084, 4056, 5911],
+            "within": ["x509"],
+            "draft": r"-lamps-cms|-smime", "text": r"Cryptographic Message Syntax|(?i:\bPKCS ?#?7\b)|\bS/MIME\b|\bCAdES\b|\bPAdES\b|ISO[ -]32000",
             "path": r"(?i)(^|/)(cms|pkcs7|smime|pades|cades)(/|\.py$|_)",
             "sig": "pq_spec_only", "kex": "pq_spec_only", "facts": ["cms_pq"],
             "fix": {"pq_spec_only": "CMS/S-MIME/PDF signatures: ML-DSA (RFC 9882) and ML-KEM (RFC 9936) are "
                                     "specified for CMS, but the verifiers (mail clients, PDF readers, timestamping "
                                     "services) mostly don't accept them yet. Add ML-DSA as an opt-in, keep classical "
                                     "as the default until verifiers catch up."}},
+    # WebRTC runs DTLS (tls family) with self-signed certificates whose fingerprints travel in SDP;
+    # the browsers on the other end decide which key types and groups they accept. Added round 6.
+    "webrtc": {"rfcs": [8825, 8826, 8827, 8829, 8831, 8832, 8834, 8835, 8842, 8261, 8841, 5763, 5764,
+                        9143, 8445, 8839, 8866, 4566, 3711, 9429],
+               "within": ["tls"],
+               "draft": r"rtcweb|-mmusic-|-ice-|webrtc", "text": r"\bWebRTC\b|RTCPeerConnection|\bDTLS-SRTP\b|a=fingerprint",
+               "path": r"(?i)(^|/)(web)?rtc|(^|/)(webrtc|srtp|ice|sdp)(/|\.py$|_)",
+               "kex": "pq_spec_only", "sig": "no_pq", "facts": ["webrtc_pq"],
+               "fix": {"pq_spec_only": "WebRTC DTLS key exchange: browsers are starting to offer ML-KEM hybrids "
+                                       "(DTLS 1.3), but the peer decides. Offer the hybrid group when your DTLS "
+                                       "library supports it and keep the classical groups.",
+                       "no_pq": "WebRTC DTLS certificates: browsers only generate and accept ECDSA/RSA "
+                                "certificates for the fingerprint in SDP. Blocked on browsers."}},
     "openpgp": {"rfcs": [4880, 9580, 6637, 3156, 9980], "draft": r"openpgp", "text": r"\bOpenPGP\b|\bGnuPG\b",
                 "path": r"(?i)(^|/)_?(gpg|pgp|openpgp)(/|\.py$|_)", "handled_by_rules": True,
                 "sig": "pq_spec_only", "kex": "pq_spec_only", "facts": ["openpgp_pq"],
@@ -153,8 +176,10 @@ SPEC_FAMILIES = {
 LIBRARY_FAMILY = {
     "PyJWT": "jose", "jwcrypto": "jose", "authlib": "jose", "joserfc": "jose", "josepy": "jose",
     "python-jose": "jose", "paramiko": "ssh", "asyncssh": "ssh", "ssh-keygen CLI": "ssh",
-    "py_vapid": "webpush", "http_ece": "webpush", "acme": "acme", "coincurve": "blockchain",
-    "eth_keys": "blockchain", "secp256k1": "blockchain", "py_ecc": "blockchain", "gpg CLI": "openpgp",
+    "py_vapid": "webpush", "http_ece": "webpush", "acme": "acme",
+    # coincurve/secp256k1 are only curve libraries (eciespy uses them for its own ECIES): not evidence
+    # of a chain by themselves (round 6). eth_keys and py_ecc are chain-specific.
+    "eth_keys": "blockchain", "py_ecc": "blockchain", "gpg CLI": "openpgp",
     "python-gnupg": "openpgp", "PGPy": "openpgp", "xmlsec": "xmldsig_saml", "signxml": "xmldsig_saml",
     "aioquic": "tls", "pyOpenSSL": None,
 }

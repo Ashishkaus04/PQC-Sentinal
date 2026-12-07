@@ -123,6 +123,7 @@ class Attribution:
     unknown_specs: list = field(default_factory=list)
     interop: list = field(default_factory=list)   # generic interop evidence
     unknown_dominant: bool = False   # uncatalogued specs outweigh every known family
+    propagated: bool = False         # family taken from the files that import this one
 
     def status(self, kex: bool):
         if not self.family:
@@ -139,6 +140,91 @@ class Attributor:
         self.files = files
         self._sig = {}
         self._rfc_fam = _family_of_rfc()
+        self._file_attr = {}
+        self._importers = None
+
+    # ---- import graph (round 6): a key loader or helper often has no protocol evidence of its
+    # own; the files that import it do.
+    def _module_name(self, path):
+        p = Path(path)
+        parts = [] if p.name == "__init__.py" else [p.stem]
+        d = p.parent
+        while (d / "__init__.py").exists() or str(d / "__init__.py") in self.files:
+            parts.insert(0, d.name)
+            if d.parent == d:
+                break
+            d = d.parent
+        return ".".join(parts)
+
+    def _build_importers(self):
+        mods = {path: self._module_name(path) for path in self.files}
+        by_mod = {m: path for path, m in mods.items() if m}
+        imp = defaultdict(set)
+        for path, fi in self.files.items():
+            try:
+                tree = ast.parse(fi.text)
+            except Exception:
+                continue
+            me = mods[path]
+            pkg = me if Path(path).name == "__init__.py" else me.rpartition(".")[0]
+            for n in ast.walk(tree):
+                names = []
+                if isinstance(n, ast.Import):
+                    names = [a.name for a in n.names]
+                elif isinstance(n, ast.ImportFrom):
+                    base = n.module or ""
+                    if n.level:
+                        up = pkg.split(".") if pkg else []
+                        up = up[:len(up) - (n.level - 1)] if n.level > 1 else up
+                        base = ".".join(up + ([base] if base else []))
+                    names = [base] + [f"{base}.{a.name}" for a in n.names]
+                for m in names:
+                    if m in by_mod and by_mod[m] != path:
+                        imp[by_mod[m]].add(path)
+        self._importers = imp
+
+    def importers(self, path, depth=2):
+        """Files importing `path`; re-exporting __init__.py files are followed `depth` levels."""
+        if self._importers is None:
+            self._build_importers()
+        out, frontier, seen = set(), {path}, {path}
+        for _ in range(depth):
+            nxt = set()
+            for f in frontier:
+                for i in self._importers.get(f, ()):
+                    if i in seen:
+                        continue
+                    seen.add(i)
+                    out.add(i)
+                    if Path(i).name == "__init__.py":
+                        nxt.add(i)
+            frontier = nxt
+        return out - {path}
+
+    def file_attribution(self, path):
+        if path not in self._file_attr:
+            self._file_attr[path] = self.attribute(path, 0, "", propagate=False)
+        return self._file_attr[path]
+
+    def _via_importers(self, path):
+        """The family the importers of this file implement, if they agree (>= 2/3 of the ones
+        with a family, at least one, and none dominated by an uncatalogued spec)."""
+        fams = Counter()
+        for i in self.importers(path):
+            a = self.file_attribution(i)
+            if a.unknown_dominant:
+                return None, 0
+            if a.family:
+                fams[a.family] += 1
+        if not fams:
+            return None, 0
+        (top, k), total = fams.most_common(1)[0], sum(fams.values())
+        d = S.SPEC_FAMILIES[top]
+        if d.get("sig") == d.get("kex") == "depends":
+            return None, 0       # borrowing "it depends" adds nothing over the file's own rules
+        if 3 * k >= 2 * total:
+            return top, k
+        return None, 0
 
     def signals(self, path) -> FileSignals:
         if path not in self._sig:
@@ -176,7 +262,7 @@ class Attributor:
         start, end = min(inner, key=lambda se: se[1] - se[0])
         return "\n".join(self.files[path].text.splitlines()[start - 1:end])
 
-    def attribute(self, path, line=0, library="") -> Attribution:
+    def attribute(self, path, line=0, library="", propagate=True) -> Attribution:
         fi = self.files[path]
         sig = self.signals(path)
         norm = path.replace("\\", "/")
@@ -248,6 +334,14 @@ class Attributor:
         if a.unknown_specs:
             a.interop.append("cites " + ", ".join(a.unknown_specs[:3]))
 
+        # A family that runs over another (webrtc over tls, cms over x509) absorbs its evidence
+        # when it has enough of its own: citing DTLS in WebRTC code is evidence for WebRTC.
+        for fam, d in S.SPEC_FAMILIES.items():
+            if scores.get(fam, 0) >= MIN_SCORE:
+                for parent in d.get("within", ()):
+                    if parent in scores:
+                        scores[fam] += scores.pop(parent)
+                        ev[fam].append(f"{parent} evidence (runs over {parent})")
         ranked = scores.most_common()
         if ranked and ranked[0][0] == "?":
             # an uncatalogued spec dominates: no family, and hand rules shouldn't claim it either
@@ -261,6 +355,12 @@ class Attributor:
                 if sc >= max(MIN_SCORE, CONFLICT_RATIO * a.score) and _verdict(fam) != _verdict(a.family):
                     a.conflict = fam
                     break
+        elif propagate and not a.interop:
+            # no protocol of its own (at most weak hints): borrow the one of the code that imports it
+            fam, k = self._via_importers(path)
+            if fam:
+                a.family, a.score, a.propagated = fam, MIN_SCORE, True
+                a.evidence = [f"imported by {k} file(s) implementing {fam}"]
         return a
 
 

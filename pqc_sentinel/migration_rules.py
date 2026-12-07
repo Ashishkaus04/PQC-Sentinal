@@ -20,6 +20,8 @@ when a fact changes (a library ships ML-DSA, an RFC is published) you edit FACTS
 rules that cite it, and the classifier follows. Rules are tried in order; first match wins.
 """
 
+from pqc_sentinel import protocol_specs as S
+
 CHECKED_ON = "2026-12-07"
 
 # --------------------------------------------------------------------------------------
@@ -127,6 +129,12 @@ FACTS = {
                  "composites to OpenPGP.",
         "sources": ["https://datatracker.ietf.org/doc/rfc9980/", "https://postquantum.com/security-pqc/post-quantum-openpgp-rfc-9980/"],
     },
+    "webrtc_pq": {
+        "claim": "WebRTC DTLS: Firefox Nightly lists X25519MLKEM768 in WebRTC's supported groups and Chrome "
+                 "is rolling out ML-KEM key exchange for WebRTC (w3c/webrtc-extensions#207, Aug 2025). No "
+                 "browser accepts PQ certificates for DTLS fingerprints.",
+        "sources": ["https://github.com/w3c/webrtc-extensions/issues/207"],
+    },
     "pqxdh": {
         "claim": "Signal's PQXDH spec (2023, ML-KEM-1024) replaces X3DH key agreement; identity keys stay XEdDSA.",
         "sources": ["https://signal.org/docs/specifications/pqxdh/"],
@@ -162,13 +170,29 @@ PRIMITIVE_LIBS = {
 #   path           regex on the finding's file path (searched)
 #   file_text      regex on the finding's file source
 #   project_text   regex on any file of the project
+#   scope_text     regex on the innermost function/class around the finding plus the module
+#                  docstring (module-level code: the whole file). Round 6.
 # --------------------------------------------------------------------------------------
 CONTEXTS = {
     "blockchain": {
-        "library": ["coincurve", "eth_keys", "secp256k1", "py_ecc"],
+        # Round 6: coincurve/secp256k1 alone are NOT evidence of a chain. They are curve libraries;
+        # eciespy uses them for its own ECIES scheme. Chain-specific libraries, chain words in the
+        # enclosing function (or module-level code), or a chain-named path are.
+        "library": ["eth_keys", "py_ecc"],
         # file-level only: a project-wide import made every finding in a mixed project "blockchain"
-        "file_import": ["coincurve", "eth_keys", "secp256k1", "bitcoin", "bitcoinlib", "bip_utils",
-                        "web3", "eth_account", "nostr", "py_ecc"],
+        "file_import": ["eth_keys", "bitcoin", "bitcoinlib", "bip_utils", "bit", "web3", "eth_account",
+                        "eth_utils", "nostr", "py_ecc", "solders", "solana", "monero", "pycoin"],
+        "scope_text": S.BLOCKCHAIN_TEXT,
+        "path": r"(?i)(^|/)(bitcoin|ethereum|eth|nostr|wallet|btc|crypto_?currency)(/|\.py$|_)",
+    },
+    # Round 6: helpers whose both ends belong to the project (a dummy timestamp server, a fake CA,
+    # a mock peer). Nothing outside the project verifies what they produce.
+    "test_helper": {
+        "path": r"(?i)(^|/)(dummy|mock|fake|stub)[^/]*\.py$|(^|/)(testing|testutils?|test_?utils?|"
+                r"test_?helpers?|conftest)(/|\.py$)",
+        "scope_text": r"(?i)\bfor (testing|test) purposes\b|\btesting purposes only\b|\bonly (be )?used "
+                      r"(for|in) (tests|testing)\b|\bnot (intended |meant )?for production\b|\bdummy "
+                      r"(server|client|ca|tsa|authority|key|signer)\b",
     },
     "webauthn": {
         "file_import": ["fido2", "webauthn"],
@@ -269,6 +293,11 @@ RULES = [
      "class": "blocked_protocol", "ready": False, "confidence": "high", "facts": ["webpush"],
      "fix": "RFC 8291/8292 fix P-256 ECDH/ECDSA. Watch draft-thomson-webpush-hpke (MLKEM768-X25519); switch "
             "once browsers' push services accept it."},
+    # ---- both ends are the project's own (test/dummy helpers): no peer to wait for
+    {"id": "test-helper", "when": {"context": ["test_helper"], "library_kind": "primitive"},
+     "class": "change_code", "ready": True, "confidence": "medium", "facts": ["pyca_pq"],
+     "fix": "Test or dummy helper: the project controls both ends, so it can use ML-DSA/ML-KEM "
+            "(cryptography>=48) here as soon as the code it tests supports them."},
     {"id": "webauthn", "when": {"context": ["webauthn"]},
      "class": "blocked_protocol", "ready": False, "confidence": "high", "facts": ["webauthn_cose"],
      "fix": "The authenticator picks the algorithm. Make sure ML-DSA (COSE alg -48/-49/-50 per RFC 9964) is "
