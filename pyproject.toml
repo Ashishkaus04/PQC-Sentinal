@@ -7,7 +7,7 @@ name = "pqc-sentinel"
 dynamic = ["version"]
 description = "Find quantum-vulnerable public-key crypto in Python code and say what it takes to migrate each use."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 # No runtime dependencies: the scanner parses code with the standard library and never imports it.
 dependencies = []
 keywords = ["post-quantum", "cryptography", "pqc", "ml-kem", "ml-dsa", "cbom", "sarif", "static-analysis"]

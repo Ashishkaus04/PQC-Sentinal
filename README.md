@@ -21,7 +21,7 @@ GitHub code scanning, and a **CycloneDX 1.6 CBOM** (cryptography bill of materia
 as a CLI or as a GitHub Action.
 
 It is a static analyzer: it parses your code and never imports or runs it. It needs Python
-3.9+ and nothing else.
+3.10+ and nothing else.
 
 ## Quickstart
 
