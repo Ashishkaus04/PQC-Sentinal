@@ -12,3 +12,6 @@ dist/
 
 # Recorded scanner findings re-scored by ground-truth/evaluate.py
 !ground-truth/**/*.json
+
+# JSON Schemas used by tests/test_outputs.py to validate SARIF and CycloneDX output
+!tests/schemas/*.json
