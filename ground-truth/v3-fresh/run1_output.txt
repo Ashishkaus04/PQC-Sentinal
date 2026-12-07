@@ -1,0 +1,40 @@
+Overall: precision 100.0% (17 of 17 scored findings correct), recall 65.4% (17 of 26 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| trustme | 6 | 4 | 66.7% | 4 | 0 | 100.0% |
+| josepy | 10 | 10 | 100.0% | 10 | 0 | 100.0% |
+| msal | 3 | 3 | 100.0% | 3 | 0 | 100.0% |
+| eth-account | 7 | 0 | 0.0% | 0 | 0 | n/a |
+
+Action-needed recall (core labels excluding already_hybrid): 65.4% (17 of 26)
+
+Recall by migration class (core labels):
+
+- change_code: 14/16
+- blocked_protocol: 3/10
+
+Recall by operation (core labels):
+
+- load: 10/12
+- sign: 3/9
+- verify: 2/3
+- keygen: 2/2
+
+Recall by algorithm (core labels):
+
+- ECDSA: 5/12
+- ANY: 7/9
+- RSA: 5/5
+
+Missed core labels:
+
+- trustme-v3-003 src/trustme/__init__.py:274 ANY sign (CertificateBuilder.sign(private_key=...))
+- trustme-v3-004 src/trustme/__init__.py:394 ANY sign (CertificateBuilder.sign(private_key=...))
+- eth-account-v3-002 eth_account/account.py:545 ECDSA verify (Signature.recover_public_key_from_msg_hash)
+- eth-account-v3-003 eth_account/account.py:924 ECDSA load (KeyAPI.PrivateKey(bytes))
+- eth-account-v3-004 eth_account/account.py:1173 ECDSA sign (PrivateKey.sign_msg_hash)
+- eth-account-v3-005 eth_account/_utils/signing.py:66 ECDSA sign (PrivateKey.sign_msg_hash)
+- eth-account-v3-006 eth_account/_utils/signing.py:147 ECDSA sign (PrivateKey.sign_msg_hash)
+- eth-account-v3-007 eth_account/_utils/signing.py:171 ECDSA sign (PrivateKey.sign_msg_hash)
+- eth-account-v3-008 eth_account/hdaccount/_utils.py:69 ECDSA load (keys.PrivateKey(...).public_key)

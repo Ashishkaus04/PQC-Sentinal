@@ -1,0 +1,57 @@
+Overall: precision 98.9% (92 of 93 scored findings correct), recall 96.5% (83 of 86 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| python-fido2 | 26 | 24 | 92.3% | 34 | 1 | 97.1% |
+| securesystemslib | 37 | 36 | 97.3% | 36 | 0 | 100.0% |
+| simplejwt | 4 | 4 | 100.0% | 4 | 0 | 100.0% |
+| bit | 17 | 17 | 100.0% | 17 | 0 | 100.0% |
+| ssh-audit | 0 | 0 | 0.0% | 0 | 0 | n/a |
+| acme-tiny | 2 | 2 | 100.0% | 2 | 0 | 100.0% |
+
+Action-needed recall (core labels excluding already_hybrid): 96.5% (83 of 86)
+
+Recall by migration class (core labels):
+
+- blocked_protocol: 68/71
+- upgrade_library: 12/12
+- change_code: 3/3
+
+Recall by operation (core labels):
+
+- load: 37/38
+- verify: 23/25
+- sign: 11/11
+- keygen: 10/10
+- key_exchange: 2/2
+
+Recall by algorithm (core labels):
+
+- ECDSA: 39/39
+- ANY: 17/19
+- RSA: 10/10
+- Ed25519: 9/10
+- ECDH: 5/5
+- DSA: 2/2
+- Ed448: 1/1
+
+Detected but with the wrong algorithm:
+
+- python-fido2-v2-010 fido2/cose.py:383 label=ECDSA scanner=ECDH
+- python-fido2-v2-021 fido2/attestation/u2f.py:70 label=ECDSA scanner=ANY
+- securesystemslib-v2-019 securesystemslib/signer/_azure_signer.py:130 label=ECDSA scanner=ANY
+- securesystemslib-v2-021 securesystemslib/signer/_azure_signer.py:240 label=ECDSA scanner=ANY
+- securesystemslib-v2-023 securesystemslib/signer/_hsm_signer.py:150 label=ECDSA scanner=ANY
+- securesystemslib-v2-026 securesystemslib/signer/_vault_signer.py:62 label=Ed25519 scanner=ANY
+- securesystemslib-v2-027 securesystemslib/signer/_vault_signer.py:120 label=Ed25519 scanner=ANY
+- acme-tiny-v2-001 acme_tiny.py:57 label=RSA scanner=ANY
+
+False positives:
+
+- python-fido2 fido2/mds3.py:436 ANY key_loading cert.public_key()
+
+Missed core labels:
+
+- python-fido2-v2-016 fido2/attestation/base.py:121 ANY verify (Certificate.verify_directly_issued_by)
+- python-fido2-v2-017 fido2/attestation/base.py:124 ANY load (Certificate.public_key())
+- securesystemslib-v2-003 securesystemslib/signer/_key.py:429 Ed25519 verify (checkvalid)

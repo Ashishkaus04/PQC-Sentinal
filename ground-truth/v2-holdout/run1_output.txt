@@ -1,0 +1,97 @@
+Overall: precision 93.2% (55 of 59 scored findings correct), recall 53.5% (46 of 86 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| python-fido2 | 26 | 24 | 92.3% | 34 | 1 | 97.1% |
+| securesystemslib | 37 | 22 | 59.5% | 25 | 3 | 88.0% |
+| simplejwt | 4 | 0 | 0.0% | 0 | 0 | n/a |
+| bit | 17 | 0 | 0.0% | 0 | 0 | n/a |
+| ssh-audit | 0 | 0 | 0.0% | 0 | 0 | n/a |
+| acme-tiny | 2 | 0 | 0.0% | 0 | 0 | n/a |
+
+Action-needed recall (core labels excluding already_hybrid): 53.5% (46 of 86)
+
+Recall by migration class (core labels):
+
+- blocked_protocol: 42/71
+- upgrade_library: 1/12
+- change_code: 3/3
+
+Recall by operation (core labels):
+
+- load: 17/38
+- verify: 19/25
+- sign: 1/11
+- keygen: 7/10
+- key_exchange: 2/2
+
+Recall by algorithm (core labels):
+
+- ECDSA: 15/39
+- ANY: 8/19
+- RSA: 8/10
+- Ed25519: 7/10
+- ECDH: 5/5
+- DSA: 2/2
+- Ed448: 1/1
+
+Detected but with the wrong algorithm:
+
+- python-fido2-v2-010 fido2/cose.py:383 label=ECDSA scanner=ECDH
+- python-fido2-v2-021 fido2/attestation/u2f.py:70 label=ECDSA scanner=ANY
+- securesystemslib-v2-004 securesystemslib/signer/_key.py:468 label=RSA scanner=ANY
+- securesystemslib-v2-005 securesystemslib/signer/_key.py:484 label=ECDSA scanner=ANY
+- securesystemslib-v2-006 securesystemslib/signer/_key.py:500 label=ECDSA scanner=ANY
+- securesystemslib-v2-007 securesystemslib/signer/_key.py:516 label=ECDSA scanner=ANY
+- securesystemslib-v2-008 securesystemslib/signer/_key.py:521 label=Ed25519 scanner=ANY
+- securesystemslib-v2-023 securesystemslib/signer/_hsm_signer.py:150 label=ECDSA scanner=ANY
+
+False positives:
+
+- python-fido2 fido2/mds3.py:436 ANY key_loading cert.public_key()
+- securesystemslib securesystemslib/signer/_key.py:526 ANY verification key.verify()
+- securesystemslib securesystemslib/signer/_key.py:531 ANY verification key.verify()
+- securesystemslib securesystemslib/signer/_key.py:536 ANY verification key.verify()
+
+Missed core labels:
+
+- python-fido2-v2-016 fido2/attestation/base.py:121 ANY verify (Certificate.verify_directly_issued_by)
+- python-fido2-v2-017 fido2/attestation/base.py:124 ANY load (Certificate.public_key())
+- securesystemslib-v2-003 securesystemslib/signer/_key.py:429 Ed25519 verify (checkvalid)
+- securesystemslib-v2-014 securesystemslib/signer/_gcp_signer.py:178 ANY load (KeyManagementServiceClient.get_public_key)
+- securesystemslib-v2-015 securesystemslib/signer/_gcp_signer.py:205 ANY sign (KeyManagementServiceClient.asymmetric_sign)
+- securesystemslib-v2-016 securesystemslib/signer/_aws_signer.py:160 ANY load (kms.get_public_key)
+- securesystemslib-v2-018 securesystemslib/signer/_aws_signer.py:211 ANY sign (kms.sign)
+- securesystemslib-v2-019 securesystemslib/signer/_azure_signer.py:130 ECDSA load (KeyClient.get_key)
+- securesystemslib-v2-021 securesystemslib/signer/_azure_signer.py:240 ECDSA sign (CryptographyClient.sign)
+- securesystemslib-v2-022 securesystemslib/signer/_hsm_signer.py:142 ECDSA load (Session.get_key(PUBLIC_KEY, EC))
+- securesystemslib-v2-024 securesystemslib/signer/_hsm_signer.py:161 ECDSA load (Session.get_key(PRIVATE_KEY, EC))
+- securesystemslib-v2-025 securesystemslib/signer/_hsm_signer.py:273 ECDSA sign (SignMixin.sign(mechanism=ECDSA))
+- securesystemslib-v2-026 securesystemslib/signer/_vault_signer.py:62 Ed25519 sign (secrets.transit.sign_data)
+- securesystemslib-v2-027 securesystemslib/signer/_vault_signer.py:120 Ed25519 load (secrets.transit.read_key)
+- securesystemslib-v2-030 securesystemslib/signer/_sigstore_signer.py:79 ECDSA verify (Verifier.verify_artifact)
+- securesystemslib-v2-031 securesystemslib/signer/_sigstore_signer.py:268 ECDSA sign (SigningContext.signer(...).sign_artifact)
+- securesystemslib-v2-032 securesystemslib/_gpg/functions.py:137 ANY sign (gpg --detach-sign)
+- simplejwt-v2-002 rest_framework_simplejwt/backends.py:81 ANY load (PyJWS.get_algorithm_by_name(alg).prepare_key)
+- simplejwt-v2-003 rest_framework_simplejwt/backends.py:123 ANY load (PyJWKClient.get_signing_key_from_jwt)
+- simplejwt-v2-004 rest_framework_simplejwt/backends.py:139 ANY sign (jwt.encode)
+- simplejwt-v2-005 rest_framework_simplejwt/backends.py:160 ANY verify (jwt.decode)
+- bit-v2-001 bit/wallet.py:62 ECDSA load (PrivateKey(bytes))
+- bit-v2-002 bit/wallet.py:69 ECDSA keygen (PrivateKey())
+- bit-v2-003 bit/wallet.py:96 ECDSA sign (PrivateKey.sign)
+- bit-v2-004 bit/wallet.py:107 ECDSA verify (PublicKey.verify)
+- bit-v2-005 bit/wallet.py:499 ECDSA load (PrivateKey.from_hex)
+- bit-v2-006 bit/wallet.py:508 ECDSA load (PrivateKey(bytes))
+- bit-v2-007 bit/wallet.py:517 ECDSA load (PrivateKey.from_der)
+- bit-v2-008 bit/wallet.py:526 ECDSA load (PrivateKey.from_pem)
+- bit-v2-009 bit/wallet.py:535 ECDSA load (PrivateKey.from_int)
+- bit-v2-010 bit/wallet.py:898 ECDSA load (PrivateKey.from_hex)
+- bit-v2-011 bit/wallet.py:907 ECDSA load (PrivateKey(bytes))
+- bit-v2-012 bit/wallet.py:916 ECDSA load (PrivateKey.from_der)
+- bit-v2-013 bit/wallet.py:925 ECDSA load (PrivateKey.from_pem)
+- bit-v2-014 bit/wallet.py:934 ECDSA load (PrivateKey.from_int)
+- bit-v2-015 bit/keygen.py:13 ECDSA keygen (PrivateKey())
+- bit-v2-016 bit/keygen.py:77 ECDSA keygen (PrivateKey(context=...))
+- bit-v2-017 bit/format.py:36 ECDSA verify (coincurve.verify_signature)
+- acme-tiny-v2-001 acme_tiny.py:57 RSA sign (openssl dgst -sha256 -sign)
+- acme-tiny-v2-002 acme_tiny.py:75 RSA load (openssl rsa -in key -noout -text)

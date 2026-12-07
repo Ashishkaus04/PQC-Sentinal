@@ -1,0 +1,4 @@
+labels.yaml sha256: 390bf0a1b54985c1e3ed69305172fad1e01811368cc1ca756f73a95967b60a13
+frozen_at: 2026-12-07T07:42:07Z
+scanner (analysis_engine/*.py concatenated) sha256 at freeze: c31580fca8d7577585f8390ea94aaf5b9d439d81ec585015060f4d670c42b061
+No scanner run on these repos before this freeze.

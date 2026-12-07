@@ -1,0 +1,56 @@
+### Labels with a final class
+
+Agreement: 232/233 = 99.6%
+
+| label \ predicted | change_code | upgrade_library | blocked_protocol | already_hybrid | needs_review |
+|---|---|---|---|---|---|
+| change_code | 62 | 0 | 0 | 0 | 0 |
+| upgrade_library | 0 | 22 | 0 | 0 | 0 |
+| blocked_protocol | 0 | 0 | 145 | 0 | 1 |
+| already_hybrid | 0 | 0 | 0 | 3 | 0 |
+| needs_review | 0 | 0 | 0 | 0 | 0 |
+
+| Repo | Agree | Total |
+|---|---|---|
+| pyjwt | 25 | 25 |
+| paramiko | 38 | 38 |
+| google-auth | 18 | 18 |
+| py_webauthn | 12 | 12 |
+| httpsig | 3 | 3 |
+| certbot | 17 | 18 |
+| magic-wormhole | 6 | 6 |
+| fabric | 4 | 4 |
+| python-fido2 | 24 | 24 |
+| securesystemslib | 36 | 36 |
+| simplejwt | 4 | 4 |
+| bit | 17 | 17 |
+| acme-tiny | 2 | 2 |
+| trustme | 6 | 6 |
+| josepy | 10 | 10 |
+| msal | 3 | 3 |
+| eth-account | 7 | 7 |
+
+### Labels with a provisional class (v4)
+
+Agreement: 17/39 = 43.6%
+
+| label \ predicted | change_code | upgrade_library | blocked_protocol | already_hybrid | needs_review |
+|---|---|---|---|---|---|
+| change_code | 7 | 0 | 22 | 0 | 0 |
+| upgrade_library | 0 | 0 | 0 | 0 | 0 |
+| blocked_protocol | 0 | 0 | 10 | 0 | 0 |
+| already_hybrid | 0 | 0 | 0 | 0 | 0 |
+| needs_review | 0 | 0 | 0 | 0 | 0 |
+
+| Repo | Agree | Total |
+|---|---|---|
+| python-nostr | 10 | 10 |
+| pywebpush | 0 | 9 |
+| python-keycloak | 3 | 3 |
+| signxml | 4 | 17 |
+
+### Disagreements (label -> predicted, rule)
+
+- v1 certbot: 1 x blocked_protocol -> needs_review (spec-conflict)
+- v4 pywebpush: 9 x change_code -> blocked_protocol (webpush) [provisional label]
+- v4 signxml: 13 x change_code -> blocked_protocol (spec-no-pq) [provisional label]

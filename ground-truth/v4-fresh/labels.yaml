@@ -1,0 +1,730 @@
+schema_version: 1
+dataset: v4-fresh
+scope_rule: Same as v1/v2/v3.
+labeled_by: 'Claude, blind: labels written from source only, before any round-3 scanner change and before any scanner run
+  on these repos'
+labeled_on: '2026-12-07'
+repos:
+  python-nostr:
+    clone_dir: python-nostr
+    url: https://github.com/jeffthibault/python-nostr
+    commit: 37cb66ba2d3968b2d75cc8ad71c3550415ca47fe
+    commit_date: '2023-02-15'
+    scope_dirs:
+    - nostr/
+    kind: 'Library: Nostr client; keys, Schnorr signatures and ECDH on the secp256k1 package'
+  pywebpush:
+    clone_dir: pywebpush
+    url: https://github.com/web-push-libs/pywebpush
+    commit: c682edce07187698b88d909eb40f5bb31736368b
+    commit_date: '2026-12-02'
+    scope_dirs:
+    - pywebpush/
+    kind: 'Library: Web Push sender; ECDH P-256 via http_ece, VAPID ECDSA via py_vapid, pyca keygen'
+  python-keycloak:
+    clone_dir: python-keycloak
+    url: https://github.com/marcospereirampj/python-keycloak
+    commit: c5848e806d8539e5e80d01d265e230ac870572f7
+    commit_date: '2026-02-15'
+    scope_dirs:
+    - src/keycloak/
+    kind: 'Library: Keycloak client; validates OIDC tokens with jwcrypto JWK/JWT'
+  signxml:
+    clone_dir: signxml
+    url: https://github.com/XML-Security/signxml
+    commit: 2786396420fc8fb01d50d3796ae12b5f7afe508b
+    commit_date: '2026-12-02'
+    scope_dirs:
+    - signxml/
+    kind: 'Library: XML Signature / XAdES on pyca, with ML-DSA support'
+labels:
+- id: python-nostr-v4-001
+  repo: python-nostr
+  file: nostr/key.py
+  line: 26
+  line_end: 26
+  algorithm: ECDSA
+  operation: load
+  library: secp256k1
+  api: secp256k1.PublicKey
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-nostr-v4-002
+  repo: python-nostr
+  file: nostr/key.py
+  line: 27
+  line_end: 27
+  algorithm: ECDSA
+  operation: verify
+  library: secp256k1
+  api: PublicKey.schnorr_verify
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: BIP340 Schnorr on secp256k1 recorded as ECDSA family (same curve, same quantum break).
+- id: python-nostr-v4-003
+  repo: python-nostr
+  file: nostr/key.py
+  line: 44
+  line_end: 44
+  algorithm: ECDSA
+  operation: load
+  library: secp256k1
+  api: secp256k1.PrivateKey
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: Secret may be fresh random bytes; still a load call on the library.
+- id: python-nostr-v4-004
+  repo: python-nostr
+  file: nostr/key.py
+  line: 62
+  line_end: 62
+  algorithm: ECDSA
+  operation: load
+  library: secp256k1
+  api: secp256k1.PrivateKey
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-nostr-v4-005
+  repo: python-nostr
+  file: nostr/key.py
+  line: 63
+  line_end: 63
+  algorithm: ECDSA
+  operation: params
+  library: secp256k1
+  api: PrivateKey.tweak_add
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: key tweak, scalar arithmetic, not sign/verify/kex.'
+- id: python-nostr-v4-006
+  repo: python-nostr
+  file: nostr/key.py
+  line: 66
+  line_end: 66
+  algorithm: ECDH
+  operation: load
+  library: secp256k1
+  api: secp256k1.PublicKey
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-nostr-v4-007
+  repo: python-nostr
+  file: nostr/key.py
+  line: 67
+  line_end: 67
+  algorithm: ECDH
+  operation: key_exchange
+  library: secp256k1
+  api: PublicKey.ecdh
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-nostr-v4-008
+  repo: python-nostr
+  file: nostr/key.py
+  line: 101
+  line_end: 101
+  algorithm: ECDSA
+  operation: load
+  library: secp256k1
+  api: secp256k1.PrivateKey
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-nostr-v4-009
+  repo: python-nostr
+  file: nostr/key.py
+  line: 102
+  line_end: 102
+  algorithm: ECDSA
+  operation: sign
+  library: secp256k1
+  api: PrivateKey.schnorr_sign
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-nostr-v4-010
+  repo: python-nostr
+  file: nostr/event.py
+  line: 78
+  line_end: 78
+  algorithm: ECDSA
+  operation: load
+  library: secp256k1
+  api: secp256k1.PublicKey
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-nostr-v4-011
+  repo: python-nostr
+  file: nostr/event.py
+  line: 79
+  line_end: 79
+  algorithm: ECDSA
+  operation: verify
+  library: secp256k1
+  api: PublicKey.schnorr_verify
+  context: ''
+  migration_class: blocked_protocol
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pywebpush-v4-001
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 244
+  line_end: 244
+  algorithm: ECDH
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.generate_private_key
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: Ephemeral ECDH key; ECDH decided by use in http_ece.
+- id: pywebpush-v4-002
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 252
+  line_end: 259
+  algorithm: ECDH
+  operation: key_exchange
+  library: http_ece
+  api: http_ece.encrypt(private_key=, dh=)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: Third-party high-level API doing ECDH inside (RFC 8291).
+- id: pywebpush-v4-003
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 264
+  line_end: 272
+  algorithm: ECDH
+  operation: key_exchange
+  library: http_ece
+  api: http_ece.encrypt(private_key=, dh=)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pywebpush-v4-004
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 506
+  line_end: 506
+  algorithm: ECDSA
+  operation: load
+  library: py_vapid
+  api: Vapid.from_file
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pywebpush-v4-005
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 510
+  line_end: 510
+  algorithm: ECDSA
+  operation: load
+  library: py_vapid
+  api: Vapid.from_string
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pywebpush-v4-006
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 513
+  line_end: 513
+  algorithm: ECDSA
+  operation: sign
+  library: py_vapid
+  api: Vapid.sign
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: vv can also be a caller-passed Vapid01 instance.
+- id: pywebpush-v4-007
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 631
+  line_end: 631
+  algorithm: ECDSA
+  operation: load
+  library: py_vapid
+  api: Vapid.from_file
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pywebpush-v4-008
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 635
+  line_end: 635
+  algorithm: ECDSA
+  operation: load
+  library: py_vapid
+  api: Vapid.from_string
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pywebpush-v4-009
+  repo: pywebpush
+  file: pywebpush/__init__.py
+  line: 638
+  line_end: 638
+  algorithm: ECDSA
+  operation: sign
+  library: py_vapid
+  api: Vapid.sign
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-keycloak-v4-001
+  repo: python-keycloak
+  file: src/keycloak/keycloak_openid.py
+  line: 761
+  line_end: 761
+  algorithm: ANY
+  operation: verify
+  library: jwcrypto
+  api: JWT.validate(key)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: Realm keys are RS256 by default; algorithm runtime-typed.
+- id: python-keycloak-v4-002
+  repo: python-keycloak
+  file: src/keycloak/keycloak_openid.py
+  line: 796
+  line_end: 796
+  algorithm: ANY
+  operation: load
+  library: jwcrypto
+  api: jwk.JWK(**cert)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-keycloak-v4-003
+  repo: python-keycloak
+  file: src/keycloak/keycloak_openid.py
+  line: 1658
+  line_end: 1658
+  algorithm: ANY
+  operation: load
+  library: jwcrypto
+  api: jwk.JWK(**cert)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-001
+  repo: signxml
+  file: signxml/verifier.py
+  line: 168
+  line_end: 168
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_der_public_key
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-002
+  repo: signxml
+  file: signxml/verifier.py
+  line: 170
+  line_end: 170
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: Used for verification below (may be ML-DSA; runtime-typed).
+- id: signxml-v4-003
+  repo: signxml
+  file: signxml/verifier.py
+  line: 197
+  line_end: 198
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(...).public_key()
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: Numbers object + .public_key() on consecutive lines = one load label.
+- id: signxml-v4-004
+  repo: signxml
+  file: signxml/verifier.py
+  line: 202
+  line_end: 202
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify(ECDSA)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-005
+  repo: signxml
+  file: signxml/verifier.py
+  line: 210
+  line_end: 211
+  algorithm: DSA
+  operation: load
+  library: pyca/cryptography
+  api: DSAPublicNumbers(...).public_key()
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-006
+  repo: signxml
+  file: signxml/verifier.py
+  line: 216
+  line_end: 216
+  algorithm: DSA
+  operation: verify
+  library: pyca/cryptography
+  api: DSAPublicKey.verify
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-007
+  repo: signxml
+  file: signxml/verifier.py
+  line: 222
+  line_end: 222
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPublicNumbers(...).public_key()
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-008
+  repo: signxml
+  file: signxml/verifier.py
+  line: 229
+  line_end: 229
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-009
+  repo: signxml
+  file: signxml/verifier.py
+  line: 385
+  line_end: 385
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: key only compared with KeyValue (like v2 ''only compared'').'
+- id: signxml-v4-010
+  repo: signxml
+  file: signxml/verifier.py
+  line: 400
+  line_end: 400
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: only compared.'
+- id: signxml-v4-011
+  repo: signxml
+  file: signxml/verifier.py
+  line: 829
+  line_end: 829
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_der_public_key
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: only compared.'
+- id: signxml-v4-012
+  repo: signxml
+  file: signxml/util/__init__.py
+  line: 291
+  line_end: 291
+  algorithm: ANY
+  operation: verify
+  library: pyca/cryptography
+  api: x509.verification ClientVerifier.verify
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: X.509 chain validation inside the library (like v1 X509StoreContext.verify_certificate).'
+- id: signxml-v4-013
+  repo: signxml
+  file: signxml/signer.py
+  line: 248
+  line_end: 249
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: public_key() compare
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: only compared.'
+- id: signxml-v4-014
+  repo: signxml
+  file: signxml/signer.py
+  line: 267
+  line_end: 267
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-015
+  repo: signxml
+  file: signxml/signer.py
+  line: 319
+  line_end: 319
+  algorithm: DSA
+  operation: sign
+  library: pyca/cryptography
+  api: DSAPrivateKey.sign
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-016
+  repo: signxml
+  file: signxml/signer.py
+  line: 321
+  line_end: 323
+  algorithm: ECDSA
+  operation: sign
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.sign(ECDSA)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-017
+  repo: signxml
+  file: signxml/signer.py
+  line: 325
+  line_end: 325
+  algorithm: RSA
+  operation: sign
+  library: pyca/cryptography
+  api: RSAPrivateKey.sign(PKCS1v15)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-018
+  repo: signxml
+  file: signxml/signer.py
+  line: 329
+  line_end: 329
+  algorithm: RSA
+  operation: sign
+  library: pyca/cryptography
+  api: RSAPrivateKey.sign(PSS)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-019
+  repo: signxml
+  file: signxml/external.py
+  line: 140
+  line_end: 140
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PKCS1v15)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: Receiver typed only by isinstance() narrowing on self._public_key.
+- id: signxml-v4-020
+  repo: signxml
+  file: signxml/external.py
+  line: 143
+  line_end: 143
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PSS)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-021
+  repo: signxml
+  file: signxml/external.py
+  line: 145
+  line_end: 145
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify(ECDSA)
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-022
+  repo: signxml
+  file: signxml/external.py
+  line: 147
+  line_end: 147
+  algorithm: DSA
+  operation: verify
+  library: pyca/cryptography
+  api: DSAPublicKey.verify
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: signxml-v4-023
+  repo: signxml
+  file: signxml/xades/xades.py
+  line: 331
+  line_end: 331
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: ''
+  migration_class: change_code
+  migration_note: Provisional; not scored.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: serialized and compared.'

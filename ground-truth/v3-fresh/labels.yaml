@@ -1,0 +1,505 @@
+schema_version: 1
+dataset: v3-fresh
+scope_rule: Same as v1/v2.
+labeled_by: 'Claude, blind: labels written from source only, before any scanner change in this round and before any scanner
+  run on these repos'
+labeled_on: '2026-12-07'
+repos:
+  trustme:
+    clone_dir: trustme
+    url: https://github.com/python-trio/trustme
+    commit: 3316e32594ea4a525be7d4ccc74c1e999726fd34
+    commit_date: '2026-11-25'
+    scope_dirs:
+    - src/trustme/
+    kind: 'Library: test CA / leaf cert generator on pyca'
+  josepy:
+    clone_dir: josepy
+    url: https://github.com/certbot/josepy
+    commit: 9a323ec538577805a2909ddf4f28753fbab2fa0a
+    commit_date: '2026-11-10'
+    scope_dirs:
+    - src/josepy/
+    kind: 'Library: JOSE (JWK/JWS/JWA) used by certbot/acme'
+  msal:
+    clone_dir: microsoft-authentication-library-for-python
+    url: https://github.com/AzureAD/microsoft-authentication-library-for-python
+    commit: efe27a1d160cd9acf15daa3d86dd588a873b0eb6
+    commit_date: '2026-12-03'
+    scope_dirs:
+    - msal/
+    kind: 'Library: Microsoft identity client; cert credentials signed as JWT via PyJWT'
+  eth-account:
+    clone_dir: eth-account
+    url: https://github.com/ethereum/eth-account
+    commit: 68d478cecfe8f2afe97ae477a94de53474a2889a
+    commit_date: '2026-12-04'
+    scope_dirs:
+    - eth_account/
+    kind: 'Library: Ethereum account keys and signing on eth_keys (secp256k1)'
+labels:
+- id: trustme-v3-001
+  repo: trustme
+  file: src/trustme/__init__.py
+  line: 223
+  line_end: 223
+  algorithm: RSA
+  operation: keygen
+  library: pyca/cryptography
+  api: rsa.generate_private_key
+  context: KeyType.RSA
+  migration_class: change_code
+  migration_note: 'Test CA tool: can add ML-DSA key types once pyca/TLS stacks accept them.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: trustme-v3-002
+  repo: trustme
+  file: src/trustme/__init__.py
+  line: 225
+  line_end: 225
+  algorithm: ECDSA
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.generate_private_key(SECP256R1)
+  context: KeyType.ECDSA
+  migration_class: change_code
+  migration_note: 'Test CA tool: can add ML-DSA key types once pyca/TLS stacks accept them.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: trustme-v3-003
+  repo: trustme
+  file: src/trustme/__init__.py
+  line: 274
+  line_end: 290
+  algorithm: ANY
+  operation: sign
+  library: pyca/cryptography
+  api: CertificateBuilder.sign(private_key=...)
+  context: Sign CA cert (self or parent key)
+  migration_class: change_code
+  migration_note: 'Test CA tool: can add ML-DSA key types once pyca/TLS stacks accept them.'
+  scope: core
+  action_needed: true
+  decision: 'CertificateBuilder.sign is a use of the private key: core sign, spanning the chained statement.'
+- id: trustme-v3-004
+  repo: trustme
+  file: src/trustme/__init__.py
+  line: 394
+  line_end: 444
+  algorithm: ANY
+  operation: sign
+  library: pyca/cryptography
+  api: CertificateBuilder.sign(private_key=...)
+  context: Sign leaf cert with CA key
+  migration_class: change_code
+  migration_note: 'Test CA tool: can add ML-DSA key types once pyca/TLS stacks accept them.'
+  scope: core
+  action_needed: true
+  decision: Same as trustme-v3-003.
+- id: trustme-v3-005
+  repo: trustme
+  file: src/trustme/__init__.py
+  line: 501
+  line_end: 501
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: CA.from_pem
+  migration_class: change_code
+  migration_note: 'Test CA tool: can add ML-DSA key types once pyca/TLS stacks accept them.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: trustme-v3-006
+  repo: trustme
+  file: src/trustme/__init__.py
+  line: 548
+  line_end: 548
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: Leaf key into pyOpenSSL context
+  migration_class: change_code
+  migration_note: 'Test CA tool: can add ML-DSA key types once pyca/TLS stacks accept them.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: josepy-v3-001
+  repo: josepy
+  file: src/josepy/jwk.py
+  line: 88
+  line_end: 94
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem/der_private_key via loop variable
+  context: JWK.load private
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: Loaders called through a tuple loop variable; label spans the loop.
+- id: josepy-v3-002
+  repo: josepy
+  file: src/josepy/jwk.py
+  line: 99
+  line_end: 102
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem/der_public_key via loop variable
+  context: JWK.load public
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: Same as josepy-v3-001.
+- id: josepy-v3-003
+  repo: josepy
+  file: src/josepy/jwk.py
+  line: 215
+  line_end: 219
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPublicNumbers(...).public_key()
+  context: JWKRSA from JSON (public)
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: josepy-v3-004
+  repo: josepy
+  file: src/josepy/jwk.py
+  line: 255
+  line_end: 257
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPrivateNumbers(...).private_key()
+  context: JWKRSA from JSON (private)
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: josepy-v3-005
+  repo: josepy
+  file: src/josepy/jwk.py
+  line: 250
+  line_end: 253
+  algorithm: RSA
+  operation: params
+  library: pyca/cryptography
+  api: rsa_recover_prime_factors / rsa_crt_*
+  context: CRT parameter math
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: number helpers, no key object.'
+- id: josepy-v3-006
+  repo: josepy
+  file: src/josepy/jwk.py
+  line: 386
+  line_end: 390
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(...).public_key()
+  context: JWKEC from JSON (public)
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: josepy-v3-007
+  repo: josepy
+  file: src/josepy/jwk.py
+  line: 394
+  line_end: 394
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePrivateNumbers(...).private_key()
+  context: JWKEC from JSON (private)
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: josepy-v3-008
+  repo: josepy
+  file: src/josepy/jwk.py
+  line: 402
+  line_end: 402
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: public_numbers().public_key()
+  context: JWKEC.public_key derivation
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: public-key derivation.'
+- id: josepy-v3-009
+  repo: josepy
+  file: src/josepy/jwa.py
+  line: 109
+  line_end: 109
+  algorithm: RSA
+  operation: sign
+  library: pyca/cryptography
+  api: RSAPrivateKey.sign(PKCS1v15|PSS)
+  context: RS*/PS* sign
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: josepy-v3-010
+  repo: josepy
+  file: src/josepy/jwa.py
+  line: 120
+  line_end: 120
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify
+  context: RS*/PS* verify
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: josepy-v3-011
+  repo: josepy
+  file: src/josepy/jwa.py
+  line: 160
+  line_end: 160
+  algorithm: ECDSA
+  operation: sign
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.sign(ECDSA)
+  context: ES* sign
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: josepy-v3-012
+  repo: josepy
+  file: src/josepy/jwa.py
+  line: 182
+  line_end: 182
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify(ECDSA)
+  context: ES* verify
+  migration_class: change_code
+  migration_note: 'RFC 9964 registers ML-DSA for JOSE and pyca has ML-DSA: josepy can add AKP/ML-DSA itself.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: msal-v3-001
+  repo: msal
+  file: msal/application.py
+  line: 131
+  line_end: 133
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: pkcs12.load_key_and_certificates
+  context: Load PFX client cert key
+  migration_class: blocked_protocol
+  migration_note: 'Entra ID client assertions: Microsoft fixes accepted algs (RS256/PS256).'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: msal-v3-002
+  repo: msal
+  file: msal/application.py
+  line: 143
+  line_end: 147
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: Load encrypted PEM client key
+  migration_class: blocked_protocol
+  migration_note: 'Entra ID client assertions: Microsoft fixes accepted algs (RS256/PS256).'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: msal-v3-003
+  repo: msal
+  file: msal/oauth2cli/assertion.py
+  line: 122
+  line_end: 123
+  algorithm: ANY
+  operation: sign
+  library: PyJWT
+  api: jwt.encode(algorithm=self.algorithm)
+  context: Sign JWT client assertion
+  migration_class: blocked_protocol
+  migration_note: 'Entra ID client assertions: Microsoft fixes accepted algs (RS256/PS256).'
+  scope: core
+  action_needed: true
+  decision: 'Runtime algorithm (PS256/RS256 from caller): core ANY.'
+- id: msal-v3-004
+  repo: msal
+  file: msal/application.py
+  line: 996
+  line_end: 1004
+  algorithm: RSA
+  operation: config
+  library: PyJWT
+  api: algorithm PS256/RS256 handed to own JwtAssertionCreator
+  context: Pick assertion alg
+  migration_class: blocked_protocol
+  migration_note: 'Entra ID client assertions: Microsoft fixes accepted algs (RS256/PS256).'
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: name passed to the repo''s own wrapper, not straight to the library.'
+- id: eth-account-v3-001
+  repo: eth-account
+  file: eth_account/account.py
+  line: 159
+  line_end: 161
+  algorithm: ECDSA
+  operation: keygen
+  library: eth_keys
+  api: keccak(os.urandom) -> from_key
+  context: Account.create
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: random bytes become a key only via the repo''s own wrapper.'
+- id: eth-account-v3-002
+  repo: eth-account
+  file: eth_account/account.py
+  line: 545
+  line_end: 545
+  algorithm: ECDSA
+  operation: verify
+  library: eth_keys
+  api: Signature.recover_public_key_from_msg_hash
+  context: Recover signer (verify)
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: eth-account-v3-003
+  repo: eth-account
+  file: eth_account/account.py
+  line: 924
+  line_end: 924
+  algorithm: ECDSA
+  operation: load
+  library: eth_keys
+  api: KeyAPI.PrivateKey(bytes)
+  context: _parse_private_key
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: eth-account-v3-004
+  repo: eth-account
+  file: eth_account/account.py
+  line: 1173
+  line_end: 1173
+  algorithm: ECDSA
+  operation: sign
+  library: eth_keys
+  api: PrivateKey.sign_msg_hash
+  context: EIP-7702 authorization
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: eth-account-v3-005
+  repo: eth-account
+  file: eth_account/_utils/signing.py
+  line: 66
+  line_end: 66
+  algorithm: ECDSA
+  operation: sign
+  library: eth_keys
+  api: PrivateKey.sign_msg_hash
+  context: Sign transaction
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: eth-account-v3-006
+  repo: eth-account
+  file: eth_account/_utils/signing.py
+  line: 147
+  line_end: 147
+  algorithm: ECDSA
+  operation: sign
+  library: eth_keys
+  api: PrivateKey.sign_msg_hash
+  context: Sign message hash
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: eth-account-v3-007
+  repo: eth-account
+  file: eth_account/_utils/signing.py
+  line: 171
+  line_end: 171
+  algorithm: ECDSA
+  operation: sign
+  library: eth_keys
+  api: PrivateKey.sign_msg_hash
+  context: Sign typed-transaction hash
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: eth-account-v3-008
+  repo: eth-account
+  file: eth_account/hdaccount/_utils.py
+  line: 69
+  line_end: 69
+  algorithm: ECDSA
+  operation: load
+  library: eth_keys
+  api: keys.PrivateKey(...).public_key
+  context: BIP32 parent pubkey
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: eth-account-v3-009
+  repo: eth-account
+  file: eth_account/hdaccount/deterministic.py
+  line: 182
+  line_end: 182
+  algorithm: ECDSA
+  operation: keygen
+  library: none (builtin int math)
+  api: (child + parent) % SECP256K1_N
+  context: BIP32 child key derivation
+  migration_class: blocked_protocol
+  migration_note: Ethereum consensus fixes secp256k1 ECDSA; no repo-level fix.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: scalar arithmetic, no library call.'

@@ -131,7 +131,7 @@ Good to know:
 
 ## How accurate is it?
 
-It was measured on hand-labeled open-source repositories (see `../ground-truth/`). The only
+It was measured on hand-labeled open-source repositories (see `ground-truth/`). The only
 numbers that mean much are the **first run on repositories the tool had never been tuned
 on**. Every set was tuned on afterwards, and on those it now scores near 100%, which says
 little.
@@ -183,8 +183,8 @@ The full list is in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The main ones:
 pip install -e ".[test]"
 pytest              # some tests run the fixtures against the real crypto libraries
 
-# Score detection against the ground truth (clone the repos first, see ../ground-truth/README.md)
-python ../ground-truth/evaluate.py --labels ../ground-truth/labels.yaml --repos-dir ~/gt-repos --scanner-root .
+# Score detection against the ground truth (clone the repos first, see ground-truth/README.md)
+python ground-truth/evaluate.py --labels ground-truth/labels.yaml --repos-dir ~/gt-repos --scanner-root .
 ```
 
 Layout:
@@ -206,4 +206,4 @@ docs/LIMITATIONS.md
 ```
 
 The Python package was called `analysis_engine` before it became installable. Older result
-files in `../ground-truth/` use that name.
+files in `ground-truth/` use that name.

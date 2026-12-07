@@ -1,0 +1,6 @@
+eciespy 93f1cf356e510e598ad0f96b6d52cef887e7a729
+aiortc ae0d8b05547782652889743cafb985370bf711a5
+python-x3dh 237e61fbcf595f3f7f05ca408025ef02ff18a588
+pyHanko 5140382c3cf95aae78da2a4962bfe86ea88ba3bb
+6ebc58e8c425b941585978b3317b35b69b5e2919573f509cec8860f70079192a  expected_classes.yaml
+frozen 2026-12-07 before any classifier run on these repos

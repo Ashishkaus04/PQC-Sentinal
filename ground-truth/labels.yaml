@@ -1,0 +1,2223 @@
+schema_version: 1
+scope_rule: Python files under each repo's scope_dirs, excluding any path with a tests/, test/ or testing/ directory
+  or a test_*.py / *_test.py / *_test_common*.py / conftest.py name.
+labeled_by: Claude; judgment calls delegated by Ashish on 2026-12-07 and recorded per label in decision
+labeled_on: '2026-12-07'
+revision: 'v1.2 (2026-12-07): paramiko-046..063 -> change_code, fabric-131..133 -> upgrade_library (OpenSSH 10.6 PQ SSH keys); fabric-130 note: paramiko 5.1.0 released hybrid kex. v1.1: added certbot-136'
+repos:
+  pyjwt:
+    clone_dir: pyjwt
+    url: https://github.com/jpadilla/pyjwt
+    commit: 0d231bfe088fc9af9a102ad04533daa50cbb2ac5
+    commit_date: '2026-11-26'
+    scope_dirs:
+    - jwt/
+    kind: JWT library (JWS RS/PS/ES/EdDSA)
+  paramiko:
+    clone_dir: paramiko
+    url: https://github.com/paramiko/paramiko
+    commit: e93073265bd7d3347ccf9f04fc1d37708edf5ea2
+    commit_date: '2026-12-06'
+    scope_dirs:
+    - paramiko/
+    kind: SSH implementation (host/user keys, kex)
+  google-auth:
+    clone_dir: google-auth-library-python
+    url: https://github.com/googleapis/google-auth-library-python
+    commit: 2ea24b03436765fa3cf279ce148482ff6332136b
+    commit_date: '2026-03-06'
+    scope_dirs:
+    - google/
+    kind: Cloud auth client (service-account JWT signing, token verify)
+  py_webauthn:
+    clone_dir: py_webauthn
+    url: https://github.com/duo-labs/py_webauthn
+    commit: c9ba2b7dad6b76bec89e44c76c8ed81fc43287bb
+    commit_date: '2026-10-08'
+    scope_dirs:
+    - webauthn/
+    kind: WebAuthn/passkey server library (signature verification only)
+  httpsig:
+    clone_dir: httpsig
+    url: https://github.com/ahknight/httpsig
+    commit: 8712e9b026eb6053d42bc52612a3cc42380829df
+    commit_date: '2018-11-28'
+    scope_dirs:
+    - httpsig/
+    kind: HTTP Signatures, PyCryptodome, unmaintained since 2018
+  certbot:
+    clone_dir: certbot
+    url: https://github.com/certbot/certbot
+    commit: 20544631bbcb6c1b76fc2673877a5bc3efa11809
+    commit_date: '2026-11-30'
+    scope_dirs:
+    - certbot/src/certbot/
+    kind: 'Application: ACME client (account keys, cert keys, CSR, OCSP)'
+  magic-wormhole:
+    clone_dir: magic-wormhole
+    url: https://github.com/magic-wormhole/magic-wormhole
+    commit: 9998f5ff637b30088d24a10051e8209cb53ae455
+    commit_date: '2026-12-06'
+    scope_dirs:
+    - src/wormhole/
+    kind: 'Application: file transfer (SPAKE2 PAKE, Noise dilation)'
+  fabric:
+    clone_dir: fabric
+    url: https://github.com/fabric/fabric
+    commit: ded51893f02c33d2bc7c157624c44a039a952037
+    commit_date: '2026-04-09'
+    scope_dirs:
+    - fabric/
+    kind: 'Application/tool: remote execution over SSH via paramiko'
+labels:
+- id: pyjwt-001
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 333
+  line_end: 333
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_der_public_key
+  context: 'HMAC key-confusion guard: tries to parse the HMAC secret as a DER public key and discards it.'
+  migration_class: none
+  migration_note: Not a real usage; nothing to migrate.
+  scope: ambiguous
+  action_needed: false
+  decision: 'Decided: unscored. Capability/validity probe, key discarded.'
+- id: pyjwt-002
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 544
+  line_end: 544
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: load_ssh_public_key
+  context: 'RSAAlgorithm.prepare_key: ssh-rsa public key.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-003
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 548
+  line_end: 550
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: 'RSAAlgorithm.prepare_key: PEM private key (generic loader, type-checked after).'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-004
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 555
+  line_end: 555
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_public_key
+  context: 'RSAAlgorithm.prepare_key: PEM public key fallback.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-005
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 641
+  line_end: 672
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPrivateNumbers(...).private_key()
+  context: 'RSAAlgorithm.from_jwk: private key from JWK numbers (two branches, one materialization at 672).'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-006
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 675
+  line_end: 678
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPublicNumbers(...).public_key()
+  context: 'RSAAlgorithm.from_jwk: public key from JWK n/e.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-007
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 683
+  line_end: 683
+  algorithm: RSA
+  operation: sign
+  library: pyca/cryptography
+  api: RSAPrivateKey.sign(PKCS1v15)
+  context: RS256/384/512 token signing.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-008
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 688
+  line_end: 688
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PKCS1v15)
+  context: RS256/384/512 token verification.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-009
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 744
+  line_end: 744
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: load_ssh_public_key
+  context: 'ECAlgorithm.prepare_key: ecdsa-sha2-* public key.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-010
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 746
+  line_end: 746
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_public_key
+  context: 'ECAlgorithm.prepare_key: PEM public key.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-011
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 757
+  line_end: 757
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: 'ECAlgorithm.prepare_key: PEM private key.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-012
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 766
+  line_end: 766
+  algorithm: ECDSA
+  operation: sign
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.sign(ECDSA)
+  context: ES256/384/512 token signing.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-013
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 782
+  line_end: 782
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify(ECDSA)
+  context: ES* token verification.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-014
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 894
+  line_end: 901
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(...).public_key()
+  context: 'ECAlgorithm.from_jwk: public key.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-015
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 909
+  line_end: 911
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePrivateNumbers(...).private_key()
+  context: 'ECAlgorithm.from_jwk: private key.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-016
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 919
+  line_end: 926
+  algorithm: RSA
+  operation: sign
+  library: pyca/cryptography
+  api: RSAPrivateKey.sign(PSS)
+  context: PS256/384/512 signing.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-017
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 931
+  line_end: 939
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PSS)
+  context: PS* verification.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-018
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 976
+  line_end: 976
+  algorithm: EdDSA
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_public_key
+  context: 'OKPAlgorithm.prepare_key: Ed25519/Ed448 PEM public.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-019
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 978
+  line_end: 978
+  algorithm: EdDSA
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: 'OKPAlgorithm.prepare_key: Ed25519/Ed448 PEM private.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-020
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 980
+  line_end: 980
+  algorithm: EdDSA
+  operation: load
+  library: pyca/cryptography
+  api: load_ssh_public_key
+  context: 'OKPAlgorithm.prepare_key: ssh-ed25519 public.'
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-021
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 999
+  line_end: 999
+  algorithm: EdDSA
+  operation: sign
+  library: pyca/cryptography
+  api: Ed25519PrivateKey/Ed448PrivateKey.sign
+  context: EdDSA token signing.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-022
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 1023
+  line_end: 1023
+  algorithm: EdDSA
+  operation: verify
+  library: pyca/cryptography
+  api: Ed25519PublicKey/Ed448PublicKey.verify
+  context: EdDSA token verification.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-023
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 1109
+  line_end: 1109
+  algorithm: Ed25519
+  operation: load
+  library: pyca/cryptography
+  api: Ed25519PublicKey.from_public_bytes
+  context: OKP from_jwk public.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-024
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 1110
+  line_end: 1110
+  algorithm: Ed448
+  operation: load
+  library: pyca/cryptography
+  api: Ed448PublicKey.from_public_bytes
+  context: OKP from_jwk public.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-025
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 1114
+  line_end: 1114
+  algorithm: Ed25519
+  operation: load
+  library: pyca/cryptography
+  api: Ed25519PrivateKey.from_private_bytes
+  context: OKP from_jwk private.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: pyjwt-026
+  repo: pyjwt
+  file: jwt/algorithms.py
+  line: 1116
+  line_end: 1116
+  algorithm: Ed448
+  operation: load
+  library: pyca/cryptography
+  api: Ed448PrivateKey.from_private_bytes
+  context: OKP from_jwk private.
+  migration_class: change_code
+  migration_note: RFC 9964 registers ML-DSA for JOSE; pyjwt can add an ML-DSA Algorithm class (pyca has ML-DSA).
+    Classical code stays for interop with existing issuers.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-027
+  repo: google-auth
+  file: google/auth/crypt/_python_rsa.py
+  line: 94
+  line_end: 94
+  algorithm: RSA
+  operation: verify
+  library: rsa
+  api: rsa.pkcs1.verify
+  context: Deprecated pure-python RSA verifier (ID token / cert verification).
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-028
+  repo: google-auth
+  file: google/auth/crypt/_python_rsa.py
+  line: 125
+  line_end: 125
+  algorithm: RSA
+  operation: load
+  library: rsa
+  api: rsa.PublicKey.load_pkcs1(DER)
+  context: Public key from X.509 cert parsed with pyasn1.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-029
+  repo: google-auth
+  file: google/auth/crypt/_python_rsa.py
+  line: 127
+  line_end: 127
+  algorithm: RSA
+  operation: load
+  library: rsa
+  api: rsa.PublicKey.load_pkcs1(PEM)
+  context: Public key from PEM.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-030
+  repo: google-auth
+  file: google/auth/crypt/_python_rsa.py
+  line: 162
+  line_end: 162
+  algorithm: RSA
+  operation: sign
+  library: rsa
+  api: rsa.pkcs1.sign(SHA-256)
+  context: 'Deprecated signer: service-account JWT assertion signing.'
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-031
+  repo: google-auth
+  file: google/auth/crypt/_python_rsa.py
+  line: 186
+  line_end: 186
+  algorithm: RSA
+  operation: load
+  library: rsa
+  api: rsa.key.PrivateKey.load_pkcs1
+  context: Service-account private key, PKCS#1.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-032
+  repo: google-auth
+  file: google/auth/crypt/_python_rsa.py
+  line: 193
+  line_end: 195
+  algorithm: RSA
+  operation: load
+  library: rsa
+  api: rsa.key.PrivateKey.load_pkcs1
+  context: Service-account private key, unwrapped from PKCS#8.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-033
+  repo: google-auth
+  file: google/auth/crypt/_cryptography_rsa.py
+  line: 54
+  line_end: 54
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PKCS1v15, SHA256)
+  context: Verifies Google-signed tokens (RS256).
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-034
+  repo: google-auth
+  file: google/auth/crypt/_cryptography_rsa.py
+  line: 77
+  line_end: 80
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_x509_certificate(...).public_key()
+  context: Public key from Google's signing cert.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: 'Decided: core. The class name fixes the intent (RSA) even though the loader is generic.'
+- id: google-auth-035
+  repo: google-auth
+  file: google/auth/crypt/_cryptography_rsa.py
+  line: 83
+  line_end: 83
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_public_key
+  context: Public key from PEM.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-036
+  repo: google-auth
+  file: google/auth/crypt/_cryptography_rsa.py
+  line: 112
+  line_end: 112
+  algorithm: RSA
+  operation: sign
+  library: pyca/cryptography
+  api: RSAPrivateKey.sign(PKCS1v15, SHA256)
+  context: Service-account JWT assertion signing (RS256).
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-037
+  repo: google-auth
+  file: google/auth/crypt/_cryptography_rsa.py
+  line: 133
+  line_end: 135
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_private_key
+  context: Service-account private key from JSON key file.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-038
+  repo: google-auth
+  file: google/auth/crypt/_cryptography_rsa.py
+  line: 150
+  line_end: 150
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_private_key
+  context: Unpickling a signer (__setstate__).
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-039
+  repo: google-auth
+  file: google/auth/crypt/es.py
+  line: 98
+  line_end: 98
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify(ECDSA)
+  context: ES256/ES384 token verification (e.g. IAP JWTs).
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-040
+  repo: google-auth
+  file: google/auth/crypt/es.py
+  line: 121
+  line_end: 124
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_x509_certificate(...).public_key()
+  context: EC public key from cert.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-041
+  repo: google-auth
+  file: google/auth/crypt/es.py
+  line: 127
+  line_end: 127
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_public_key
+  context: EC public key from PEM.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-042
+  repo: google-auth
+  file: google/auth/crypt/es.py
+  line: 170
+  line_end: 170
+  algorithm: ECDSA
+  operation: sign
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.sign(ECDSA)
+  context: ES256/384 signing.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-043
+  repo: google-auth
+  file: google/auth/crypt/es.py
+  line: 199
+  line_end: 201
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_private_key
+  context: EC private key from PEM.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-044
+  repo: google-auth
+  file: google/auth/crypt/es.py
+  line: 220
+  line_end: 220
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_private_key
+  context: Unpickling (__setstate__).
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: google-auth-045
+  repo: google-auth
+  file: google/auth/transport/_custom_tls_signer.py
+  line: 157
+  line_end: 157
+  algorithm: ANY
+  operation: sign
+  library: native (ctypes ECP signer lib)
+  api: signer_lib.SignForPython
+  context: mTLS signing done by a native Go library through ctypes; RSA or EC depending on the enterprise cert.
+  migration_class: blocked_protocol
+  migration_note: Algorithm fixed by Google's token endpoints / service-account key type (RS256/ES256). Needs Google
+    to accept a PQ alg first.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Decided: unscored. Signing happens in native code behind ctypes; a Python AST tool cannot see it. Worth
+    a manual note in reports.'
+- id: paramiko-046
+  repo: paramiko
+  file: paramiko/rsakey.py
+  line: 79
+  line_end: 81
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPublicNumbers(...).public_key()
+  context: Peer/host RSA public key from SSH wire message.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-047
+  repo: paramiko
+  file: paramiko/rsakey.py
+  line: 142
+  line_end: 148
+  algorithm: RSA
+  operation: sign
+  library: pyca/cryptography
+  api: RSAPrivateKey.sign(PKCS1v15)
+  context: rsa-sha2-256/512 userauth or host-key signature.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-048
+  repo: paramiko
+  file: paramiko/rsakey.py
+  line: 171
+  line_end: 173
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PKCS1v15)
+  context: Verify peer's RSA signature.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-049
+  repo: paramiko
+  file: paramiko/rsakey.py
+  line: 189
+  line_end: 191
+  algorithm: RSA
+  operation: keygen
+  library: pyca/cryptography
+  api: rsa.generate_private_key
+  context: 'RSAKey.generate(): new host/user key.'
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'Decided blocked_protocol, not change_code: switching keygen to Ed25519 is not a PQ fix, and a PQ SSH key type only exists as a draft. v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-050
+  repo: paramiko
+  file: paramiko/rsakey.py
+  line: 208
+  line_end: 210
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_der_private_key
+  context: Private key, legacy PEM format.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-051
+  repo: paramiko
+  file: paramiko/rsakey.py
+  line: 215
+  line_end: 224
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPrivateNumbers(...).private_key()
+  context: Private key, OpenSSH format.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-052
+  repo: paramiko
+  file: paramiko/ecdsakey.py
+  line: 169
+  line_end: 171
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.from_encoded_point
+  context: Peer/host ECDSA public key from wire.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-053
+  repo: paramiko
+  file: paramiko/ecdsakey.py
+  line: 227
+  line_end: 227
+  algorithm: ECDSA
+  operation: sign
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.sign(ECDSA)
+  context: ecdsa-sha2-nistp* signature.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-054
+  repo: paramiko
+  file: paramiko/ecdsakey.py
+  line: 243
+  line_end: 245
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify(ECDSA)
+  context: Verify peer's ECDSA signature.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-055
+  repo: paramiko
+  file: paramiko/ecdsakey.py
+  line: 270
+  line_end: 270
+  algorithm: ECDSA
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.generate_private_key
+  context: ECDSAKey.generate().
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'Same decision as rsakey.py:189. v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-056
+  repo: paramiko
+  file: paramiko/ecdsakey.py
+  line: 287
+  line_end: 289
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_der_private_key
+  context: Private key, legacy PEM.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-057
+  repo: paramiko
+  file: paramiko/ecdsakey.py
+  line: 307
+  line_end: 309
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: ec.derive_private_key
+  context: Private key, OpenSSH format (scalar to key).
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-058
+  repo: paramiko
+  file: paramiko/ed25519key.py
+  line: 58
+  line_end: 58
+  algorithm: Ed25519
+  operation: load
+  library: PyNaCl
+  api: nacl.signing.VerifyKey
+  context: Peer/host Ed25519 public key from wire.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-059
+  repo: paramiko
+  file: paramiko/ed25519key.py
+  line: 151
+  line_end: 151
+  algorithm: Ed25519
+  operation: load
+  library: PyNaCl
+  api: nacl.signing.SigningKey
+  context: Private key from OpenSSH key file.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-060
+  repo: paramiko
+  file: paramiko/ed25519key.py
+  line: 204
+  line_end: 204
+  algorithm: Ed25519
+  operation: sign
+  library: PyNaCl
+  api: SigningKey.sign
+  context: ssh-ed25519 signature.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-061
+  repo: paramiko
+  file: paramiko/ed25519key.py
+  line: 212
+  line_end: 212
+  algorithm: Ed25519
+  operation: verify
+  library: PyNaCl
+  api: VerifyKey.verify
+  context: Verify peer's Ed25519 signature.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-062
+  repo: paramiko
+  file: paramiko/pkey.py
+  line: 219
+  line_end: 221
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_ssh_private_key
+  context: 'PKey.from_path: RSA, ECDSA or Ed25519 private key, dispatched by isinstance afterwards.'
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'Decided: core, algorithm ANY. Real private-key load; type only known at runtime. v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-063
+  repo: paramiko
+  file: paramiko/pkey.py
+  line: 224
+  line_end: 226
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_private_key
+  context: PKey.from_path legacy PEM fallback.
+  migration_class: change_code
+  migration_note: 'Relabeled 2026-12-07 (v1.2): OpenSSH 10.6 enabled ssh-mldsa44-ed25519 (draft-miller-sshm-mldsa44-ed25519-composite-sigs) and pyca/cryptography 51.0.0 added MLDSA44Ed25519PrivateKey for it, so paramiko can add the PQ key type itself (opt-in; still a draft). Classical key types stay for older peers. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'Same decision as pkey.py:219. v1.2: class changed from blocked_protocol (see migration_note).'
+- id: paramiko-064
+  repo: paramiko
+  file: paramiko/kex_curve25519.py
+  line: 30
+  line_end: 30
+  algorithm: X25519
+  operation: keygen
+  library: pyca/cryptography
+  api: X25519PrivateKey.generate
+  context: is_available() capability probe; key discarded.
+  migration_class: none
+  migration_note: Not a real usage; nothing to migrate.
+  scope: ambiguous
+  action_needed: false
+  decision: 'Decided: unscored. Capability probe, key discarded.'
+- id: paramiko-065
+  repo: paramiko
+  file: paramiko/kex_curve25519.py
+  line: 37
+  line_end: 37
+  algorithm: X25519
+  operation: key_exchange
+  library: pyca/cryptography
+  api: X25519PrivateKey.exchange
+  context: curve25519-sha256 shared secret.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-066
+  repo: paramiko
+  file: paramiko/kex_curve25519.py
+  line: 45
+  line_end: 45
+  algorithm: X25519
+  operation: keygen
+  library: pyca/cryptography
+  api: X25519PrivateKey.generate
+  context: Ephemeral kex key.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-067
+  repo: paramiko
+  file: paramiko/kex_curve25519.py
+  line: 71
+  line_end: 71
+  algorithm: X25519
+  operation: load
+  library: pyca/cryptography
+  api: X25519PublicKey.from_public_bytes
+  context: Client's ephemeral public value (server side).
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-068
+  repo: paramiko
+  file: paramiko/kex_curve25519.py
+  line: 109
+  line_end: 109
+  algorithm: X25519
+  operation: load
+  library: pyca/cryptography
+  api: X25519PublicKey.from_public_bytes
+  context: Server's ephemeral public value (client side).
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-069
+  repo: paramiko
+  file: paramiko/kex_ecdh_nist.py
+  line: 59
+  line_end: 59
+  algorithm: ECDH
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.generate_private_key
+  context: Ephemeral ECDH key (nistp256/384/521).
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-070
+  repo: paramiko
+  file: paramiko/kex_ecdh_nist.py
+  line: 67
+  line_end: 69
+  algorithm: ECDH
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.from_encoded_point
+  context: Client ephemeral point.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-071
+  repo: paramiko
+  file: paramiko/kex_ecdh_nist.py
+  line: 71
+  line_end: 71
+  algorithm: ECDH
+  operation: key_exchange
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.exchange(ECDH)
+  context: Server-side shared secret.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-072
+  repo: paramiko
+  file: paramiko/kex_ecdh_nist.py
+  line: 113
+  line_end: 115
+  algorithm: ECDH
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.from_encoded_point
+  context: Server ephemeral point.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-073
+  repo: paramiko
+  file: paramiko/kex_ecdh_nist.py
+  line: 117
+  line_end: 117
+  algorithm: ECDH
+  operation: key_exchange
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.exchange(ECDH)
+  context: Client-side shared secret.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-074
+  repo: paramiko
+  file: paramiko/kex_mlkem.py
+  line: 76
+  line_end: 76
+  algorithm: X25519
+  operation: keygen
+  library: pyca/cryptography
+  api: X25519PrivateKey.generate
+  context: is_available() probe in the hybrid kex.
+  migration_class: none
+  migration_note: Not a real usage; nothing to migrate.
+  scope: ambiguous
+  action_needed: false
+  decision: 'Decided: unscored. Capability probe, key discarded.'
+- id: paramiko-075
+  repo: paramiko
+  file: paramiko/kex_mlkem.py
+  line: 84
+  line_end: 84
+  algorithm: X25519
+  operation: keygen
+  library: pyca/cryptography
+  api: X25519PrivateKey.generate
+  context: Classical half of mlkem768x25519-sha256 hybrid.
+  migration_class: already_hybrid
+  migration_note: Classical component of a PQ/T hybrid; no action needed.
+  scope: core
+  action_needed: false
+  decision: 'Decided: a real X25519 usage (core, counts for detection recall) but already_hybrid, so excluded from
+    the action-needed score.'
+- id: paramiko-076
+  repo: paramiko
+  file: paramiko/kex_mlkem.py
+  line: 111
+  line_end: 111
+  algorithm: X25519
+  operation: load
+  library: pyca/cryptography
+  api: X25519PublicKey.from_public_bytes
+  context: Peer's X25519 share in hybrid kex.
+  migration_class: already_hybrid
+  migration_note: Classical component of a PQ/T hybrid; no action needed.
+  scope: core
+  action_needed: false
+  decision: Same decision as kex_mlkem.py:84.
+- id: paramiko-077
+  repo: paramiko
+  file: paramiko/kex_mlkem.py
+  line: 112
+  line_end: 112
+  algorithm: X25519
+  operation: key_exchange
+  library: pyca/cryptography
+  api: X25519PrivateKey.exchange
+  context: Classical half of hybrid shared secret.
+  migration_class: already_hybrid
+  migration_note: Classical component of a PQ/T hybrid; no action needed.
+  scope: core
+  action_needed: false
+  decision: Same decision as kex_mlkem.py:84.
+- id: paramiko-078
+  repo: paramiko
+  file: paramiko/kex_group14.py
+  line: 58
+  line_end: 58
+  algorithm: DH
+  operation: keygen
+  library: none (builtin pow)
+  api: pow(G, x, P)
+  context: Server public value f, RFC 3526 group 14 (also used by group16 subclass).
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-079
+  repo: paramiko
+  file: paramiko/kex_group14.py
+  line: 62
+  line_end: 62
+  algorithm: DH
+  operation: keygen
+  library: none (builtin pow)
+  api: pow(G, x, P)
+  context: Client public value e.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-080
+  repo: paramiko
+  file: paramiko/kex_group14.py
+  line: 103
+  line_end: 103
+  algorithm: DH
+  operation: key_exchange
+  library: none (builtin pow)
+  api: pow(f, x, P)
+  context: Client-side shared secret.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-081
+  repo: paramiko
+  file: paramiko/kex_group14.py
+  line: 126
+  line_end: 126
+  algorithm: DH
+  operation: key_exchange
+  library: none (builtin pow)
+  api: pow(e, x, P)
+  context: Server-side shared secret.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-082
+  repo: paramiko
+  file: paramiko/kex_group16.py
+  line: 29
+  line_end: 33
+  algorithm: DH
+  operation: params
+  library: none
+  api: class KexGroup16SHA512 (P, G constants)
+  context: 4096-bit MODP group; all math inherited from group14.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Decided: unscored. Parameters only, no call site; all math is labeled in kex_group14.py.'
+- id: paramiko-083
+  repo: paramiko
+  file: paramiko/kex_gex.py
+  line: 201
+  line_end: 201
+  algorithm: DH
+  operation: keygen
+  library: none (builtin pow)
+  api: pow(g, x, p)
+  context: Group-exchange client public value e.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-084
+  repo: paramiko
+  file: paramiko/kex_gex.py
+  line: 213
+  line_end: 213
+  algorithm: DH
+  operation: keygen
+  library: none (builtin pow)
+  api: pow(g, x, p)
+  context: Group-exchange server public value f.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-085
+  repo: paramiko
+  file: paramiko/kex_gex.py
+  line: 214
+  line_end: 214
+  algorithm: DH
+  operation: key_exchange
+  library: none (builtin pow)
+  api: pow(e, x, p)
+  context: Server-side shared secret.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: paramiko-086
+  repo: paramiko
+  file: paramiko/kex_gex.py
+  line: 257
+  line_end: 257
+  algorithm: DH
+  operation: key_exchange
+  library: none (builtin pow)
+  api: pow(f, x, p)
+  context: Client-side shared secret.
+  migration_class: blocked_protocol
+  migration_note: Hybrid mlkem768x25519-sha256 already exists and is preferred (transport.py:226); this classical
+    kex remains only for peers that lack it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-087
+  repo: py_webauthn
+  file: webauthn/helpers/verify_signature.py
+  line: 45
+  line_end: 45
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify
+  context: Assertion/attestation signature, COSE ES256/384/512.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-088
+  repo: py_webauthn
+  file: webauthn/helpers/verify_signature.py
+  line: 48
+  line_end: 48
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PKCS1v15)
+  context: COSE RS256 etc.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-089
+  repo: py_webauthn
+  file: webauthn/helpers/verify_signature.py
+  line: 51
+  line_end: 56
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PSS)
+  context: COSE PS256 etc.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-090
+  repo: py_webauthn
+  file: webauthn/helpers/verify_signature.py
+  line: 60
+  line_end: 60
+  algorithm: Ed25519
+  operation: verify
+  library: pyca/cryptography
+  api: Ed25519PublicKey.verify
+  context: COSE EdDSA.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-091
+  repo: py_webauthn
+  file: webauthn/helpers/decoded_public_key_to_cryptography.py
+  line: 55
+  line_end: 55
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(...).public_key()
+  context: Credential public key from COSE EC2.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-092
+  repo: py_webauthn
+  file: webauthn/helpers/decoded_public_key_to_cryptography.py
+  line: 66
+  line_end: 66
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPublicNumbers(...).public_key()
+  context: Credential public key from COSE RSA.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-093
+  repo: py_webauthn
+  file: webauthn/helpers/decoded_public_key_to_cryptography.py
+  line: 79
+  line_end: 79
+  algorithm: Ed25519
+  operation: load
+  library: pyca/cryptography
+  api: Ed25519PublicKey.from_public_bytes
+  context: Credential public key from COSE OKP.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-094
+  repo: py_webauthn
+  file: webauthn/registration/formats/android_safetynet.py
+  line: 182
+  line_end: 182
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: SafetyNet attestation cert key; header alg forced to RS256 just above.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-095
+  repo: py_webauthn
+  file: webauthn/registration/formats/fido_u2f.py
+  line: 76
+  line_end: 76
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: U2F attestation cert key, checked to be P-256.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: py_webauthn-096
+  repo: py_webauthn
+  file: webauthn/registration/formats/packed.py
+  line: 67
+  line_end: 67
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: Packed attestation cert key (RSA/EC/OKP decided by authenticator).
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: 'Decided: core, algorithm ANY.'
+- id: py_webauthn-097
+  repo: py_webauthn
+  file: webauthn/registration/formats/tpm.py
+  line: 192
+  line_end: 192
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: TPM attestation cert key (usually RSA).
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: 'Decided: core, algorithm ANY.'
+- id: py_webauthn-098
+  repo: py_webauthn
+  file: webauthn/registration/formats/android_key.py
+  line: 125
+  line_end: 125
+  algorithm: ANY
+  operation: load
+  library: pyOpenSSL
+  api: X509.get_pubkey().to_cryptography_key()
+  context: Android Key attestation cert key.
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: core
+  action_needed: true
+  decision: 'Decided: core, algorithm ANY (via pyOpenSSL).'
+- id: py_webauthn-099
+  repo: py_webauthn
+  file: webauthn/registration/formats/apple.py
+  line: 102
+  line_end: 102
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: 'Apple attestation: key only compared byte-for-byte with the credential key, never used to verify.'
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Decided: unscored. Key only compared, never used.'
+- id: py_webauthn-100
+  repo: py_webauthn
+  file: webauthn/helpers/validate_certificate_chain.py
+  line: 78
+  line_end: 78
+  algorithm: ANY
+  operation: verify
+  library: pyOpenSSL
+  api: X509StoreContext.verify_certificate
+  context: Attestation cert chain validation (RSA/ECDSA signatures checked inside OpenSSL).
+  migration_class: blocked_protocol
+  migration_note: The authenticator picks the algorithm; library already supports ML-DSA (COSE). Classical path
+    must stay for existing authenticators.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Decided: unscored for now. Real RSA/ECDSA verification but inside OpenSSL; revisit when we add X.509/TLS
+    coverage.'
+- id: httpsig-101
+  repo: httpsig
+  file: httpsig/sign.py
+  line: 35
+  line_end: 35
+  algorithm: RSA
+  operation: load
+  library: PyCryptodome
+  api: Crypto.PublicKey.RSA.importKey
+  context: 'Signer: private key; Verifier (subclass) reuses this line for the public key.'
+  migration_class: blocked_protocol
+  migration_note: HTTP Signatures algorithm agreed with the peer; no PQ algorithm registered for this scheme. Library
+    is unmaintained, so the realistic fix is replacing it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: httpsig-102
+  repo: httpsig
+  file: httpsig/sign.py
+  line: 36
+  line_end: 36
+  algorithm: RSA
+  operation: sign_setup
+  library: PyCryptodome
+  api: Crypto.Signature.PKCS1_v1_5.new
+  context: Wraps key in PKCS#1 v1.5 signature scheme.
+  migration_class: blocked_protocol
+  migration_note: HTTP Signatures algorithm agreed with the peer; no PQ algorithm registered for this scheme. Library
+    is unmaintained, so the realistic fix is replacing it.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Decided: unscored. Scheme construction; the key load (sign.py:35) and sign/verify are the scored sites.'
+- id: httpsig-103
+  repo: httpsig
+  file: httpsig/sign.py
+  line: 54
+  line_end: 54
+  algorithm: RSA
+  operation: sign
+  library: PyCryptodome
+  api: PKCS1_v1_5 signer.sign
+  context: rsa-sha* HTTP signature.
+  migration_class: blocked_protocol
+  migration_note: HTTP Signatures algorithm agreed with the peer; no PQ algorithm registered for this scheme. Library
+    is unmaintained, so the realistic fix is replacing it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: httpsig-104
+  repo: httpsig
+  file: httpsig/verify.py
+  line: 33
+  line_end: 33
+  algorithm: RSA
+  operation: verify
+  library: PyCryptodome
+  api: PKCS1_v1_5 signer.verify
+  context: Verify incoming HTTP signature.
+  migration_class: blocked_protocol
+  migration_note: HTTP Signatures algorithm agreed with the peer; no PQ algorithm registered for this scheme. Library
+    is unmaintained, so the realistic fix is replacing it.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-105
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 126
+  line_end: 127
+  algorithm: ANY
+  operation: sign
+  library: acme
+  api: acme.crypto_util.make_csr
+  context: CSR signed with the new cert key inside the acme library.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-106
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 177
+  line_end: 177
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_private_key
+  context: 'csr_matches_pubkey: load cert private key.'
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-107
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 178
+  line_end: 178
+  algorithm: ANY
+  operation: verify
+  library: pyca/cryptography
+  api: CertificateSigningRequest.is_signature_valid
+  context: Checks the CSR self-signature (verify happens inside a property).
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-136
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 160
+  line_end: 160
+  algorithm: ANY
+  operation: verify
+  library: pyca/cryptography
+  api: CertificateSigningRequest.is_signature_valid
+  context: 'valid_csr: checks the CSR self-signature (same check as certbot-107).'
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: 'Added 2026-12-07 (v1.1): missed in the first labeling pass, found as a scanner false positive in stage
+    2. Added after the fact, so it is not an independent test of the scanner.'
+- id: certbot-108
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 264
+  line_end: 264
+  algorithm: RSA
+  operation: keygen
+  library: pyca/cryptography
+  api: rsa.generate_private_key
+  context: 'make_key: certificate key, RSA.'
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-109
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 274
+  line_end: 277
+  algorithm: ECDSA
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.generate_private_key
+  context: 'make_key: certificate key, ECDSA.'
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-110
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 305
+  line_end: 305
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: serialization.load_pem_private_key
+  context: 'valid_privkey: parse check, key discarded.'
+  migration_class: none
+  migration_note: Not a real usage; nothing to migrate.
+  scope: ambiguous
+  action_needed: false
+  decision: 'Decided: unscored. Validity probe.'
+- id: certbot-111
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 343
+  line_end: 343
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: Issuer public key from chain, for renewal signature check.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-112
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 372
+  line_end: 374
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PKCS1v15)
+  context: 'verify_signed_payload: cert/OCSP signature, RSA.'
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-113
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 376
+  line_end: 378
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify(ECDSA)
+  context: 'verify_signed_payload: ECDSA.'
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-114
+  repo: certbot
+  file: certbot/src/certbot/crypto_util.py
+  line: 392
+  line_end: 395
+  algorithm: ANY
+  operation: verify
+  library: pyOpenSSL
+  api: SSL.Context.check_privatekey
+  context: Cert/key match check via OpenSSL.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: ambiguous
+  action_needed: true
+  decision: 'Decided: unscored. Consistency check inside OpenSSL, no signature.'
+- id: certbot-115
+  repo: certbot
+  file: certbot/src/certbot/_internal/client.py
+  line: 55
+  line_end: 70
+  algorithm: ANY
+  operation: sign
+  library: acme/josepy
+  api: acme_client.ClientNetwork(key, alg=RS256|ES256...)
+  context: Picks the account JWS algorithm and hands the key to acme, which signs every ACME request.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-116
+  repo: certbot
+  file: certbot/src/certbot/_internal/client.py
+  line: 199
+  line_end: 202
+  algorithm: RSA
+  operation: keygen
+  library: pyca/cryptography
+  api: rsa.generate_private_key
+  context: New ACME account key (RSA).
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-117
+  repo: certbot
+  file: certbot/src/certbot/_internal/client.py
+  line: 420
+  line_end: 423
+  algorithm: ANY
+  operation: sign
+  library: acme
+  api: acme.crypto_util.make_csr
+  context: Dry-run CSR signing.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-118
+  repo: certbot
+  file: certbot/src/certbot/_internal/storage.py
+  line: 1097
+  line_end: 1100
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: Lineage private key.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-119
+  repo: certbot
+  file: certbot/src/certbot/_internal/main.py
+  line: 1378
+  line_end: 1378
+  algorithm: ANY
+  operation: load
+  library: josepy
+  api: jose.JWK.load
+  context: Cert key loaded to sign a revocation request.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-120
+  repo: certbot
+  file: certbot/src/certbot/_internal/account.py
+  line: 220
+  line_end: 220
+  algorithm: ANY
+  operation: load
+  library: josepy
+  api: jose.JWK.json_loads
+  context: ACME account key from disk.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-121
+  repo: certbot
+  file: certbot/src/certbot/_internal/renewal.py
+  line: 753
+  line_end: 753
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: Reads key to copy its type/size into renewal params.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-122
+  repo: certbot
+  file: certbot/src/certbot/_internal/ocsp.py
+  line: 223
+  line_end: 223
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: Issuer key to check a delegated OCSP responder cert.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: certbot-123
+  repo: certbot
+  file: certbot/src/certbot/_internal/ocsp.py
+  line: 232
+  line_end: 232
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: Responder key to check the OCSP response signature.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA (e.g. Let''s Encrypt) must issue PQ certs and accept PQ account JWS before
+    certbot can switch.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: magic-wormhole-124
+  repo: magic-wormhole
+  file: src/wormhole/_key.py
+  line: 186
+  line_end: 187
+  algorithm: SPAKE2-Ed25519
+  operation: keygen
+  library: spake2
+  api: spake2.SPAKE2_Symmetric
+  context: PAKE from the wormhole code; secret scalar created inside the library.
+  migration_class: upgrade_library
+  migration_note: No PQ PAKE in the spake2 package; needs a PQ/hybrid PAKE library, then a pake_v2 message since
+    wormhole owns its protocol.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: magic-wormhole-125
+  repo: magic-wormhole
+  file: src/wormhole/_key.py
+  line: 188
+  line_end: 188
+  algorithm: SPAKE2-Ed25519
+  operation: key_exchange
+  library: spake2
+  api: SPAKE2_Symmetric.start
+  context: Outbound PAKE message.
+  migration_class: upgrade_library
+  migration_note: No PQ PAKE in the spake2 package; needs a PQ/hybrid PAKE library, then a pake_v2 message since
+    wormhole owns its protocol.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: magic-wormhole-126
+  repo: magic-wormhole
+  file: src/wormhole/_key.py
+  line: 200
+  line_end: 200
+  algorithm: SPAKE2-Ed25519
+  operation: key_exchange
+  library: spake2
+  api: SPAKE2_Symmetric.finish
+  context: Derives the shared session key.
+  migration_class: upgrade_library
+  migration_note: No PQ PAKE in the spake2 package; needs a PQ/hybrid PAKE library, then a pake_v2 message since
+    wormhole owns its protocol.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: magic-wormhole-127
+  repo: magic-wormhole
+  file: src/wormhole/_dilation/connector.py
+  line: 41
+  line_end: 45
+  algorithm: X25519
+  operation: config
+  library: noiseprotocol
+  api: NoiseConnection.from_name('Noise_NNpsk0_25519_...')
+  context: Algorithm chosen by protocol-name string.
+  migration_class: upgrade_library
+  migration_note: noiseprotocol has no PQ/hybrid Noise patterns; needs a library that does (e.g. PQNoise / hybrid
+    KEM) plus a dilation version bump.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: magic-wormhole-128
+  repo: magic-wormhole
+  file: src/wormhole/_dilation/connection.py
+  line: 402
+  line_end: 402
+  algorithm: X25519
+  operation: key_exchange
+  library: noiseprotocol
+  api: NoiseConnection.write_message
+  context: 'Noise handshake: ephemeral X25519 generated and DH done inside the library.'
+  migration_class: upgrade_library
+  migration_note: noiseprotocol has no PQ/hybrid Noise patterns; needs a library that does (e.g. PQNoise / hybrid
+    KEM) plus a dilation version bump.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: magic-wormhole-129
+  repo: magic-wormhole
+  file: src/wormhole/_dilation/connection.py
+  line: 411
+  line_end: 411
+  algorithm: X25519
+  operation: key_exchange
+  library: noiseprotocol
+  api: NoiseConnection.read_message
+  context: 'Noise handshake: peer ephemeral, DH inside the library.'
+  migration_class: upgrade_library
+  migration_note: noiseprotocol has no PQ/hybrid Noise patterns; needs a library that does (e.g. PQNoise / hybrid
+    KEM) plus a dilation version bump.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: fabric-130
+  repo: fabric
+  file: fabric/connection.py
+  line: 672
+  line_end: 672
+  algorithm: ANY
+  operation: key_exchange
+  library: paramiko
+  api: SSHClient.connect
+  context: Whole SSH handshake (kex, host-key verify, userauth sign) happens inside paramiko.
+  migration_class: upgrade_library
+  migration_note: 'Kex is negotiated by paramiko: paramiko main already prefers hybrid mlkem768x25519-sha256 (released in paramiko 5.1.0, 2026-10-17, https://www.paramiko.org/changelog.html; corrected 2026-12-07 v1.2). Fix = upgrade to paramiko>=5.1.0; PQ host/user keys additionally need paramiko to implement ssh-mldsa44-ed25519 (see fabric-131..133).'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: fabric-131
+  repo: fabric
+  file: fabric/auth.py
+  line: 101
+  line_end: 101
+  algorithm: ANY
+  operation: load
+  library: paramiko
+  api: PKey.from_path
+  context: Identity from Fabric config.
+  migration_class: upgrade_library
+  migration_note: 'Relabeled 2026-12-07 (v1.2): the PQ SSH key type exists (OpenSSH 10.6 ssh-mldsa44-ed25519) but paramiko 5.1.0 does not implement it; fabric waits on paramiko, then servers need OpenSSH >= 10.6. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: fabric-132
+  repo: fabric
+  file: fabric/auth.py
+  line: 120
+  line_end: 120
+  algorithm: ANY
+  operation: load
+  library: paramiko
+  api: PKey.from_path
+  context: IdentityFile from ssh_config.
+  migration_class: upgrade_library
+  migration_note: 'Relabeled 2026-12-07 (v1.2): the PQ SSH key type exists (OpenSSH 10.6 ssh-mldsa44-ed25519) but paramiko 5.1.0 does not implement it; fabric waits on paramiko, then servers need OpenSSH >= 10.6. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: fabric-133
+  repo: fabric
+  file: fabric/auth.py
+  line: 138
+  line_end: 138
+  algorithm: ANY
+  operation: load
+  library: paramiko
+  api: PKey.from_path
+  context: Default ~/.ssh/id_{rsa,ecdsa,ed25519,dsa}.
+  migration_class: upgrade_library
+  migration_note: 'Relabeled 2026-12-07 (v1.2): the PQ SSH key type exists (OpenSSH 10.6 ssh-mldsa44-ed25519) but paramiko 5.1.0 does not implement it; fabric waits on paramiko, then servers need OpenSSH >= 10.6. Sources: https://www.openssh.org/releasenotes.html (10.6, 2026-10-06), https://cryptography.io/en/latest/changelog/ (51.0.0, 2026-12-01)'
+  scope: core
+  action_needed: true
+  decision: 'v1.2: class changed from blocked_protocol (see migration_note).'
+- id: fabric-134
+  repo: fabric
+  file: fabric/auth.py
+  line: 89
+  line_end: 89
+  algorithm: ANY
+  operation: load
+  library: paramiko
+  api: paramiko.Agent()
+  context: ssh-agent connection; keys and signing live in the agent.
+  migration_class: blocked_protocol
+  migration_note: SSH pubkey algorithms are negotiated with the peer; ML-DSA for SSH is still an Internet-Draft
+    (draft-sfluhrer-ssh-mldsa), so nothing to switch to yet.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Decided: unscored. No key material in-process.'
+- id: fabric-135
+  repo: fabric
+  file: fabric/main.py
+  line: 167
+  line_end: 167
+  algorithm: ANY
+  operation: load
+  library: paramiko
+  api: Agent().get_keys()
+  context: Lists agent keys for --list-agent-keys.
+  migration_class: blocked_protocol
+  migration_note: SSH pubkey algorithms are negotiated with the peer; ML-DSA for SSH is still an Internet-Draft
+    (draft-sfluhrer-ssh-mldsa), so nothing to switch to yet.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Decided: unscored. Display only.'

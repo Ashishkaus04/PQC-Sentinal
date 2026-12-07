@@ -1,0 +1,35 @@
+Overall: precision 96.3% (26 of 27 scored findings correct), recall 100.0% (26 of 26 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| trustme | 6 | 6 | 100.0% | 6 | 0 | 100.0% |
+| josepy | 10 | 10 | 100.0% | 10 | 0 | 100.0% |
+| msal | 3 | 3 | 100.0% | 3 | 0 | 100.0% |
+| eth-account | 7 | 7 | 100.0% | 8 | 1 | 87.5% |
+
+Action-needed recall (core labels excluding already_hybrid): 100.0% (26 of 26)
+
+Recall by migration class (core labels):
+
+- change_code: 16/16
+- blocked_protocol: 10/10
+
+Recall by operation (core labels):
+
+- load: 12/12
+- sign: 9/9
+- verify: 3/3
+- keygen: 2/2
+
+Recall by algorithm (core labels):
+
+- ECDSA: 12/12
+- ANY: 9/9
+- RSA: 5/5
+
+False positives:
+
+- eth-account eth_account/datastructures.py:112 ECDSA verification self.signature.recover_public_key_from_msg_hash()
+
+Missed core labels:
+

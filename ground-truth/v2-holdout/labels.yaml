@@ -1,0 +1,1479 @@
+schema_version: 1
+dataset: v2-holdout
+scope_rule: Python files under each repo's scope_dirs, excluding any path with a tests/, test/ or testing/ directory
+  or a test_*.py / *_test.py / *_test_common*.py / conftest.py name.
+labeled_by: 'Claude, blind: labels written from source reading only, before any scanner run on these repos and without
+  reading the scanner registry'
+labeled_on: '2026-12-07'
+repos:
+  python-fido2:
+    clone_dir: python-fido2
+    url: https://github.com/Yubico/python-fido2
+    commit: 9d5991d6785e20bd487c8b6c996df6ce2226642a
+    commit_date: '2026-10-20'
+    scope_dirs:
+    - fido2/
+    kind: 'Library: FIDO2/WebAuthn client+server, CTAP2 PIN protocol, attestation, MDS3, ARKG draft'
+  securesystemslib:
+    clone_dir: securesystemslib
+    url: https://github.com/secure-systems-lab/securesystemslib
+    commit: e1a6ca563021f1f43d67eaabe4881f8d6dd18ee8
+    commit_date: '2026-12-01'
+    scope_dirs:
+    - securesystemslib/signer/
+    - securesystemslib/_gpg/
+    kind: 'Library: TUF/in-toto signers incl. GCP/AWS/Azure KMS, PKCS#11 HSM, Vault, Sigstore, GPG'
+  simplejwt:
+    clone_dir: djangorestframework-simplejwt
+    url: https://github.com/jazzband/djangorestframework-simplejwt
+    commit: 4949330fbe0ad380346e76fe5c60679412c41cdf
+    commit_date: '2026-11-03'
+    scope_dirs:
+    - rest_framework_simplejwt/
+    kind: Django REST JWT auth library (algorithm picked by settings string)
+  bit:
+    clone_dir: bit
+    url: https://github.com/ofek/bit
+    commit: 45ce495338f86bac8ee85b88aaa75813cdd50808
+    commit_date: '2024-06-28'
+    scope_dirs:
+    - bit/
+    kind: Bitcoin wallet library + CLI on coincurve (libsecp256k1)
+  ssh-audit:
+    clone_dir: ssh-audit
+    url: https://github.com/jtesta/ssh-audit
+    commit: 92d5cd513e2e8cd199ed6c1f27f3446d9b31a5bc
+    commit_date: '2026-12-05'
+    scope_dirs:
+    - src/ssh_audit/
+    kind: 'Application: SSH server/client auditing tool (probe-only kex, no real handshake)'
+  acme-tiny:
+    clone_dir: acme-tiny
+    url: https://github.com/diafygi/acme-tiny
+    commit: dc2c102314a56580facafce2249b292cebcfc42b
+    commit_date: '2026-04-27'
+    scope_dirs:
+    - ./
+    kind: 'Application: 200-line ACME client that does all crypto through the openssl CLI'
+labels:
+- id: python-fido2-v2-001
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 154
+  line_end: 156
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: ES256 EllipticCurvePublicNumbers(...).public_key().verify
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-002
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 194
+  line_end: 196
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: ES384 EllipticCurvePublicNumbers(...).public_key().verify
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-003
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 225
+  line_end: 227
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: ES512 EllipticCurvePublicNumbers(...).public_key().verify
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-004
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 254
+  line_end: 256
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RS256 RSAPublicNumbers(...).public_key().verify(PKCS1v15)
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-005
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 270
+  line_end: 279
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: PS256 RSAPublicNumbers(...).public_key().verify(PSS)
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-006
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 294
+  line_end: 294
+  algorithm: Ed25519
+  operation: verify
+  library: pyca/cryptography
+  api: Ed25519PublicKey.from_public_bytes(...).verify
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-007
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 323
+  line_end: 323
+  algorithm: Ed448
+  operation: verify
+  library: pyca/cryptography
+  api: Ed448PublicKey.from_public_bytes(...).verify
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-008
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 345
+  line_end: 347
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RS1 RSAPublicNumbers(...).public_key().verify(PKCS1v15, SHA1)
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-009
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 363
+  line_end: 365
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: ES256K EllipticCurvePublicNumbers(...).public_key().verify
+  context: 'COSE key verify: key built from COSE coords and used in one chained expression.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: Chained load+verify in one statement scored as ONE verify label spanning the statement.
+- id: python-fido2-v2-010
+  repo: python-fido2
+  file: fido2/cose.py
+  line: 383
+  line_end: 385
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(...).public_key()
+  context: '_cose2key: ARKG blinding/KEM public keys from COSE.'
+  migration_class: blocked_protocol
+  migration_note: ARKG draft (bradleylundberg-cfrg-arkg) is defined over P-256; needs a PQ ARKG instance.
+  scope: core
+  action_needed: true
+  decision: Same helper loads the BL key (ECDSA use) and KEM key (ECDH use); algorithm ECDSA, mismatch not scored.
+- id: python-fido2-v2-011
+  repo: python-fido2
+  file: fido2/arkg.py
+  line: 106
+  line_end: 106
+  algorithm: ECDSA
+  operation: keygen
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(x3,y3).public_key()
+  context: Blinded public key pk' = pk + tau*G built from hand-rolled point addition.
+  migration_class: blocked_protocol
+  migration_note: ARKG draft (bradleylundberg-cfrg-arkg) is defined over P-256; needs a PQ ARKG instance.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-012
+  repo: python-fido2
+  file: fido2/arkg.py
+  line: 99
+  line_end: 101
+  algorithm: ECDSA
+  operation: params
+  library: none (builtin pow)
+  api: pow(..., -1, p)
+  context: Modular inverse inside hand-rolled EC point addition.
+  migration_class: blocked_protocol
+  migration_note: ARKG draft (bradleylundberg-cfrg-arkg) is defined over P-256; needs a PQ ARKG instance.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: field arithmetic, not a key operation by itself; the key result is labeled at line 106.'
+- id: python-fido2-v2-013
+  repo: python-fido2
+  file: fido2/arkg.py
+  line: 262
+  line_end: 262
+  algorithm: ECDSA
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.derive_private_key(tau, crv)
+  context: ARKG blinding factor tau*G.
+  migration_class: blocked_protocol
+  migration_note: ARKG draft (bradleylundberg-cfrg-arkg) is defined over P-256; needs a PQ ARKG instance.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-014
+  repo: python-fido2
+  file: fido2/arkg.py
+  line: 296
+  line_end: 296
+  algorithm: ECDH
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.derive_private_key(sk, crv)
+  context: ARKG sub-KEM ephemeral key pair from ikm.
+  migration_class: blocked_protocol
+  migration_note: ARKG draft (bradleylundberg-cfrg-arkg) is defined over P-256; needs a PQ ARKG instance.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-015
+  repo: python-fido2
+  file: fido2/arkg.py
+  line: 319
+  line_end: 319
+  algorithm: ECDH
+  operation: key_exchange
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.exchange(ECDH())
+  context: ARKG sub-KEM encapsulation.
+  migration_class: blocked_protocol
+  migration_note: ARKG draft (bradleylundberg-cfrg-arkg) is defined over P-256; needs a PQ ARKG instance.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-016
+  repo: python-fido2
+  file: fido2/attestation/base.py
+  line: 121
+  line_end: 121
+  algorithm: ANY
+  operation: verify
+  library: pyca/cryptography
+  api: Certificate.verify_directly_issued_by
+  context: 'verify_x509_chain: cert signature check by issuer.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: 'Core (like certbot-107 is_signature_valid): pyca call that verifies an RSA/ECDSA signature.'
+- id: python-fido2-v2-017
+  repo: python-fido2
+  file: fido2/attestation/base.py
+  line: 124
+  line_end: 124
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: 'verify_x509_chain fallback for old cryptography: issuer key.'
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-018
+  repo: python-fido2
+  file: fido2/attestation/base.py
+  line: 127
+  line_end: 132
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify(PKCS1v15)
+  context: Issuer RSA signature over child TBS.
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-019
+  repo: python-fido2
+  file: fido2/attestation/base.py
+  line: 135
+  line_end: 139
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify(ECDSA)
+  context: Issuer ECDSA signature over child TBS.
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-020
+  repo: python-fido2
+  file: fido2/attestation/android.py
+  line: 72
+  line_end: 72
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: SafetyNet JWS signing cert key (verified via own CoseKey wrapper).
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-021
+  repo: python-fido2
+  file: fido2/attestation/u2f.py
+  line: 70
+  line_end: 70
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: FIDO U2F attestation cert key.
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-022
+  repo: python-fido2
+  file: fido2/attestation/packed.py
+  line: 96
+  line_end: 96
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: Packed attestation cert key.
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-023
+  repo: python-fido2
+  file: fido2/attestation/tpm.py
+  line: 521
+  line_end: 521
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: TPM AIK cert key, used to verify certInfo.
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-024
+  repo: python-fido2
+  file: fido2/attestation/tpm.py
+  line: 453
+  line_end: 453
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPublicNumbers(...).public_key()
+  context: TPM pubArea key, only compared with the credential key.
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored like py_webauthn-099: key only compared, never used.'
+- id: python-fido2-v2-025
+  repo: python-fido2
+  file: fido2/attestation/tpm.py
+  line: 456
+  line_end: 460
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(...).public_key()
+  context: TPM pubArea key, only compared with the credential key.
+  migration_class: blocked_protocol
+  migration_note: 'WebAuthn/COSE: the authenticator picks the algorithm; RP must keep verifying classical keys.'
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored like py_webauthn-099: key only compared, never used.'
+- id: python-fido2-v2-026
+  repo: python-fido2
+  file: fido2/mds3.py
+  line: 522
+  line_end: 524
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: Certificate.public_key()
+  context: MDS3 blob signing leaf cert key.
+  migration_class: blocked_protocol
+  migration_note: 'FIDO MDS3 JWS: FIDO Alliance picks the signing algorithm.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-027
+  repo: python-fido2
+  file: fido2/ctap2/pin.py
+  line: 113
+  line_end: 113
+  algorithm: ECDH
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.generate_private_key(SECP256R1)
+  context: PIN protocol platform ephemeral key.
+  migration_class: blocked_protocol
+  migration_note: CTAP2 PIN/UV protocol 1/2 fixes P-256 ECDH; needs a new CTAP spec.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-028
+  repo: python-fido2
+  file: fido2/ctap2/pin.py
+  line: 125
+  line_end: 125
+  algorithm: ECDH
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(...).public_key()
+  context: Authenticator key-agreement key from COSE.
+  migration_class: blocked_protocol
+  migration_note: CTAP2 PIN/UV protocol 1/2 fixes P-256 ECDH; needs a new CTAP spec.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: python-fido2-v2-029
+  repo: python-fido2
+  file: fido2/ctap2/pin.py
+  line: 126
+  line_end: 126
+  algorithm: ECDH
+  operation: key_exchange
+  library: pyca/cryptography
+  api: EllipticCurvePrivateKey.exchange(ECDH())
+  context: PIN protocol shared secret.
+  migration_class: blocked_protocol
+  migration_note: CTAP2 PIN/UV protocol 1/2 fixes P-256 ECDH; needs a new CTAP spec.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-001
+  repo: securesystemslib
+  file: securesystemslib/signer/_key.py
+  line: 326
+  line_end: 328
+  algorithm: Ed25519
+  operation: load
+  library: pyca/cryptography
+  api: Ed25519PublicKey.from_public_bytes
+  context: SSlibKey._crypto_key
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-002
+  repo: securesystemslib
+  file: securesystemslib/signer/_key.py
+  line: 330
+  line_end: 330
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_public_key
+  context: SSlibKey._crypto_key (RSA/ECDSA/ML-DSA PEM)
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: 'Core ANY: same call also loads ML-DSA PEM, but it is the load site for every RSA/ECDSA key.'
+- id: securesystemslib-v2-003
+  repo: securesystemslib
+  file: securesystemslib/signer/_key.py
+  line: 429
+  line_end: 429
+  algorithm: Ed25519
+  operation: verify
+  library: vendored ed25519 (pure Python)
+  api: checkvalid
+  context: Ed25519 verify fallback without pyca.
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: _vendor/ is out of scope and treated as a third-party library, so the call into it is a label.
+- id: securesystemslib-v2-004
+  repo: securesystemslib
+  file: securesystemslib/signer/_key.py
+  line: 468
+  line_end: 468
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify
+  context: RSA PSS/PKCS1v15 verify.
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-005
+  repo: securesystemslib
+  file: securesystemslib/signer/_key.py
+  line: 484
+  line_end: 484
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify
+  context: ECDSA P-256 verify.
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-006
+  repo: securesystemslib
+  file: securesystemslib/signer/_key.py
+  line: 500
+  line_end: 500
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify
+  context: ECDSA P-384 verify.
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-007
+  repo: securesystemslib
+  file: securesystemslib/signer/_key.py
+  line: 516
+  line_end: 516
+  algorithm: ECDSA
+  operation: verify
+  library: pyca/cryptography
+  api: EllipticCurvePublicKey.verify
+  context: ECDSA P-521 verify.
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-008
+  repo: securesystemslib
+  file: securesystemslib/signer/_key.py
+  line: 521
+  line_end: 521
+  algorithm: Ed25519
+  operation: verify
+  library: pyca/cryptography
+  api: Ed25519PublicKey.verify
+  context: Ed25519 verify.
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-009
+  repo: securesystemslib
+  file: securesystemslib/signer/_crypto_signer.py
+  line: 334
+  line_end: 334
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_private_key
+  context: 'CryptoSigner.from_priv_key_uri: private key from file/env.'
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-010
+  repo: securesystemslib
+  file: securesystemslib/signer/_crypto_signer.py
+  line: 352
+  line_end: 352
+  algorithm: Ed25519
+  operation: keygen
+  library: pyca/cryptography
+  api: Ed25519PrivateKey.generate
+  context: CryptoSigner.generate_ed25519
+  migration_class: change_code
+  migration_note: Caller-chosen key type; generate_mldsa already exists, so callers can switch.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-011
+  repo: securesystemslib
+  file: securesystemslib/signer/_crypto_signer.py
+  line: 375
+  line_end: 378
+  algorithm: RSA
+  operation: keygen
+  library: pyca/cryptography
+  api: rsa.generate_private_key
+  context: CryptoSigner.generate_rsa
+  migration_class: change_code
+  migration_note: Caller-chosen key type; generate_mldsa already exists, so callers can switch.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-012
+  repo: securesystemslib
+  file: securesystemslib/signer/_crypto_signer.py
+  line: 406
+  line_end: 406
+  algorithm: ECDSA
+  operation: keygen
+  library: pyca/cryptography
+  api: ec.generate_private_key
+  context: CryptoSigner.generate_ecdsa
+  migration_class: change_code
+  migration_note: Caller-chosen key type; generate_mldsa already exists, so callers can switch.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-013
+  repo: securesystemslib
+  file: securesystemslib/signer/_crypto_signer.py
+  line: 447
+  line_end: 447
+  algorithm: ANY
+  operation: sign
+  library: pyca/cryptography
+  api: PrivateKey.sign
+  context: CryptoSigner.sign for any loaded/generated key (incl. ML-DSA).
+  migration_class: blocked_protocol
+  migration_note: TUF/in-toto metadata already holds classical keys; library already has ML-DSA, so new keys can
+    switch but these paths must stay for existing keys.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-014
+  repo: securesystemslib
+  file: securesystemslib/signer/_gcp_signer.py
+  line: 178
+  line_end: 178
+  algorithm: ANY
+  operation: load
+  library: google-cloud-kms
+  api: KeyManagementServiceClient.get_public_key
+  context: Import KMS public key.
+  migration_class: upgrade_library
+  migration_note: 'Cloud KMS: algorithm is the cloud key''s; code already handles ML-DSA where the service offers
+    it.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-015
+  repo: securesystemslib
+  file: securesystemslib/signer/_gcp_signer.py
+  line: 205
+  line_end: 205
+  algorithm: ANY
+  operation: sign
+  library: google-cloud-kms
+  api: KeyManagementServiceClient.asymmetric_sign
+  context: Remote signing in Cloud KMS.
+  migration_class: upgrade_library
+  migration_note: 'Cloud KMS: algorithm is the cloud key''s; code already handles ML-DSA where the service offers
+    it.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-016
+  repo: securesystemslib
+  file: securesystemslib/signer/_aws_signer.py
+  line: 160
+  line_end: 160
+  algorithm: ANY
+  operation: load
+  library: boto3
+  api: kms.get_public_key
+  context: Import KMS public key.
+  migration_class: upgrade_library
+  migration_note: 'Cloud KMS: algorithm is the cloud key''s; code already handles ML-DSA where the service offers
+    it.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-017
+  repo: securesystemslib
+  file: securesystemslib/signer/_aws_signer.py
+  line: 178
+  line_end: 178
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_der_public_key
+  context: Parse the KMS public key.
+  migration_class: upgrade_library
+  migration_note: 'Cloud KMS: algorithm is the cloud key''s; code already handles ML-DSA where the service offers
+    it.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-018
+  repo: securesystemslib
+  file: securesystemslib/signer/_aws_signer.py
+  line: 211
+  line_end: 216
+  algorithm: ANY
+  operation: sign
+  library: boto3
+  api: kms.sign
+  context: Remote signing in AWS KMS (RSA or ECDSA scheme).
+  migration_class: upgrade_library
+  migration_note: 'Cloud KMS: algorithm is the cloud key''s; code already handles ML-DSA where the service offers
+    it.'
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-019
+  repo: securesystemslib
+  file: securesystemslib/signer/_azure_signer.py
+  line: 130
+  line_end: 130
+  algorithm: ECDSA
+  operation: load
+  library: azure-keyvault-keys
+  api: KeyClient.get_key
+  context: Fetch Key Vault EC key.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-020
+  repo: securesystemslib
+  file: securesystemslib/signer/_azure_signer.py
+  line: 212
+  line_end: 213
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: EllipticCurvePublicNumbers(...).public_key()
+  context: Build EC public key from the JWK coords.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-021
+  repo: securesystemslib
+  file: securesystemslib/signer/_azure_signer.py
+  line: 240
+  line_end: 240
+  algorithm: ECDSA
+  operation: sign
+  library: azure-keyvault-keys
+  api: CryptographyClient.sign
+  context: Remote ECDSA signing in Key Vault.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-022
+  repo: securesystemslib
+  file: securesystemslib/signer/_hsm_signer.py
+  line: 142
+  line_end: 142
+  algorithm: ECDSA
+  operation: load
+  library: python-pkcs11
+  api: Session.get_key(PUBLIC_KEY, EC)
+  context: Find HSM public key.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-023
+  repo: securesystemslib
+  file: securesystemslib/signer/_hsm_signer.py
+  line: 150
+  line_end: 150
+  algorithm: ECDSA
+  operation: load
+  library: pyca/cryptography
+  api: load_der_public_key
+  context: Convert HSM EC key to pyca.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-024
+  repo: securesystemslib
+  file: securesystemslib/signer/_hsm_signer.py
+  line: 161
+  line_end: 161
+  algorithm: ECDSA
+  operation: load
+  library: python-pkcs11
+  api: Session.get_key(PRIVATE_KEY, EC)
+  context: Find HSM signing key handle.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-025
+  repo: securesystemslib
+  file: securesystemslib/signer/_hsm_signer.py
+  line: 273
+  line_end: 273
+  algorithm: ECDSA
+  operation: sign
+  library: python-pkcs11
+  api: SignMixin.sign(mechanism=ECDSA)
+  context: ECDSA signing on the HSM.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-026
+  repo: securesystemslib
+  file: securesystemslib/signer/_vault_signer.py
+  line: 62
+  line_end: 66
+  algorithm: Ed25519
+  operation: sign
+  library: hvac
+  api: secrets.transit.sign_data
+  context: Remote signing in Vault Transit.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-027
+  repo: securesystemslib
+  file: securesystemslib/signer/_vault_signer.py
+  line: 120
+  line_end: 120
+  algorithm: Ed25519
+  operation: load
+  library: hvac
+  api: secrets.transit.read_key
+  context: Fetch Vault Transit public key.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-028
+  repo: securesystemslib
+  file: securesystemslib/signer/_vault_signer.py
+  line: 128
+  line_end: 130
+  algorithm: Ed25519
+  operation: load
+  library: pyca/cryptography
+  api: Ed25519PublicKey.from_public_bytes
+  context: Parse Vault public key.
+  migration_class: blocked_protocol
+  migration_note: Key lives in an external service/device that only offers EC/Ed25519 keys here; needs service support
+    plus a code change.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-029
+  repo: securesystemslib
+  file: securesystemslib/signer/_tkey_signer.py
+  line: 171
+  line_end: 171
+  algorithm: ANY
+  operation: load
+  library: pyca/cryptography
+  api: load_pem_public_key
+  context: 'TKey signer: loads its ML-DSA-44 public key.'
+  migration_class: none
+  migration_note: PQ already (ML-DSA-44).
+  scope: ambiguous
+  action_needed: false
+  decision: 'Unscored: the key is ML-DSA by construction, but nothing at the call site says so.'
+- id: securesystemslib-v2-030
+  repo: securesystemslib
+  file: securesystemslib/signer/_sigstore_signer.py
+  line: 79
+  line_end: 79
+  algorithm: ECDSA
+  operation: verify
+  library: sigstore
+  api: Verifier.verify_artifact
+  context: Verify Sigstore bundle (Fulcio cert chain + ECDSA artifact signature).
+  migration_class: upgrade_library
+  migration_note: Sigstore (Fulcio/Rekor) uses ECDSA; needs PQ support in Sigstore infra and sigstore-python.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-031
+  repo: securesystemslib
+  file: securesystemslib/signer/_sigstore_signer.py
+  line: 268
+  line_end: 269
+  algorithm: ECDSA
+  operation: sign
+  library: sigstore
+  api: SigningContext.signer(...).sign_artifact
+  context: 'Keyless signing: ephemeral ECDSA key + Fulcio cert.'
+  migration_class: upgrade_library
+  migration_note: Sigstore (Fulcio/Rekor) uses ECDSA; needs PQ support in Sigstore infra and sigstore-python.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-032
+  repo: securesystemslib
+  file: securesystemslib/_gpg/functions.py
+  line: 137
+  line_end: 143
+  algorithm: ANY
+  operation: sign
+  library: gpg CLI (subprocess)
+  api: gpg --detach-sign
+  context: 'create_signature: signing via the gpg binary.'
+  migration_class: upgrade_library
+  migration_note: GnuPG key type; PQ (Kyber) in GnuPG is encryption-only, signatures still classical.
+  scope: core
+  action_needed: true
+  decision: 'Core: subprocess call to a crypto CLI counts as a third-party high-level API (same rule as acme-tiny).'
+- id: securesystemslib-v2-033
+  repo: securesystemslib
+  file: securesystemslib/_gpg/dsa.py
+  line: 63
+  line_end: 65
+  algorithm: DSA
+  operation: load
+  library: pyca/cryptography
+  api: DSAPublicNumbers(...).public_key()
+  context: GPG DSA public key.
+  migration_class: blocked_protocol
+  migration_note: OpenPGP key types fixed by the signer's existing GPG key.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-034
+  repo: securesystemslib
+  file: securesystemslib/_gpg/dsa.py
+  line: 222
+  line_end: 226
+  algorithm: DSA
+  operation: verify
+  library: pyca/cryptography
+  api: DSAPublicKey.verify
+  context: GPG DSA signature verify.
+  migration_class: blocked_protocol
+  migration_note: OpenPGP key types fixed by the signer's existing GPG key.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-035
+  repo: securesystemslib
+  file: securesystemslib/_gpg/rsa.py
+  line: 59
+  line_end: 59
+  algorithm: RSA
+  operation: load
+  library: pyca/cryptography
+  api: RSAPublicNumbers(...).public_key()
+  context: GPG RSA public key.
+  migration_class: blocked_protocol
+  migration_note: OpenPGP key types fixed by the signer's existing GPG key.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-036
+  repo: securesystemslib
+  file: securesystemslib/_gpg/rsa.py
+  line: 195
+  line_end: 200
+  algorithm: RSA
+  operation: verify
+  library: pyca/cryptography
+  api: RSAPublicKey.verify
+  context: GPG RSA signature verify.
+  migration_class: blocked_protocol
+  migration_note: OpenPGP key types fixed by the signer's existing GPG key.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-037
+  repo: securesystemslib
+  file: securesystemslib/_gpg/eddsa.py
+  line: 177
+  line_end: 177
+  algorithm: Ed25519
+  operation: load
+  library: pyca/cryptography
+  api: Ed25519PublicKey.from_public_bytes
+  context: GPG EdDSA public key.
+  migration_class: blocked_protocol
+  migration_note: OpenPGP key types fixed by the signer's existing GPG key.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: securesystemslib-v2-038
+  repo: securesystemslib
+  file: securesystemslib/_gpg/eddsa.py
+  line: 229
+  line_end: 229
+  algorithm: Ed25519
+  operation: verify
+  library: pyca/cryptography
+  api: Ed25519PublicKey.verify
+  context: GPG EdDSA signature verify.
+  migration_class: blocked_protocol
+  migration_note: OpenPGP key types fixed by the signer's existing GPG key.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: simplejwt-v2-001
+  repo: simplejwt
+  file: rest_framework_simplejwt/backends.py
+  line: 27
+  line_end: 37
+  algorithm: ANY
+  operation: config
+  library: PyJWT
+  api: ALLOWED_ALGORITHMS = {...RS256...ES512}
+  context: Allowlist of algorithm names checked against settings.
+  migration_class: upgrade_library
+  migration_note: Needs ML-DSA in PyJWT (registered for JOSE by RFC 9964), then add it to ALLOWED_ALGORITHMS.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: a name list used for validation, not handed to the library.'
+- id: simplejwt-v2-002
+  repo: simplejwt
+  file: rest_framework_simplejwt/backends.py
+  line: 81
+  line_end: 81
+  algorithm: ANY
+  operation: load
+  library: PyJWT
+  api: PyJWS.get_algorithm_by_name(alg).prepare_key
+  context: Prepare signing/verifying key for the configured algorithm (RS*/ES* or HS*).
+  migration_class: upgrade_library
+  migration_note: Needs ML-DSA in PyJWT (registered for JOSE by RFC 9964), then add it to ALLOWED_ALGORITHMS.
+  scope: core
+  action_needed: true
+  decision: 'Core ANY: default is HS256, but RS/ES are supported settings; same call site.'
+- id: simplejwt-v2-003
+  repo: simplejwt
+  file: rest_framework_simplejwt/backends.py
+  line: 123
+  line_end: 123
+  algorithm: ANY
+  operation: load
+  library: PyJWT
+  api: PyJWKClient.get_signing_key_from_jwt
+  context: Fetch verifying key from JWKS URL.
+  migration_class: upgrade_library
+  migration_note: Needs ML-DSA in PyJWT (registered for JOSE by RFC 9964), then add it to ALLOWED_ALGORITHMS.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: simplejwt-v2-004
+  repo: simplejwt
+  file: rest_framework_simplejwt/backends.py
+  line: 139
+  line_end: 144
+  algorithm: ANY
+  operation: sign
+  library: PyJWT
+  api: jwt.encode
+  context: Sign access/refresh tokens.
+  migration_class: upgrade_library
+  migration_note: Needs ML-DSA in PyJWT (registered for JOSE by RFC 9964), then add it to ALLOWED_ALGORITHMS.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: simplejwt-v2-005
+  repo: simplejwt
+  file: rest_framework_simplejwt/backends.py
+  line: 160
+  line_end: 170
+  algorithm: ANY
+  operation: verify
+  library: PyJWT
+  api: jwt.decode
+  context: Verify tokens.
+  migration_class: upgrade_library
+  migration_note: Needs ML-DSA in PyJWT (registered for JOSE by RFC 9964), then add it to ALLOWED_ALGORITHMS.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-001
+  repo: bit
+  file: bit/wallet.py
+  line: 62
+  line_end: 62
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey(bytes)
+  context: Key from WIF.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-002
+  repo: bit
+  file: bit/wallet.py
+  line: 69
+  line_end: 69
+  algorithm: ECDSA
+  operation: keygen
+  library: coincurve
+  api: PrivateKey()
+  context: New wallet key.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-003
+  repo: bit
+  file: bit/wallet.py
+  line: 96
+  line_end: 96
+  algorithm: ECDSA
+  operation: sign
+  library: coincurve
+  api: PrivateKey.sign
+  context: BaseKey.sign
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-004
+  repo: bit
+  file: bit/wallet.py
+  line: 107
+  line_end: 107
+  algorithm: ECDSA
+  operation: verify
+  library: coincurve
+  api: PublicKey.verify
+  context: BaseKey.verify
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-005
+  repo: bit
+  file: bit/wallet.py
+  line: 499
+  line_end: 499
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey.from_hex
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-006
+  repo: bit
+  file: bit/wallet.py
+  line: 508
+  line_end: 508
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey(bytes)
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-007
+  repo: bit
+  file: bit/wallet.py
+  line: 517
+  line_end: 517
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey.from_der
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-008
+  repo: bit
+  file: bit/wallet.py
+  line: 526
+  line_end: 526
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey.from_pem
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-009
+  repo: bit
+  file: bit/wallet.py
+  line: 535
+  line_end: 535
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey.from_int
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-010
+  repo: bit
+  file: bit/wallet.py
+  line: 898
+  line_end: 898
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey.from_hex
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-011
+  repo: bit
+  file: bit/wallet.py
+  line: 907
+  line_end: 907
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey(bytes)
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-012
+  repo: bit
+  file: bit/wallet.py
+  line: 916
+  line_end: 916
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey.from_der
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-013
+  repo: bit
+  file: bit/wallet.py
+  line: 925
+  line_end: 925
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey.from_pem
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-014
+  repo: bit
+  file: bit/wallet.py
+  line: 934
+  line_end: 934
+  algorithm: ECDSA
+  operation: load
+  library: coincurve
+  api: PrivateKey.from_int
+  context: PrivateKey/PrivateKeyTestnet classmethod constructor.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-015
+  repo: bit
+  file: bit/keygen.py
+  line: 13
+  line_end: 13
+  algorithm: ECDSA
+  operation: keygen
+  library: coincurve
+  api: PrivateKey()
+  context: generate_key_address_pair
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-016
+  repo: bit
+  file: bit/keygen.py
+  line: 77
+  line_end: 77
+  algorithm: ECDSA
+  operation: keygen
+  library: coincurve
+  api: PrivateKey(context=...)
+  context: Vanity address search loop.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-017
+  repo: bit
+  file: bit/format.py
+  line: 36
+  line_end: 36
+  algorithm: ECDSA
+  operation: verify
+  library: coincurve
+  api: coincurve.verify_signature
+  context: verify_sig
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: core
+  action_needed: true
+  decision: ''
+- id: bit-v2-018
+  repo: bit
+  file: bit/curve.py
+  line: 17
+  line_end: 17
+  algorithm: ECDSA
+  operation: params
+  library: none (builtin pow)
+  api: pow(x**3+7, (p+1)//4, p)
+  context: Public key point decompression.
+  migration_class: blocked_protocol
+  migration_note: Bitcoin consensus fixes secp256k1 ECDSA (and Schnorr); a PQ signature needs a soft fork.
+  scope: ambiguous
+  action_needed: true
+  decision: 'Unscored: curve arithmetic on public key bytes, not a key operation by the labeling rule.'
+- id: ssh-audit-v2-001
+  repo: ssh-audit
+  file: src/ssh_audit/kexdh.py
+  line: 74
+  line_end: 74
+  algorithm: DH
+  operation: keygen
+  library: none (builtin pow)
+  api: pow(g, x, p)
+  context: Probe DH public value sent to the server; shared secret never computed.
+  migration_class: none
+  migration_note: 'Auditing tool: the handshake is never completed, nothing to migrate.'
+  scope: ambiguous
+  action_needed: false
+  decision: 'Unscored like paramiko-064/074: probe whose key is thrown away. ssh-audit has 0 core labels; it is
+    a precision-only negative.'
+- id: acme-tiny-v2-001
+  repo: acme-tiny
+  file: acme_tiny.py
+  line: 57
+  line_end: 57
+  algorithm: RSA
+  operation: sign
+  library: openssl CLI (subprocess)
+  api: openssl dgst -sha256 -sign
+  context: Signs ACME JWS (RS256) with the account key. Command runs via the local _cmd() helper.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA must accept PQ account keys (JWS) first.'
+  scope: core
+  action_needed: true
+  decision: 'Core: subprocess call to a crypto CLI counts as a third-party high-level API.'
+- id: acme-tiny-v2-002
+  repo: acme-tiny
+  file: acme_tiny.py
+  line: 75
+  line_end: 75
+  algorithm: RSA
+  operation: load
+  library: openssl CLI (subprocess)
+  api: openssl rsa -in key -noout -text
+  context: Parses the RSA account key to build the JWK.
+  migration_class: blocked_protocol
+  migration_note: 'WebPKI/ACME: the CA must accept PQ account keys (JWS) first.'
+  scope: core
+  action_needed: true
+  decision: 'Core: subprocess call to a crypto CLI counts as a third-party high-level API.'

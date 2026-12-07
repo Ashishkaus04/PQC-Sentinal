@@ -1,0 +1,62 @@
+Overall: precision 95.4% (125 of 131 scored findings correct), recall 100.0% (124 of 124 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| pyjwt | 25 | 25 | 100.0% | 25 | 0 | 100.0% |
+| paramiko | 38 | 38 | 100.0% | 38 | 0 | 100.0% |
+| google-auth | 18 | 18 | 100.0% | 23 | 5 | 78.3% |
+| py_webauthn | 12 | 12 | 100.0% | 12 | 0 | 100.0% |
+| httpsig | 3 | 3 | 100.0% | 3 | 0 | 100.0% |
+| certbot | 18 | 18 | 100.0% | 20 | 1 | 95.0% |
+| magic-wormhole | 6 | 6 | 100.0% | 6 | 0 | 100.0% |
+| fabric | 4 | 4 | 100.0% | 4 | 0 | 100.0% |
+
+Action-needed recall (core labels excluding already_hybrid): 100.0% (121 of 121)
+
+Recall by migration class (core labels):
+
+- blocked_protocol: 89/89
+- change_code: 25/25
+- upgrade_library: 7/7
+- already_hybrid: 3/3
+
+Recall by operation (core labels):
+
+- load: 64/64
+- verify: 19/19
+- sign: 14/14
+- keygen: 13/13
+- key_exchange: 13/13
+- config: 1/1
+
+Recall by algorithm (core labels):
+
+- RSA: 37/37
+- ECDSA: 24/24
+- ANY: 22/22
+- X25519: 10/10
+- Ed25519: 8/8
+- DH: 8/8
+- EdDSA: 5/5
+- ECDH: 5/5
+- SPAKE2-Ed25519: 3/3
+- Ed448: 2/2
+
+Detected but with the wrong algorithm:
+
+- google-auth-038 google/auth/crypt/_cryptography_rsa.py:150 label=RSA scanner=ANY
+- google-auth-044 google/auth/crypt/es.py:220 label=ECDSA scanner=ANY
+- py_webauthn-094 webauthn/registration/formats/android_safetynet.py:182 label=RSA scanner=ANY
+- py_webauthn-095 webauthn/registration/formats/fido_u2f.py:76 label=ECDSA scanner=ANY
+
+False positives:
+
+- google-auth google/auth/transport/_mtls_helper.py:452 ANY key_loading OpenSSL.crypto.load_privatekey
+- google-auth google/auth/transport/requests.py:218 ANY key_loading OpenSSL.crypto.load_privatekey
+- google-auth google/auth/transport/urllib3.py:188 ANY key_loading OpenSSL.crypto.load_privatekey
+- google-auth google/oauth2/id_token.py:145 ANY key_loading jwks_client.get_signing_key_from_jwt()
+- google-auth google/oauth2/id_token.py:146 ANY verification jwt.decode
+- certbot certbot/src/certbot/_internal/ocsp.py:182 ANY key_loading cert.public_key()
+
+Missed core labels:
+

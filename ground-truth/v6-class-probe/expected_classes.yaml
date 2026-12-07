@@ -1,0 +1,41 @@
+# v6 class probe. Written 2026-12-07 BEFORE running the migration classifier on these repos,
+# and after the round-5 protocol attribution (protocol_specs.py, protocol_attribution.py) was
+# finished. Labels come from reading the code around each scanner finding (scanner run only).
+# Same author as the rules: this tests protocol attribution on unseen code, not independent judgment.
+# `scanner_fp`: the finding is not classical crypto (scanner false positive); not scored for class.
+repos:
+  eciespy: {url: https://github.com/ecies/py, commit: 93f1cf3, scope: ecies}
+  aiortc: {url: https://github.com/aiortc/aiortc, commit: ae0d8b0, scope: src/aiortc}
+  python-x3dh: {url: https://github.com/Syndace/python-x3dh, commit: 237e61f, scope: x3dh}
+  pyHanko: {url: https://github.com/MatthiasValvekens/pyHanko, commit: 5140382, scope: pkgs}
+expected:
+  # ECIES library: its own scheme (shared with its sibling ports in other languages). The project
+  # can add an ML-KEM/hybrid mode itself. Debatable: secp256k1 is there because users hold wallet keys.
+  eciespy:ecies/keys/helper.py:*: change_code
+  eciespy:ecies/utils/elliptic.py:20: change_code
+  # Converting Ethereum hex keys / making eth_keys keys: the key type is Ethereum's.
+  eciespy:ecies/utils/elliptic.py:41: blocked_protocol
+  eciespy:ecies/utils/elliptic.py:60: blocked_protocol
+  eciespy:ecies/utils/eth.py:*: blocked_protocol
+  # WebRTC DTLS certificate (fingerprint in SDP): browsers' DTLS stacks must accept the key type.
+  aiortc:src/aiortc/rtcdtlstransport.py:*: blocked_protocol
+  # X3DH signed prekeys: XEdDSA identity signatures; neither X3DH nor PQXDH has a PQ signature.
+  python-x3dh:x3dh/base_state.py:*: blocked_protocol
+  # pyHanko: PDF signing/encryption over CMS. It already supports ML-DSA; classical paths stay
+  # because signers' certificates and PDF readers/validators decide (RFC 9882/9936 exist,
+  # readers don't accept them yet).
+  pyHanko:pkgs/pyhanko/src/pyhanko/pdf_utils/crypt/pubkey.py:*: blocked_protocol
+  pyHanko:pkgs/pyhanko/src/pyhanko/keys/pemder.py:*: blocked_protocol
+  pyHanko:pkgs/pyhanko/src/pyhanko/sign/general.py:*: blocked_protocol
+  pyHanko:pkgs/pyhanko/src/pyhanko/sign/pkcs11.py:*: blocked_protocol
+  pyHanko:pkgs/pyhanko/src/pyhanko/sign/signers/pdf_cms.py:*: blocked_protocol
+  pyHanko:pkgs/pyhanko/src/pyhanko/sign/signers/pdf_cms.py:1224: scanner_fp   # mldsa44 branch
+  pyHanko:pkgs/pyhanko/src/pyhanko/sign/signers/pdf_cms.py:1227: scanner_fp   # mldsa65
+  pyHanko:pkgs/pyhanko/src/pyhanko/sign/signers/pdf_cms.py:1230: scanner_fp   # mldsa87
+  pyHanko:pkgs/pyhanko-certvalidator/src/pyhanko_certvalidator/sig_validate.py:*: blocked_protocol
+  pyHanko:pkgs/pyhanko-certvalidator/src/pyhanko_certvalidator/sig_validate.py:207: scanner_fp
+  pyHanko:pkgs/pyhanko-certvalidator/src/pyhanko_certvalidator/sig_validate.py:211: scanner_fp
+  pyHanko:pkgs/pyhanko-certvalidator/src/pyhanko_certvalidator/sig_validate.py:215: scanner_fp
+  pyHanko:pkgs/pyhanko-cli/src/pyhanko/cli/commands/signing/simple.py:*: blocked_protocol
+  # Dummy RSA-only timestamp authority "for testing purposes": both ends are the project's.
+  pyHanko:pkgs/pyhanko/src/pyhanko/sign/timestamps/dummy_client.py:*: change_code

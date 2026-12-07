@@ -1,0 +1,56 @@
+Overall: precision 86.7% (39 of 45 scored findings correct), recall 100.0% (39 of 39 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| python-nostr | 10 | 10 | 100.0% | 10 | 0 | 100.0% |
+| pywebpush | 9 | 9 | 100.0% | 9 | 0 | 100.0% |
+| python-keycloak | 3 | 3 | 100.0% | 5 | 2 | 60.0% |
+| signxml | 17 | 17 | 100.0% | 21 | 4 | 81.0% |
+
+Action-needed recall (core labels excluding already_hybrid): 100.0% (39 of 39)
+
+Recall by migration class (core labels):
+
+- change_code: 29/29
+- blocked_protocol: 10/10
+
+Recall by operation (core labels):
+
+- load: 18/18
+- verify: 10/10
+- sign: 7/7
+- key_exchange: 3/3
+- keygen: 1/1
+
+Recall by algorithm (core labels):
+
+- ECDSA: 18/18
+- ANY: 6/6
+- RSA: 6/6
+- ECDH: 5/5
+- DSA: 4/4
+
+Detected but with the wrong algorithm:
+
+- python-nostr-v4-006 nostr/key.py:66 label=ECDH scanner=ECDSA
+- python-nostr-v4-007 nostr/key.py:67 label=ECDH scanner=ECDSA
+- pywebpush-v4-001 pywebpush/__init__.py:244 label=ECDH scanner=ECDSA
+- signxml-v4-004 signxml/verifier.py:202 label=ECDSA scanner=ANY
+- signxml-v4-006 signxml/verifier.py:216 label=DSA scanner=ANY
+- signxml-v4-008 signxml/verifier.py:229 label=RSA scanner=ANY
+- signxml-v4-015 signxml/signer.py:319 label=DSA scanner=ANY
+- signxml-v4-016 signxml/signer.py:321 label=ECDSA scanner=ANY
+- signxml-v4-017 signxml/signer.py:325 label=RSA scanner=ANY
+- signxml-v4-018 signxml/signer.py:329 label=RSA scanner=ANY
+
+False positives:
+
+- python-keycloak src/keycloak/keycloak_openid.py:759 ANY verification jwcrypto.jwt.JWT
+- python-keycloak src/keycloak/keycloak_openid.py:764 ANY verification jwcrypto.jwt.JWT
+- signxml signxml/external.py:149 ANY verification self._public_key.verify()
+- signxml signxml/signer.py:311 ANY signing signing_settings.key.sign()
+- signxml signxml/signer.py:315 ANY signing signing_settings.key.sign()
+- signxml signxml/verifier.py:179 ANY verification key.verify()
+
+Missed core labels:
+

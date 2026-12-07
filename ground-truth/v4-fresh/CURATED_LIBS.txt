@@ -1,0 +1,24 @@
+Curated list of Python packages doing classical public-key crypto, to be added to the
+registry in round 3. Written 2026-12-07 before any v4 labeling and before any scanner change.
+Chosen from general knowledge of the most used PyPI crypto/JOSE/SSH/blockchain packages, not
+from scanner behaviour. Already in registry: cryptography, pycryptodome(x), rsa, ecdsa, PyNaCl,
+pyOpenSSL, paramiko, coincurve, PyJWT, python-jose (jwt calls), josepy, spake2, noiseprotocol,
+cloud KMS SDKs, python-pkcs11, hvac, sigstore.
+
+To add:
+  eth_keys / eth_account        (Ethereum secp256k1)
+  secp256k1 (python bindings)   (PrivateKey/PublicKey, ecdsa_sign/schnorr_sign)
+  jwcrypto                      (JWK, JWS, JWT)
+  authlib.jose / joserfc        (JsonWebSignature, jwt, JsonWebKey)
+  py_vapid                      (Vapid / Vapid02 ECDSA P-256 VAPID)
+  http_ece                      (ECDH P-256 content encryption, dh= / private_key=)
+  asyncssh                      (generate/import/read private keys, connect)
+  python-gnupg / pgpy           (GPG/OpenPGP keys and sign/verify/encrypt)
+  M2Crypto                      (RSA/EC load/sign/verify)
+  fastecdsa, starkbank-ecdsa    (ECDSA)
+  ed25519 (old pkg), pure25519  (Ed25519)
+  bip_utils                     (secp256k1/ed25519 HD keys)
+  py_ecc                        (BLS12-381 / secp256k1, pairing: quantum-vulnerable)
+  tinyec                        (EC point math)
+  fido2 / webauthn              (COSE key verify)
+  xmlsec                        (XML DSig with RSA/EC keys)

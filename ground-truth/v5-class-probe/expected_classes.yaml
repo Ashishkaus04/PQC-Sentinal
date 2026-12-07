@@ -1,0 +1,26 @@
+# Written BEFORE running the migration classifier on these repos (2026-12-07).
+# One expected class per scanner finding, keyed repo:file:line. Same author as the rules,
+# so this tests context detection on unseen code, not independent judgment.
+repos:
+  oauthlib: {url: https://github.com/oauthlib/oauthlib, commit: 179287a, scope: oauthlib/}
+  dnspython: {url: https://github.com/rthalley/dnspython, commit: 05b9c9c, scope: dns/}
+  sshtunnel: {url: https://github.com/pahaz/sshtunnel, commit: b7aa9c4, scope: sshtunnel.py}
+  mitmproxy: {url: https://github.com/mitmproxy/mitmproxy, commit: 96f268e, scope: mitmproxy/}
+expected:
+  # OIDC id_token handling via PyJWT: PyJWT has no ML-DSA
+  oauthlib:oauthlib/common.py:286: upgrade_library
+  # OAuth 1.0 RSA-SHA1 (RFC 5849) through PyJWT's RSAAlgorithm: the spec fixes RSA
+  oauthlib:oauthlib/oauth1/rfc5849/signature.py:595: blocked_protocol
+  oauthlib:oauthlib/oauth1/rfc5849/signature.py:647: blocked_protocol
+  oauthlib:oauthlib/oauth1/rfc5849/signature.py:715: blocked_protocol
+  # DNSSEC: zone owners pick the algorithm, validators must keep verifying classical ones,
+  # and an ML-DSA DNSSEC algorithm isn't deployable yet. dnspython already has an ML-DSA module.
+  dnspython:*: blocked_protocol
+  # paramiko consumer: kex fixed by upgrading paramiko; PQ SSH keys need paramiko support
+  sshtunnel:sshtunnel.py:1329: upgrade_library
+  sshtunnel:sshtunnel.py:1469: upgrade_library
+  sshtunnel:sshtunnel.py:1483: upgrade_library
+  # Interception CA: certs must be accepted by clients' TLS stacks (browsers): no ML-DSA certs in TLS yet
+  mitmproxy:mitmproxy/certs.py:*: blocked_protocol
+  # aioquic owns the QUIC/TLS handshake
+  mitmproxy:mitmproxy/proxy/layers/quic/*: upgrade_library

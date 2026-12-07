@@ -1,0 +1,7 @@
+labels.yaml sha256: 48928455bb66f54ccc94bc67334b24ed77f31fffae8994d5c9684653dcf93215
+CURATED_LIBS.txt sha256: 0ca2a8c049c0878c0b2e34b1753c7de28d93e96de1560e8422245c71ebd9258a
+frozen_at: 2026-12-07T09:24:52Z
+scanner (analysis_engine/*.py concatenated) sha256 at freeze: 335656891fdcd36f4a6e213cbc4f6ec3e5e0e07a2c3f3e90322d5a9b84cdc502
+Labels written and frozen BEFORE any round-3 scanner change and before any scanner run on these repos.
+CURATED_LIBS.txt (registry additions) was written before the repos were picked.
+Run 1 (the only scored run): 4b619ad04ab7e48b7ec432ae22b3125ae3a24c14b3c4756ea61ca8d3aef01192 = scanner sha256 (analysis_engine/*.py) after the round-3 changes, run once on 2026-12-07 together with the pre-declared fallback-only run (PQC_NO_CURATED=1). One fix after the run (**kwargs requires_arg bug); v4 is tuned-on from here.

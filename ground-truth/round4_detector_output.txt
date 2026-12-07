@@ -1,0 +1,4 @@
+Overall: precision 95.4% (125 of 131 scored findings correct), recall 100.0% (124 of 124 core labels found)
+Overall: precision 98.9% (92 of 93 scored findings correct), recall 96.5% (83 of 86 core labels found)
+Overall: precision 96.3% (26 of 27 scored findings correct), recall 100.0% (26 of 26 core labels found)
+Overall: precision 100.0% (39 of 39 scored findings correct), recall 100.0% (39 of 39 core labels found)

@@ -1,0 +1,6 @@
+labels.yaml sha256: e1ef0adfe9d7ee452bec5d06670906d7fe1bf16102e519a7936baa2602ba5ae6
+frozen_at: 2026-12-07T09:08:07Z
+scanner (analysis_engine/*.py concatenated) sha256 at freeze: c31580fca8d7577585f8390ea94aaf5b9d439d81ec585015060f4d670c42b061
+Labels written and frozen BEFORE any scanner change in this round and before any scanner run on these repos.
+Scanner code was not opened in this round before freezing.
+Run 1 (the only run): 335656891fdcd36f4a6e213cbc4f6ec3e5e0e07a2c3f3e90322d5a9b84cdc502 = scanner sha256 after the round-2 changes, run once on 2026-12-07 with no changes afterwards.
