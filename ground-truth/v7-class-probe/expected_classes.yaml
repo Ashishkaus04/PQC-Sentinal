@@ -1,0 +1,43 @@
+# v7 class probe. Written 2026-12-07 BEFORE running the migration classifier on these repos, and
+# AFTER the round 6 classifier changes were finished and committed (851dde7). Labels come from
+# reading the code around each scanner finding (scanner-only listing, no classes shown).
+# Same author as the rules: this tests the classifier on unseen code, not independent judgment.
+# Repos picked for spread: an HPKE library (own scheme over a neutral primitive RFC), a P2P stack
+# with many transports (libp2p), CMS/PDF/S-MIME signing (endesive), and a COSE implementation.
+repos:
+  pyhpke: {url: https://github.com/dajiaji/pyhpke, commit: 51a6564, scope: src/pyhpke}
+  py-libp2p: {url: https://github.com/libp2p/py-libp2p, commit: 15982b2, scope: libp2p}
+  endesive: {url: https://github.com/m32/endesive, commit: 77b3820, scope: endesive}
+  pycose: {url: https://github.com/TimothyClaeys/pycose, commit: 1458ddf, scope: pycose}
+expected:
+  # HPKE (RFC 9180) library: the recipient's key type picks the KEM, and the library can add the
+  # ML-KEM / hybrid KEMs (draft-ietf-hpke-pq; PyCryptodome 4.7 ships them) with cryptography>=48.
+  # Classical DHKEMs stay, but nothing outside the project blocks adding PQ: change_code.
+  pyhpke:*: change_code
+
+  # libp2p: peer identity key types (RSA, Ed25519, secp256k1, ECDSA) are fixed by the libp2p
+  # peer-id spec and every other implementation must accept them; Noise XX static keys are X25519
+  # per the libp2p Noise spec; SECIO (deprecated) fixes P-256 ECDH; the libp2p TLS/QUIC certificate,
+  # WebRTC and WebTransport certificates are verified by other peers / browsers; AutoTLS gets a
+  # publicly trusted certificate over ACME (Let's Encrypt). No PQ option exists on the peer side.
+  py-libp2p:*: blocked_protocol
+
+  # endesive: CMS signatures for PDF/S-MIME/XAdES, verification of others' CMS/OCSP signatures, and
+  # S-MIME encryption to recipients' certificates. RFC 9882/9936 exist, readers and mail clients
+  # don't accept them; signer certificates are issued by CAs. Same call as pyHanko in v6.
+  endesive:*: blocked_protocol
+
+  # pycose: COSE implementation. Signatures: ML-DSA is registered for COSE (RFC 9964), so the
+  # project can add it: change_code. Key transport/agreement (RSA-OAEP key wrap, ECDH-ES): COSE
+  # PQ KEMs are still drafts (draft-ietf-jose-pqc-kem, draft-ietf-cose-hpke-pq-pqt): blocked.
+  pycose:pycose/algorithms.py:*: change_code
+  pycose:pycose/algorithms.py:141: blocked_protocol   # RSA-OAEP key_wrap
+  pycose:pycose/algorithms.py:143: blocked_protocol
+  pycose:pycose/algorithms.py:158: blocked_protocol   # RSA-OAEP key_unwrap
+  pycose:pycose/algorithms.py:160: blocked_protocol
+  pycose:pycose/algorithms.py:296: blocked_protocol   # ECDH-ES
+  pycose:pycose/algorithms.py:298: blocked_protocol
+  pycose:pycose/algorithms.py:300: blocked_protocol
+  # Key containers (PEM import, EC2/RSA key generation): the project can add the AKP (ML-DSA) key
+  # type itself. Debatable for EC2 keys that also serve ECDH-ES; decided change_code.
+  pycose:pycose/keys/*: change_code

@@ -1,0 +1,7 @@
+pyhpke 51a656405f2db113d19621990a7f9169352672da
+py-libp2p 15982b2407ea1a9fd9394f557e4f67f9ea81e8f6
+endesive 77b38207729b741c926048ea32ef836386a1c267
+pycose 1458ddf14efffbd00bc4052d9026b63da725098e
+8f00b461fa9c66c17cc55b2c1ca13ae491f51677fe708d1cbfdb2c6e45fdb363  expected_classes.yaml
+classifier code frozen at commit 851dde7 (round 6)
+frozen 2026-12-07 before any classifier run on these repos
