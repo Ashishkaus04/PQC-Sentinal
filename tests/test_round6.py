@@ -36,7 +36,7 @@ def test_curve_library_alone_is_not_a_chain(tmp_path):
     """})
     own = [c for n, f, c in got if n == "ecies_own.py"]
     chain = [c for n, f, c in got if n == "chain.py"]
-    assert own and all(c.rule != "blockchain" and c.migration_class == "change_code" for c in own)
+    assert own and all(c.rule != "blockchain" and c.best_guess == "change_code" for c in own)
     assert chain and all(c.rule == "blockchain" for c in chain)
 
 

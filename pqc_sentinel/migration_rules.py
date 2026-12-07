@@ -427,7 +427,17 @@ RULES = [
      "fix": "The project already supports a PQ algorithm; this classical path stays for existing keys "
             "and peers. Check that PQ is preferred where the project gets to choose."},
 
-    # ---- the project's own crypto
+    # ---- round 6b: no protocol evidence at all. On fresh code (v7) the own-* rules below were right 6
+    # times and wrong 30 when nothing named the protocol: most classical crypto sits inside some
+    # protocol (often a non-IETF one, e.g. libp2p), so "you own it" was a guess. Abstain and report the
+    # own-* answer as best_guess. Decided 2026-12-07 AFTER seeing v7, so v7 is not a clean test of it.
+    {"id": "no-protocol-evidence", "when": {"library_kind": "primitive", "spec_status": [None]},
+     "class": "needs_review", "ready": False, "confidence": "low", "facts": [],
+     "fix": "Nothing around this code names a protocol or standard. If only this project creates and "
+            "checks these keys/ciphertexts, switch to ML-DSA/ML-KEM (cryptography>=48) yourself; if another "
+            "party or a spec (including non-IETF specs) decides the algorithm, it is blocked on them."},
+
+    # ---- the project's own crypto (reached only with some protocol evidence, or as best_guess)
     {"id": "own-x509", "when": {"context": ["x509_issuer"], "library_kind": "primitive"},
      "class": "change_code", "ready": True, "confidence": "low", "facts": ["pyca_pq", "webpki"],
      "fix": "Issue ML-DSA certificates with cryptography>=49 (X.509 ML-DSA signing). Works for private PKI "

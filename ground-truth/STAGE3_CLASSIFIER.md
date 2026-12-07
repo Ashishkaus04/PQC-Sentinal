@@ -182,3 +182,11 @@ Changes (all general, but designed after seeing v6's errors, so v6 is now tuned-
 
 Details, per-repo numbers, one labeling error found after the run and the causes of the 39 wrong
 answers: `v7-class-probe/RESULTS.md`.
+
+### Round 6b (same day, after seeing v7)
+
+New rule `no-protocol-evidence`: primitive-library findings with no attributed protocol get
+needs_review (best_guess = the `own-*` answer) instead of change_code. v7 (now tuned-on): 42/114
+correct, 63 needs_review, 9 wrong (precision 82%, was 55%). v1-v3 226/233, v5 32/44, v6 49/55, all
+with 0 wrong. The cost is fewer committed change_code answers for genuinely self-owned code. See
+`v7-class-probe/RESULTS.md`.

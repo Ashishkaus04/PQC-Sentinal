@@ -49,3 +49,23 @@ on v7 those rules were right 6 times and wrong 30 times.
 The biggest lever is a policy choice, not a signal: when there is no protocol evidence at all,
 answer needs_review instead of change_code. On v7 that would give 42 correct, 63 needs_review,
 9 wrong (precision 82%). It would also turn correct own-code answers on v1-v6 into needs_review.
+
+## Round 6b: "no protocol evidence -> needs_review" (decided AFTER seeing v7)
+
+Following the analysis above, a rule `no-protocol-evidence` now runs before the `own-*` rules: a
+primitive-library finding with no attributed protocol family gets needs_review, with the `own-*`
+class as `best_guess`. **This decision was made after seeing v7's results, so v7 is not a clean
+test of it**; the next fresh probe (v8) is.
+
+| | correct | needs_review | wrong | precision when it commits |
+|---|---|---|---|---|
+| Round 6 (frozen run above) | 48/114 (42%) | 27 | 39 | 55% |
+| Round 6b on v7 (tuned-on) | 42/114 (37%) | 63 | 9 | 42/51 = 82% |
+
+Per repo (6b): pyhpke 14 correct / 4 needs_review; py-libp2p 8 / 43 / 2 wrong (the 2 are the
+mislabeled test helper above, so 0 real errors); endesive 6 / 10 / 0; pycose 14 / 6 / 7 wrong
+(the `jose-own` key-wrap/ECDH-ES problem, still open). Output: `run2_round6b_after_seeing_v7_output.txt`.
+
+Cost on the tuned sets: v1-v3 232/233 -> 226/233 (6 own-code findings become needs_review, none
+become wrong); v5 unchanged (32/44, 0 wrong); v6 55/55 -> 49/55 (eciespy's own ECIES code becomes
+needs_review). v4 provisional unchanged (13/39).
