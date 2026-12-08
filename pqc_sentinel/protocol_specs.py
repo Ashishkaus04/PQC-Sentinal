@@ -184,6 +184,22 @@ LIBRARY_FAMILY = {
     "aioquic": "tls", "pyOpenSSL": None,
 }
 
+# Round 8: importing a module that only exists to handle one protocol is evidence for it, like
+# citing its RFC. Kept to modules that name one family; generic ones (cryptography.x509, ssl)
+# are left out because almost every project imports them.
+FAMILY_IMPORTS = {
+    "cms": ["asn1crypto.cms", "cryptography.hazmat.primitives.serialization.pkcs7", "pyhanko.sign",
+            "endesive"],
+    "cose": ["cose", "pycose"],
+    "dnssec": ["dns.dnssec", "dns.dnssecalgs"],
+    "kerberos": ["gssapi", "krb5", "kerberos", "minikerberos"],
+    "webrtc": ["aiortc"],
+    "openpgp": ["pgpy", "gnupg"],
+}
+# pyasn1-modules names its modules after the RFC they implement: importing pyasn1_modules.rfc5652
+# is citing RFC 5652.
+RFC_MODULE_RX = r"^pyasn1_modules\.rfc(\d{3,5})$"
+
 # A standard is cited but not in this table: treat as "implements some interoperable spec".
 SPEC_REF_RX = r"\b(?:RFC|rfc)[ -]?(\d{3,5})\b"
 DRAFT_RX = r"\bdraft-[a-z0-9]+(?:-[a-z0-9]+)+"

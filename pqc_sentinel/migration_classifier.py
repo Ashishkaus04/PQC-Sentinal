@@ -178,6 +178,8 @@ def _matches(when, *, finding, lib, kind, contexts, flags, attr=None) -> bool:
         return False
     if "project_flag" in when and not set(when["project_flag"]) <= flags:
         return False
+    if "not_project_flag" in when and set(when["not_project_flag"]) & flags:
+        return False
     return True
 
 
@@ -212,6 +214,8 @@ def classify(finding, ctx: ProjectContext) -> Classification:
     _, flags = ctx.project()
     a = ctx.attributor.attribute(finding.file, finding.line, lib)
     is_kex = finding.algorithm.value in R.KEX_ALGS or finding.operation in KEX_OPS
+    if "kex_scope" in contexts and finding.operation == "load":
+        is_kex = True    # round 8: a key loaded inside a key-wrap / key-agreement function is a kex key
     status = a.status(is_kex)
     attr = {"spec_status": status, "spec_conflict": bool(a.conflict),
             "interop": _strong_interop(a),
