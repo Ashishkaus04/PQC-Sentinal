@@ -101,12 +101,31 @@ class ProjectContext:
             self._project_cache = (imports, flags)
         return self._project_cache
 
+    def scope_text(self, finding) -> str:
+        """The enclosing function/class plus the module docstring (the module's own statement of
+        what it is); module-level code gets the whole file."""
+        fi = self._load(finding.file)
+        local = self.attributor._scope_text(finding.file, finding.line)
+        if not local:
+            return fi.text
+        try:
+            doc = ast.get_docstring(ast.parse(fi.text)) or ""
+        except Exception:
+            doc = ""
+        return doc + "\n" + local
+
     def contexts_for(self, finding) -> list:
         fi = self._load(finding.file)
         p_imports, _ = self.project()
         lib = _canon_lib(finding.library)
+        scope = None
         on = []
         for name, sig in R.CONTEXTS.items():
+            if "scope_text" in sig:
+                scope = self.scope_text(finding) if scope is None else scope
+                if _search(sig["scope_text"], scope):
+                    on.append(name)
+                    continue
             if (lib in sig.get("library", ()) or
                     _under(fi.imports, sig.get("file_import", ())) or
                     _under(p_imports, sig.get("project_import", ())) or
@@ -164,6 +183,11 @@ def _matches(when, *, finding, lib, kind, contexts, flags, attr=None) -> bool:
 
 KEX_OPS = ("key_exchange", "encrypt", "decrypt")
 
+# Families with hand rules -> the CONTEXTS name those rules test (for families borrowed from importers).
+FAMILY_CONTEXT = {"ssh": "ssh", "jose": "jose", "webauthn": "webauthn", "webpush": "webpush",
+                  "acme": "acme_webpki", "blockchain": "blockchain", "http_signatures": "http_signatures",
+                  "openpgp": "openpgp"}
+
 
 def _strong_interop(a) -> bool:
     """Generic evidence that the code implements an interoperable format/protocol the spec table
@@ -194,6 +218,9 @@ def classify(finding, ctx: ProjectContext) -> Classification:
             "unknown_dominant": a.unknown_dominant}
     if a.family:
         contexts = contexts + [f"spec:{a.family}"]
+        if a.propagated and a.family in FAMILY_CONTEXT and FAMILY_CONTEXT[a.family] not in contexts:
+            # protocol borrowed from importers: let the family's hand rules see it too
+            contexts = contexts + [FAMILY_CONTEXT[a.family]]
     if attr["interop"]:
         contexts = contexts + ["interop"]
     fam = S.SPEC_FAMILIES.get(a.family, {})

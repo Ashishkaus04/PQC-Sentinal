@@ -150,11 +150,16 @@ knows (pyca/cryptography especially, 96% on v2) the data flow analysis works, an
 library it had never seen, recall was 0%. A low-confidence fallback for unknown libraries now
 exists, but it has only been measured on v4.
 
-**Classifying the migration** is the weak part. On four unseen repos (eciespy, aiortc,
-python-x3dh, pyHanko), the current classifier got 23 of 55 right (42%), said "needs review"
-for 23, and was wrong for 9. When it commits to an answer it is right 72% of the time. The
-hard part is telling which protocol a key belongs to. Most of the "needs review" cases were
-standards missing from its table.
+**Classifying the migration** is the weak part. On four repos it had never seen (pyhpke,
+py-libp2p, endesive, pycose; labels frozen before the run), the classifier got 48 of 114 right
+(42%), said "needs review" for 27 and was wrong for 39. On an earlier fresh set (eciespy, aiortc,
+python-x3dh, pyHanko) it was also 42%. The hard part is telling which protocol a key belongs to.
+
+Most of the wrong answers were "change your code" for crypto with no protocol named anywhere
+nearby, so the classifier now says "needs review" in that case instead (with "change your code"
+as its best guess). On the same four repos that gives 42 right, 63 "needs review" and 9 wrong:
+when it commits to an answer it is right 82% of the time. This change was made after seeing
+those repos, so treat these figures as optimistic until a new fresh set confirms them.
 
 So treat the inventory as a good starting point that misses things in unfamiliar libraries,
 and treat the migration class as a suggestion to check, not a verdict.

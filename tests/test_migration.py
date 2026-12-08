@@ -35,7 +35,8 @@ def test_rules_reference_known_facts_and_end_with_catch_all():
 
 
 # ---------------------------------------------------------------- classification
-def test_own_signature_code_is_change_code(tmp_path):
+def test_own_signature_code_without_protocol_evidence_is_needs_review(tmp_path):
+    # round 6b: no protocol named anywhere -> abstain, with "change your code" as the best guess
     got = classes(tmp_path, {"signer.py": """
         from cryptography.hazmat.primitives.asymmetric import ec
         from cryptography.hazmat.primitives import hashes
@@ -43,8 +44,9 @@ def test_own_signature_code_is_change_code(tmp_path):
             key = ec.generate_private_key(ec.SECP256R1())
             return key.sign(data, ec.ECDSA(hashes.SHA256()))
         """})
-    assert {c.migration_class for c in got.values()} == {"change_code"}
-    assert all(c.ready for c in got.values())
+    assert {c.migration_class for c in got.values()} == {"needs_review"}
+    assert {c.rule for c in got.values()} == {"no-protocol-evidence"}
+    assert {c.best_guess for c in got.values()} == {"change_code"}
 
 
 def test_own_key_exchange_gets_hybrid_kem_advice(tmp_path):
@@ -54,7 +56,8 @@ def test_own_key_exchange_gets_hybrid_kem_advice(tmp_path):
             return X25519PrivateKey.generate().exchange(X25519PublicKey.from_public_bytes(peer))
         """})
     kx = [c for (n, l, op), c in got.items() if op == "key_exchange"]
-    assert kx and kx[0].migration_class == "change_code" and "ML-KEM" in kx[0].fix
+    assert kx and kx[0].migration_class == "needs_review" and kx[0].best_guess == "change_code"
+    assert "ML-KEM" in kx[0].fix
 
 
 def test_paramiko_client_is_upgrade_library(tmp_path):
@@ -103,7 +106,8 @@ def test_hybrid_half_is_already_hybrid():
     hyb = [c.migration_class for f, c in got if f.hybrid]
     plain = [c.migration_class for f, c in got if not f.hybrid]
     assert hyb and set(hyb) == {"already_hybrid"}
-    assert plain and set(plain) == {"change_code"}     # classical_only() in the same file
+    # classical_only() in the same file; no protocol named -> needs_review (round 6b)
+    assert plain and set(plain) == {"needs_review"}
 
 
 def test_cli_prints_classes_and_writes_json(tmp_path, capsys):
