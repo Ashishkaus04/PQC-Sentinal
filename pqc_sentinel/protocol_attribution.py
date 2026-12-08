@@ -18,7 +18,10 @@ into a class; see migration_rules.RULES ("spec-*" and "interop-unknown").
 import ast
 import configparser
 import re
-import tomllib
+try:
+    import tomllib
+except ImportError:          # Python 3.10: no tomllib; fall back to a regex on the description line
+    tomllib = None
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -416,7 +419,11 @@ class Attributor:
         e.g. eciespy's 'bitcoin', not what the package implements)."""
         out = []
         try:
-            d = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+            raw = (root / "pyproject.toml").read_text(encoding="utf-8")
+            if tomllib is None:
+                out += [m.group(2) for m in re.finditer(r"(?m)^description\s*=\s*([\"'])(.*?)\1\s*$", raw)]
+                raise ValueError
+            d = tomllib.loads(raw)
             for sec in (d.get("project", {}), d.get("tool", {}).get("poetry", {})):
                 if isinstance(sec.get("description"), str):
                     out.append(sec["description"])
