@@ -1,0 +1,4 @@
+v10-fresh labels frozen 2026-12-08, before any scanner change in the "Close remaining detection gaps" work.
+labels.yaml sha256 048fbcdba8c0aa496476e95731384d2ee7b530036aab6cc820a257b93db3f3aa
+Scanner at freeze: main e3a7222, pqc_sentinel/*.py + reporters/*.py sha256 16545046acca1aa999e43cd446a1c802d9ab454d529dfa73bccc7e46562ca5cb
+Do not edit labels.yaml. Label errors found later go in RESULTS.md, not here.
