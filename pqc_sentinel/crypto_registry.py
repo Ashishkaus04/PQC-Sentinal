@@ -291,6 +291,9 @@ for _m in ("rsa", "rsa.pkcs1"):
     _src(f"{_m}.verify", VF, algorithm="RSA", library="rsa")
     _src(f"{_m}.encrypt", EN, algorithm="RSA", library="rsa")
     _src(f"{_m}.decrypt", DE, algorithm="RSA", library="rsa")
+# Textbook RSA on raw integers (Telethon's MTProto handshake: rsa.core.encrypt_int(m, e, n))
+_src("rsa.core.encrypt_int", EN, algorithm="RSA", library="rsa")
+_src("rsa.core.decrypt_int", DE, algorithm="RSA", library="rsa")
 
 _t("ecdsa.sk", "ECDSA", "ecdsa",
    {"sign": E(SG), "sign_digest": E(SG), "sign_deterministic": E(SG),
@@ -608,8 +611,21 @@ for _sym, _op, _alg in [
     ("CMS_encrypt", EN, "ANY"),
     ("RSA_private_decrypt", DE, "RSA"), ("EVP_PKEY_decrypt", DE, "ANY"), ("PKCS7_decrypt", DE, "ANY"),
     ("CMS_decrypt", DE, "ANY"),
+    # Setting/parsing EC key material on an EC_KEY (python-bitcoinlib's ctypes wrapper)
+    ("EC_KEY_set_private_key", LD, "ECDSA"), ("EC_KEY_set_public_key", LD, "ECDSA"),
+    ("EC_KEY_set_public_key_affine_coordinates", LD, "ECDSA"), ("o2i_ECPublicKey", LD, "ECDSA"),
+    # libsecp256k1 (bitcoin-core/secp256k1) through ctypes/cffi
+    ("secp256k1_ecdsa_sign", SG, "ECDSA"), ("secp256k1_ecdsa_sign_recoverable", SG, "ECDSA"),
+    ("secp256k1_ecdsa_verify", VF, "ECDSA"), ("secp256k1_ecdsa_recover", VF, "ECDSA"),
+    ("secp256k1_schnorrsig_sign", SG, "ECDSA"), ("secp256k1_schnorrsig_sign32", SG, "ECDSA"),
+    ("secp256k1_schnorrsig_verify", VF, "ECDSA"), ("secp256k1_ecdh", KX, "ECDH"),
+    ("secp256k1_ec_pubkey_parse", LD, "ECDSA"), ("secp256k1_keypair_create", KG, "ECDSA"),
 ]:
     NATIVE_CALLS[_sym] = (_op, _alg)
+
+# Registry sources that build a *symmetric* key when a keyword argument has a literal value:
+# path -> (keyword, regex). jwcrypto's `JWK(kty="oct", k=...)` is an HMAC/AES key.
+SYMMETRIC_KWARG = {}
 
 # External constructors/functions that only do classical crypto when an argument says so:
 # path -> (operation, ((regex on the last dotted component of a constant argument, alg), ...), library).
@@ -624,7 +640,7 @@ STRING_PASSTHROUGH = {"shlex.split", "shlex.join", "shlex.quote", "str", "list",
 CLI_TOOLS = {"xmlsec1": r"(^|[\s/\\|'\"])xmlsec1(\.exe)?(\s|$)|--(privkey|pubkey|pubkey-cert)-(pem|der)\b",
              "debsign": r"(^|[\s/\\|'\"])debsign(\s|$)",
              "openssl": r"(^|[\s/\\|'\"])openssl(\.exe)?(\s|$)",
-             "gpg": r"(^|[\s/\\|'\"])gpg2?(\.exe)?(\s|$)|--detach-sign|--clear-?sign",
+             "gpg": r"(^|[\s/\\|'\"])gpg(2|sm)?(\.exe)?(\s|$)|--detach-sign|--clear-?sign",
              "ssh-keygen": r"(^|[\s/\\|'\"])ssh-keygen(\.exe)?(\s|$)"}
 # (tool, regex on the whole command, operation); first match per tool wins.
 CLI_RULES = [
@@ -867,6 +883,7 @@ FALLBACK_SKIP_PREFIXES = (
     "jwt", "jose", "josepy", "acme", "spake2", "noise", "boto3", "aioboto3", "botocore", "google.cloud.kms",
     "google.cloud.kms_v1", "azure.keyvault", "pkcs11", "hvac", "sigstore", "oqs", "pqcrypto", "kyber_py",
     "dilithium_py", "pqc", "quantcrypt", "subprocess", "typing", "typing_extensions", "builtins",
+    "signedjson", "gpg", "pysequoia", "sshsig", "rfc3161ng",
 )
 # Substrings of a package/module/class component that mean asymmetric crypto.
 FALLBACK_PKG_SUBSTR = (
@@ -882,7 +899,7 @@ FALLBACK_PKG_WORDS = {
 # Anything whose path says hashing / symmetric / passwords is never a fallback finding.
 FALLBACK_SYMMETRIC_RE = (r"(^|[._])(hmac|hashlib|bcrypt|scrypt|argon2|passlib|pbkdf2?|fernet|aes\w*|chacha\w*|"
                          r"salsa\w*|secretbox|cipher\w*|blake\w*|sha\d*|md5|crc\w*|totp|hotp|pyotp|otp|"
-                         r"password\w*|pwhash|secrets|itsdangerous|cryptocode|simplecrypt)([._]|$)")
+                         r"password\w*|pwhash|secrets|itsdangerous|cryptocode|simplecrypt|ige|cryptg)([._]|$)")
 # Last path component that constructs / loads / generates a key.
 FALLBACK_KEYCTOR_RE = (r"^(?:(?:Private|Public|Signing|Verify|Verifying|Secret|EC|Ec|ECC|Ecc|RSA|Rsa|DSA|Dsa|"
                        r"Ed25519|X25519|OKP|SSH|Ssh|PGP|Pgp)_?Key(?:Pair)?|Key|KeyPair|JWK|JsonWebKey)$")

@@ -17,7 +17,7 @@ fido2 / webauthn COSE keys, pyhanko, endesive, oscrypto, tlslite-ng.
 """
 
 from pqc_sentinel.crypto_registry import (
-    ARG_EVIDENCE_SOURCES, CLASS_TYPES, KG, LD, SG, VF, EN, DE, KX, E, _cls, _src, _t,
+    ARG_EVIDENCE_SOURCES, CLASS_TYPES, SYMMETRIC_KWARG, KG, LD, SG, VF, EN, DE, KX, E, _cls, _src, _t,
 )
 
 # --------------------------------------------------------------------------------------
@@ -93,6 +93,7 @@ for _m in ("jwcrypto.jwk",):
     _src(f"{_m}.JWKSet", None, "jwc.jwkset", library=JWC)
     _src(f"{_m}.JWKSet.from_json", LD, "jwc.jwkset", library=JWC, confidence="low")
     _cls(f"{_m}.JWK", "jwc.jwk")
+    SYMMETRIC_KWARG[f"{_m}.JWK"] = SYMMETRIC_KWARG[f"{_m}.JWK.generate"] = ("kty", r"^oct$")
     _cls(f"{_m}.JWKSet", "jwc.jwkset")
 _src("jwcrypto.jws.JWS", None, "jwc.jws", library=JWC)
 _src("jwcrypto.jwt.JWT", VF, "jwc.jwt", library=JWC, confidence="low", requires_arg=(99, "key"),
@@ -355,3 +356,57 @@ _src(["awscrt.crypto.EC.new_generate"], KG, "awscrt.ec", library=CRT)
 _src(["awscrt.crypto.EC.new_key_from_der_data", "awscrt.crypto.EC.new_key_from_raw"], LD, "awscrt.ec", library=CRT)
 # SigV4a: AwsSigningConfig(algorithm=AwsSigningAlgorithm.V4_ASYMMETRIC) signs with an ECDSA P-256 key
 ARG_EVIDENCE_SOURCES["awscrt.auth.AwsSigningConfig"] = (SG, ((r"^V4_ASYMMETRIC$", "ECDSA"), (r"^V4", None)), CRT)
+
+# --------------------------------------------------------------------------------------
+# signedjson (Matrix: Synapse, Sydent, Sygnal). Ed25519 keys are PyNaCl keys underneath;
+# the functions take/return them, so the returned values reuse the PyNaCl types.
+# --------------------------------------------------------------------------------------
+SJ = "signedjson"
+_src("signedjson.key.generate_signing_key", KG, "nacl.sk", algorithm="Ed25519", library=SJ)
+for _fn in ("decode_signing_key_base64", "decode_signing_key_bytes"):
+    _src(f"signedjson.key.{_fn}", LD, "nacl.sk", algorithm="Ed25519", library=SJ)
+for _fn in ("decode_verify_key_base64", "decode_verify_key_bytes"):
+    _src(f"signedjson.key.{_fn}", LD, "nacl.vk", algorithm="Ed25519", library=SJ)
+for _fn in ("read_signing_keys", "read_old_signing_keys"):
+    _src(f"signedjson.key.{_fn}", LD, algorithm="Ed25519", library=SJ)
+_src("signedjson.key.get_verify_key", None, "nacl.vk", library=SJ)
+_src("signedjson.sign.sign_json", SG, algorithm="Ed25519", library=SJ)
+_src("signedjson.sign.verify_signed_json", VF, algorithm="Ed25519", library=SJ)
+for _c in ("SigningKey", "BaseKey"):
+    _cls(f"signedjson.types.{_c}", "nacl.sk")
+_cls("signedjson.types.VerifyKey", "nacl.vk")
+
+# --------------------------------------------------------------------------------------
+# GPGME Python bindings (`import gpg`), pysequoia (Sequoia OpenPGP), sshsig (SSH signatures)
+# --------------------------------------------------------------------------------------
+GM = "gpg (GPGME)"
+_t("gpgme.ctx", "ANY", GM,
+   {"sign": E(SG), "verify": E(VF), "key_import": E(LD), "op_import": E(LD), "create_key": E(KG),
+    "op_genkey": E(KG), "op_createkey": E(KG), "op_sign": E(SG), "op_verify": E(VF),
+    "encrypt": E(EN, confidence="medium"), "decrypt": E(DE, confidence="medium"),
+    "get_key": E(None), "keylist": E(None)}, holder=True)
+for _m in ("gpg", "gpg.core"):
+    _src(f"{_m}.Context", None, "gpgme.ctx", library=GM)
+    _cls(f"{_m}.Context", "gpgme.ctx")
+SQ = "pysequoia"
+_src("pysequoia.sign", SG, algorithm="ANY", library=SQ)
+_src("pysequoia.verify", VF, algorithm="ANY", library=SQ)
+_src("pysequoia.encrypt", EN, algorithm="ANY", library=SQ, confidence="medium")
+_src("pysequoia.decrypt", DE, algorithm="ANY", library=SQ, confidence="medium")
+_src("pysequoia.Cert.generate", KG, algorithm="ANY", library=SQ)
+SS = "sshsig"
+for _m in ("sshsig", "sshsig.sshsig"):
+    _src(f"{_m}.verify", VF, algorithm="ANY", library=SS)
+    _src(f"{_m}.check_signature", VF, algorithm="ANY", library=SS)
+for _fn in ("load_allowed_signers_file", "load_for_git_allowed_signers_file"):
+    _src(f"sshsig.allowed_signers.{_fn}", LD, algorithm="ANY", library=SS)
+_src(["sshsig.ssh_public_key.PublicKey.from_openssh_str", "sshsig.ssh_public_key.PublicKey.from_string"], LD,
+     algorithm="ANY", library=SS)
+
+# --------------------------------------------------------------------------------------
+# rfc3161ng: RFC 3161 timestamp tokens are CMS-signed (RSA/ECDSA) by the TSA
+# --------------------------------------------------------------------------------------
+TS = "rfc3161ng"
+_t("rfc3161.tsa", "ANY", TS, {"check": E(VF), "timestamp": E(None)}, holder=True)
+_src("rfc3161ng.RemoteTimestamper", None, "rfc3161.tsa", library=TS)
+_src(["rfc3161ng.check_timestamp", "rfc3161ng.api.check_timestamp"], VF, algorithm="ANY", library=TS)

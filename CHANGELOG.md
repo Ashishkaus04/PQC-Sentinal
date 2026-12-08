@@ -21,9 +21,19 @@ CLI, the JSON report or the migration classes.
   pyXMLSecurity `xmlsec.sign`/`verify`.
 - Crypto CLIs: `xmlsec1` (also recognised by its `--privkey-pem`/`--pubkey-cert-pem` flags when
   the binary path is a config value) and `debsign`.
+- Registry: signedjson (Matrix), GPGME (`gpg.Context`), pysequoia, sshsig, rfc3161ng,
+  `rsa.core.encrypt_int`/`decrypt_int`, EC_KEY setters and libsecp256k1 symbols through ctypes;
+  `gpgsm` counts as the gpg CLI.
+- Scanner: `super()` in a project subclass of an external key class, methods inherited from that
+  class, `namedtuple` tables of key classes, `try: import` / `except ImportError:` fallbacks, and
+  registry dicts of up to 64 classes of one family (jwcrypto's JWA). See
+  `ground-truth/round11-detection/RESULTS.md`.
 
 ### Fixed
 
+- Scanner: sign/verify inside a function or class named only for ML-DSA/ML-KEM/SLH-DSA is not
+  reported (jwcrypto `_RawMLDSA`, dnspython `dnssecalgs/mldsa.py`); Telethon's `cryptg` AES-IGE
+  and jwcrypto `JWK(kty="oct")` HMAC keys are no longer reported.
 - Classifier: importing `cryptography`'s `pkcs7` module counts as CMS evidence only when the file
   signs or encrypts CMS with it (`PKCS7SignatureBuilder`, `PKCS7EnvelopeBuilder`, `pkcs7_decrypt_*`).
   Reading certs-only `.p7b` bundles is certificate handling: Salt's `salt/utils/x509.py` was
