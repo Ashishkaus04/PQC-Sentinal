@@ -162,6 +162,9 @@ LIBRARY_ALIASES = {
     "jwt": "PyJWT", "openssl": "openssl CLI", "gpg": "gpg CLI", "ssh-keygen": "ssh-keygen CLI",
     "none (builtin pow)": "builtin pow", "boto3 (AWS KMS)": "boto3", "hvac (Vault transit)": "hvac",
 }
+# Round 10: operation pairs whose both halves in one file mean the code consumes what it produces.
+LOOP_PAIRS = (("sign", "verify"), ("encrypt", "decrypt"))
+
 # Libraries whose calls are raw primitives: the project itself picked the algorithm.
 PRIMITIVE_LIBS = {
     "pyca/cryptography", "PyCryptodome", "rsa", "ecdsa", "PyNaCl", "pyOpenSSL", "builtin pow",
@@ -478,6 +481,21 @@ RULES = [
     # times and wrong 30 when nothing named the protocol: most classical crypto sits inside some
     # protocol (often a non-IETF one, e.g. libp2p), so "you own it" was a guess. Abstain and report the
     # own-* answer as best_guess. Decided 2026-12-07 AFTER seeing v7, so v7 is not a clean test of it.
+    # Round 10: the file both produces and consumes (signs and verifies, or encrypts and decrypts)
+    # through the same library and names no standard. That is what a protocol the project runs on
+    # both ends looks like (Salt's master/minion RSA, salt/crypt.py), but it is also what a library
+    # implementing both ends of someone else's protocol looks like: py-libp2p (v7), HAP-python and
+    # the AWS Encryption SDK (v8) match the same signal and are blocked. Committing to change_code on
+    # it gained 18 right on v9 Salt and cost 30 wrong on v7/v8/asyncssh, so it stays needs_review and
+    # only tells the reviewer what was seen. v9 is tuned on from here.
+    {"id": "no-protocol-evidence-closed-loop", "when": {"closed_loop": True, "library_kind": "primitive",
+                                                        "spec_status": [None]},
+     "class": "needs_review", "ready": False, "confidence": "low", "facts": [],
+     "fix": "Nothing around this code names a protocol or standard, and this file both creates and checks "
+            "these signatures/ciphertexts ({loop}). If only your own software (e.g. your server and your "
+            "agents) speaks this format, you control both ends: move it to ML-DSA-65 / hybrid ML-KEM-768 "
+            "(cryptography>=48) behind a version flag (change_code). If other implementations speak it "
+            "too (a published or de-facto protocol), it is blocked on that protocol."},
     {"id": "no-protocol-evidence", "when": {"library_kind": "primitive", "spec_status": [None]},
      "class": "needs_review", "ready": False, "confidence": "low", "facts": [],
      "fix": "Nothing around this code names a protocol or standard. If only this project creates and "

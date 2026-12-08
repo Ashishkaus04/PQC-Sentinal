@@ -1,0 +1,27 @@
+ALL: n=332 correct=248 (74.7%) needs_review=78 (23.5%) wrong=6 precision_when_committed=97.6%
+UNSEEN: n=161 correct=90 (55.9%) needs_review=68 (42.2%) wrong=3 precision_when_committed=96.8%
+SEEN: n=171 correct=158 (92.4%) needs_review=10 (5.8%) wrong=3 precision_when_committed=98.1%
+salt: n=78 correct=16 (20.5%) needs_review=62 (79.5%) wrong=0 precision_when_committed=100.0%
+authlib: n=69 correct=69 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+confusion [(('change_code', 'change_code'), 103), (('blocked_protocol', 'blocked_protocol'), 87), (('change_code', 'needs_review'), 57), (('upgrade_library', 'upgrade_library'), 55), (('blocked_protocol', 'needs_review'), 14), (('upgrade_library', 'needs_review'), 7), (('change_code', 'blocked_protocol'), 3), (('already_hybrid', 'already_hybrid'), 3), (('blocked_protocol', 'change_code'), 2), (('blocked_protocol', 'upgrade_library'), 1)]
+all findings classes Counter({'change_code': 108, 'needs_review': 107, 'blocked_protocol': 98, 'upgrade_library': 63, 'already_hybrid': 3})
+by tier {'unseen': Counter({'needs_review': 90, 'blocked_protocol': 47, 'change_code': 30, 'upgrade_library': 20, 'already_hybrid': 3}), 'seen': Counter({'change_code': 78, 'blocked_protocol': 51, 'upgrade_library': 43, 'needs_review': 17})}
+  ansible: n=5 correct=5 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+  asyncssh: n=37 correct=32 (86.5%) needs_review=2 (5.4%) wrong=3 precision_when_committed=91.4%
+  authlib: n=69 correct=69 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+  certbot: n=3 correct=0 (0.0%) needs_review=3 (100.0%) wrong=0 precision_when_committed=0.0%
+  dnspython: n=20 correct=20 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+  docker-py: n=1 correct=1 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+  mitmproxy: n=6 correct=1 (16.7%) needs_review=5 (83.3%) wrong=0 precision_when_committed=100.0%
+  oauthlib: n=4 correct=4 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+  pysaml2: n=10 correct=7 (70.0%) needs_review=0 (0.0%) wrong=3 precision_when_committed=70.0%
+  python-jose: n=32 correct=32 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+  python3-saml: n=10 correct=10 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+  salt: n=78 correct=16 (20.5%) needs_review=62 (79.5%) wrong=0 precision_when_committed=100.0%
+  sigstore-python: n=14 correct=14 (100.0%) needs_review=0 (0.0%) wrong=0 precision_when_committed=100.0%
+  twisted: n=41 correct=37 (90.2%) needs_review=4 (9.8%) wrong=0 precision_when_committed=100.0%
+  urllib3: n=2 correct=0 (0.0%) needs_review=2 (100.0%) wrong=0 precision_when_committed=0.0%
+wrong groups:
+  3 ('pysaml2', 'change_code', 'blocked_protocol', 'spec-no-pq')
+  2 ('asyncssh', 'blocked_protocol', 'change_code', 'ssh-sig-own')
+  1 ('asyncssh', 'blocked_protocol', 'upgrade_library', 'ssh-sig-via-lib')

@@ -7,6 +7,16 @@ CLI, the JSON report or the migration classes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Classifier: importing `cryptography`'s `pkcs7` module counts as CMS evidence only when the file
+  signs or encrypts CMS with it (`PKCS7SignatureBuilder`, `PKCS7EnvelopeBuilder`, `pkcs7_decrypt_*`).
+  Reading certs-only `.p7b` bundles is certificate handling: Salt's `salt/utils/x509.py` was
+  reported "blocked on protocol" for it and is now "needs review" under the X.509 rules.
+- Classifier: code that both signs and verifies (or encrypts and decrypts) and names no standard
+  now says so in its "needs review" advice (rule `no-protocol-evidence-closed-loop`), with how to
+  tell a protocol you run on both ends from someone else's.
+
 ## [0.1.1] - 2026-12-08
 
 Scans are faster and repeatable, the hybrid check is stricter, and the classifier says "needs
