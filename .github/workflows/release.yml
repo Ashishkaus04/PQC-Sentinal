@@ -4,7 +4,7 @@
 #
 # One-time setup, done by the maintainer:
 #   1. PyPI > Your account > Publishing > add a pending trusted publisher:
-#      project pqc-sentinel, owner Ashishkaus04, repository PQC-Sentinal,
+#      project pqc-sentinel, owner Ashishkaus04, repository PQC-Sentinel,
 #      workflow release.yml, environment pypi.
 #   2. GitHub > Settings > Environments > new environment "pypi"
 #      (optionally require your own approval before it runs).

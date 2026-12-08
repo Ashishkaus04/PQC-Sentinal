@@ -23,7 +23,7 @@ jobs:
 
       - name: Scan for quantum-vulnerable crypto
         id: pqc
-        uses: Ashishkaus04/PQC-Sentinal@v0
+        uses: Ashishkaus04/PQC-Sentinel@v0
         with:
           path: .
           exclude-tests: "true"

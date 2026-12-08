@@ -33,5 +33,5 @@ First public release.
 - Classifying the migration is the weak part: 42% right on four unseen repositories. Treat
   the class as a suggestion to check. See the README and `docs/LIMITATIONS.md`.
 
-[Unreleased]: https://github.com/Ashishkaus04/PQC-Sentinal/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Ashishkaus04/PQC-Sentinal/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Ashishkaus04/PQC-Sentinel/releases/tag/v0.1.0

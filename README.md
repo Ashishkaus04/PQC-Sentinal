@@ -101,7 +101,7 @@ Moving or renaming the function does.
 virtualenv, writes SARIF, CBOM, JSON and Markdown into `pqc-sentinel-results/`, puts the
 Markdown on the job summary, uploads the SARIF to code scanning, and only then fails the job
 if `fail-on` matched, so the alerts are uploaded either way. A workflow ready to copy is in
-[`examples/pqc-sentinel.yml`](https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/examples/pqc-sentinel.yml):
+[`examples/pqc-sentinel.yml`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/examples/pqc-sentinel.yml):
 
 ```yaml
 permissions:
@@ -110,7 +110,7 @@ permissions:
   actions: read
 steps:
   - uses: actions/checkout@v7
-  - uses: Ashishkaus04/PQC-Sentinal@v0   # or @v0.1.0 to pin an exact release
+  - uses: Ashishkaus04/PQC-Sentinel@v0   # or @v0.1.0 to pin an exact release
     with:
       path: .
       fail-on: none                    # start report-only; later, e.g. "actionable"
@@ -165,7 +165,7 @@ and treat the migration class as a suggestion to check, not a verdict.
 
 ## Known limits
 
-The full list is in [`docs/LIMITATIONS.md`](https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/docs/LIMITATIONS.md). The main ones:
+The full list is in [`docs/LIMITATIONS.md`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/docs/LIMITATIONS.md). The main ones:
 
 - Python only. Crypto in C extensions, other languages, config files, or TLS inside HTTP
   clients is out of scope.
@@ -185,7 +185,7 @@ The full list is in [`docs/LIMITATIONS.md`](https://github.com/Ashishkaus04/PQC-
 
 Releases follow [Semantic Versioning](https://semver.org/). Before 1.0, a minor version may
 change the CLI, the JSON report or the migration classes; see
-[`CHANGELOG.md`](https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/CHANGELOG.md). Library and standards facts also change between
+[`CHANGELOG.md`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/CHANGELOG.md). Library and standards facts also change between
 releases, so the same code can be classified differently after an upgrade.
 
 ## Development
@@ -226,4 +226,4 @@ files in `ground-truth/` use that name.
 
 ## License
 
-Apache License 2.0. See [`LICENSE`](https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/LICENSE).
+Apache License 2.0. See [`LICENSE`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/LICENSE).

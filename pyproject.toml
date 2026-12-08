@@ -31,11 +31,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Ashishkaus04/PQC-Sentinal"
-Source = "https://github.com/Ashishkaus04/PQC-Sentinal"
-Issues = "https://github.com/Ashishkaus04/PQC-Sentinal/issues"
-Changelog = "https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/CHANGELOG.md"
-Limitations = "https://github.com/Ashishkaus04/PQC-Sentinal/blob/main/docs/LIMITATIONS.md"
+Homepage = "https://github.com/Ashishkaus04/PQC-Sentinel"
+Source = "https://github.com/Ashishkaus04/PQC-Sentinel"
+Issues = "https://github.com/Ashishkaus04/PQC-Sentinel/issues"
+Changelog = "https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/CHANGELOG.md"
+Limitations = "https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/docs/LIMITATIONS.md"
 
 [project.optional-dependencies]
 # Runs the fixtures against the real libraries and validates SARIF/CBOM against the schemas.
