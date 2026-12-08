@@ -33,6 +33,8 @@ NEUTRAL_RFCS = {
     2119, 8174, 2045, 2046, 2616, 7230, 7231, 7232, 7233, 7234, 7235, 9110, 9111, 9112, 3986,
     3987, 3548, 4648, 8259, 7159, 3629, 2818, 6125, 4514, 4515, 1321, 3174, 6151, 3339, 5322,
     6455, 3492, 5890, 5891, 1034, 1035,
+    # round 9: compression, HTTP auth, DNS case, cookies (SAML's HTTP-Redirect binding cites DEFLATE)
+    1950, 1951, 1952, 7617, 7616, 4343, 6265,
 }
 
 # Words that only appear in code about a chain (used here and by migration_rules CONTEXTS).

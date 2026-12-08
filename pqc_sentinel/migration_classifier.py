@@ -14,7 +14,7 @@ import ast
 import re
 from dataclasses import dataclass, field
 from functools import lru_cache
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from pqc_sentinel import migration_rules as R
 from pqc_sentinel import protocol_specs as S
@@ -114,7 +114,19 @@ class ProjectContext:
             doc = ""
         return doc + "\n" + local
 
-    def contexts_for(self, finding) -> list:
+    def _near_files(self, path):
+        """Files in the directory of `path` or in one of its parent directories (round 9). A
+        project-wide text signal used to reach every file: Twisted's SSH code (src/twisted/conch/ssh)
+        made its TLS examples "ssh", and a Google URL in Authlib's docs made its own JOSE code
+        "identity provider decides"."""
+        d = PurePosixPath(path.replace("\\", "/")).parent
+        ancestors = {d, *d.parents}
+        return [f for p, f in self.files.items()
+                if PurePosixPath(p.replace("\\", "/")).parent in ancestors]
+
+    def contexts_for(self, finding, weak=None) -> list:
+        """Contexts on for this finding. If `weak` is a set, the names of contexts that only text
+        matches (file_text / project_text) turned on are added to it."""
         fi = self._load(finding.file)
         p_imports, _ = self.project()
         lib = _canon_lib(finding.library)
@@ -129,11 +141,14 @@ class ProjectContext:
             if (lib in sig.get("library", ()) or
                     _under(fi.imports, sig.get("file_import", ())) or
                     _under(p_imports, sig.get("project_import", ())) or
-                    ("path" in sig and re.search(sig["path"], fi.path.replace("\\", "/"))) or
-                    ("file_text" in sig and _search(sig["file_text"], fi.text)) or
-                    ("project_text" in sig and any(_search(sig["project_text"], f.text)
-                                                   for f in self.files.values()))):
+                    ("path" in sig and re.search(sig["path"], fi.path.replace("\\", "/")))):
                 on.append(name)
+            elif (("file_text" in sig and _search(sig["file_text"], fi.text)) or
+                    ("project_text" in sig and any(_search(sig["project_text"], f.text)
+                                                   for f in self._near_files(fi.path)))):
+                on.append(name)
+                if weak is not None:
+                    weak.add(name)
         return on
 
 
@@ -210,7 +225,8 @@ def classify(finding, ctx: ProjectContext) -> Classification:
         kind = "unknown-lib"     # structural fallback: a package the registry doesn't model
     else:
         kind = "unknown"
-    contexts = ctx.contexts_for(finding)
+    weak = set()
+    contexts = ctx.contexts_for(finding, weak)
     _, flags = ctx.project()
     a = ctx.attributor.attribute(finding.file, finding.line, lib)
     is_kex = finding.algorithm.value in R.KEX_ALGS or finding.operation in KEX_OPS
@@ -221,9 +237,19 @@ def classify(finding, ctx: ProjectContext) -> Classification:
             "interop": _strong_interop(a),
             "unknown_dominant": a.unknown_dominant}
     if a.family:
+        if a.family in FAMILY_CONTEXT:
+            # Round 9: a hand-rule context that only a text match turned on yields to a different
+            # hand-rule protocol the attribution found (PyJWT/Authlib JOSE code that parses
+            # "ssh-rsa" public keys is JOSE, not SSH).
+            mine = FAMILY_CONTEXT[a.family]
+            contexts = [c for c in contexts
+                        if not (c in weak and c in FAMILY_CONTEXT.values() and c != mine)]
         contexts = contexts + [f"spec:{a.family}"]
-        if a.propagated and a.family in FAMILY_CONTEXT and FAMILY_CONTEXT[a.family] not in contexts:
-            # protocol borrowed from importers: let the family's hand rules see it too
+        cited = any(e.startswith(("cites", "enclosing code cites", "uses ", "imports ", "package cites")) for e in a.evidence)
+        if a.family in FAMILY_CONTEXT and FAMILY_CONTEXT[a.family] not in contexts and (a.propagated or cited):
+            # the family's hand rules decide (round 6: borrowed from importers; round 9: also the
+            # file's own attribution when it cites the spec or uses its library, e.g. Authlib's
+            # jose/rfc7518 key classes cite RFC 7517/7518; merely naming "JWK" is not enough)
             contexts = contexts + [FAMILY_CONTEXT[a.family]]
     if attr["interop"]:
         contexts = contexts + ["interop"]
