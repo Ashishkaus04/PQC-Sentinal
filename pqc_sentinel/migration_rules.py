@@ -176,7 +176,8 @@ PRIMITIVE_LIBS = {
 #   project_import some file in the project does
 #   path           regex on the finding's file path (searched)
 #   file_text      regex on the finding's file source
-#   project_text   regex on any file of the project
+#   project_text   regex on a file in the finding's directory or a parent directory (round 9;
+#                  was any file of the project)
 #   scope_text     regex on the innermost function/class around the finding plus the module
 #                  docstring (module-level code: the whole file). Round 6.
 # --------------------------------------------------------------------------------------
@@ -356,7 +357,20 @@ RULES = [
      "fix": "Upgrade to paramiko>=5.1.0 (or asyncssh>=2.24) with cryptography>=48; both negotiate "
             "mlkem768x25519-sha256 with OpenSSH >= 9.9 servers. Don't pin disabled_algorithms/kex lists that "
             "drop it."},
-    {"id": "ssh-sig-own", "when": {"context": ["ssh"], "library_kind": "primitive", "operation_in": SIG_OPS},
+    # Round 9: key-exchange algorithms in SSH code outside a kex module (asyncssh's crypto/dh.py and
+    # ec.py wrappers) are SSH kex, not SSH signatures.
+    {"id": "ssh-kex-alg-legacy", "when": {"context": ["ssh"], "library_kind": "primitive",
+                                          "algorithm_in": KEX_ALGS, "project_flag": ["ssh_hybrid"]},
+     "class": "blocked_protocol", "ready": True, "confidence": "medium", "facts": ["ssh_hybrid_kex"],
+     "fix": "Hybrid mlkem768x25519-sha256 already exists in this project; this classical key exchange is "
+            "kept for peers without it. Make sure the hybrid is preferred and plan to drop this once peers "
+            "are on OpenSSH >= 9.9."},
+    {"id": "ssh-kex-alg-own", "when": {"context": ["ssh"], "library_kind": "primitive", "algorithm_in": KEX_ALGS},
+     "class": "change_code", "ready": True, "confidence": "medium", "facts": ["ssh_hybrid_kex", "pyca_pq"],
+     "fix": "Implement mlkem768x25519-sha256 (RFC 10042) with cryptography>=48 "
+            "(hazmat.primitives.asymmetric.mlkem.MLKEM768PrivateKey + X25519) and prefer it."},
+    {"id": "ssh-sig-own", "when": {"context": ["ssh"], "library_kind": "primitive", "operation_in": SIG_OPS,
+                                   "algorithm_not_in": KEX_ALGS},
      "class": "change_code", "ready": True, "confidence": "medium", "facts": ["ssh_pq_sig", "pyca_mldsa_ed25519"],
      "fix": "Add the ssh-mldsa44-ed25519 key type (enabled in OpenSSH 10.6) using cryptography>=51 "
             "MLDSA44Ed25519PrivateKey. It is still an Internet-Draft and has already changed once, so ship "
@@ -373,8 +387,9 @@ RULES = [
             "production planned 2027). Nothing to change until the CA and ACME accept PQ keys."},
     {"id": "idp-fixed-alg", "when": {"context": ["idp_fixed_alg"], "operation_in": SIG_OPS},
      "class": "blocked_protocol", "ready": False, "confidence": "medium", "facts": ["unverified_peer", "jose_mldsa"],
-     "fix": "The identity provider fixes the accepted JWS algorithms (RS256/ES256). Switch when it "
-            "accepts ML-DSA (RFC 9964)."},
+     "fix": "The identity provider (Google, Microsoft) decides which key and signature types it accepts "
+            "for this credential (JWS algorithms such as RS256/ES256, or client certificates). Switch when "
+            "it accepts ML-DSA (RFC 9964 for JWS, RFC 9881 for certificates)."},
 
     # ---- JOSE / JWT
     {"id": "jose-lib-has-pq", "when": {"library_in": ["jwcrypto"]},

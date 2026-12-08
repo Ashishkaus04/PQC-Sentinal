@@ -7,6 +7,33 @@ CLI, the JSON report or the migration classes.
 
 ## [Unreleased]
 
+### Fixed
+
+- Scanner: a classical key exchange counts as the classical half of an ML-KEM hybrid only when
+  ML-KEM runs whenever it runs (same `if`/`elif`/`match` branch or an enclosing one). aioquic's
+  `KeyExchange` runs X25519MLKEM768 in one branch and plain X25519, X448 and P-256 in the others;
+  all of them were reported as hybrid ("nothing to do"). A method with no ML-KEM of its own still
+  borrows from its class, but only if the class runs ML-KEM unconditionally.
+- Scanner: scan time and results no longer depend on `PYTHONHASHSEED`. Abstract-value sets were
+  truncated in `repr()` order, which lists frozenset members in hash order: asyncssh took 8 s to
+  63 s depending on the seed (one run hung for over 15 minutes), and which call name a finding
+  reported (so its fingerprint) changed between runs. asyncssh now takes about 7 s for every seed
+  and the JSON report is byte-identical across seeds.
+- Classifier: an SSH/JOSE context that only a text match turned on (e.g. PyJWT and Authlib parsing
+  `ssh-rsa` public keys) yields to the JOSE family the attribution finds; PyJWT and Authlib's JWS
+  code no longer gets SSH advice.
+- Classifier: `project_text` signals (SSH's `MSG_KEXINIT`, identity-provider URLs) only reach files
+  in the same directory or below it. A Google URL in Authlib's docs made its own JOSE code
+  "identity provider decides"; Twisted's SSH code made its TLS examples "SSH".
+- Classifier: key-exchange algorithms in SSH code outside a kex module (asyncssh `crypto/dh.py`,
+  `ec.py`, `ed.py`) get the SSH key-exchange rules (`ssh-kex-alg-legacy` / `ssh-kex-alg-own`)
+  instead of the SSH signature rule.
+- Classifier: a file's own attribution to a hand-rule family (citing its RFCs, using its library)
+  turns that family's hand rules on, as borrowed attributions already did.
+- Classifier: DEFLATE/zlib/gzip, HTTP Basic/Digest auth, DNS case and cookie RFCs are neutral
+  citations (python3-saml's XML-DSig code was "unknown standard" because it cites DEFLATE).
+- `idp-fixed-alg` fix text no longer says "JWS" for certificate findings.
+
 ### Changed
 
 - Migration classifier round 8: more protocol evidence for findings with none of their own.

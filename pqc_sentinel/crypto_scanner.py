@@ -39,6 +39,7 @@ See docs/LIMITATIONS.md for what this does not do.
 from __future__ import annotations
 
 import ast
+import functools
 import io
 import os
 import re
@@ -390,10 +391,22 @@ def _synth_init_fields(node: ast.ClassDef):
     return out
 
 
+@functools.lru_cache(maxsize=1 << 16)
+def _vkey(x):
+    """A sort key for abstract values that does not depend on PYTHONHASHSEED. repr() of a
+    frozenset lists its members in hash order, so sorting by repr kept a different subset per
+    seed (different results) and could get very slow on nested sets (asyncssh: 8 s to 60+ s)."""
+    if isinstance(x, frozenset):
+        return ("F",) + tuple(sorted(_vkey(e) for e in x))
+    if isinstance(x, tuple):
+        return ("T",) + tuple(_vkey(e) for e in x)
+    return ("S", type(x).__name__, str(x))
+
+
 def _cap(s):
     if len(s) > MAX_SET:
         # keep crypto values preferentially; they are what we report on
-        s = frozenset(sorted(s, key=lambda v: (v[0] != "t", repr(v)))[:MAX_SET])
+        s = frozenset(sorted(s, key=lambda v: (v[0] != "t", _vkey(v)))[:MAX_SET])
     return frozenset(s)
 
 
@@ -449,6 +462,9 @@ class Project:
         self.uses = defaultdict(set)       # origin -> Categories performed on it
         self.narrowed = defaultdict(set)   # origin -> algorithms it was isinstance()-narrowed to
         self.pq_kem_scopes = set()         # classes/functions that also run ML-KEM (hybrid kex)
+        # scope -> {(function qname or None, branch path)} of each ML-KEM call in it
+        self.pq_kem_sites = defaultdict(set)
+        self._branch_cache = {}
         self.site_nodes = {}               # site -> call node (crypto argv passed to a helper)
         self.site_ctx = {}
         self._mro_cache = {}
@@ -804,6 +820,15 @@ class Project:
             f = self.findings[key]
             if f._algs is not None:
                 f._algs.add(algorithm)
+            # Several calls can reach the same site (a variable that may hold an Ed25519 or an
+            # Ed448 class). Which one is evaluated first depends on set order, i.e. on
+            # PYTHONHASHSEED; keep the smallest so the report and its fingerprints are stable.
+            rank = lambda c, lib, ev, n: (not c, c, lib, ev, not n, n)  # non-empty first, then smallest
+            if rank(call, library, evidence, note) < rank(f.qualified_call, f.library, f.evidence, f.context_note):
+                f.qualified_call, f.library, f.evidence, f.context_note = call, library, evidence, note
+                f.confidence_override = confidence
+                if variable:
+                    f.variable = variable
             return
         fname = ctx.func.node.name if ctx.func else ""
         f = Finding(
@@ -815,6 +840,8 @@ class Project:
         f._algs = {algorithm}
         f._origin = origin
         f._scopes = ctx.scope_keys()
+        f._func_qname = ctx.func.qname if ctx.func else None
+        f._branch = self.branch_path(ctx.func.node if ctx.func else None, node)
         f._node = node
         f._mod = ctx.mod
         self.findings[key] = f
@@ -953,6 +980,28 @@ class Project:
         except Exception:
             return set()
 
+    def branch_path(self, func_node, node):
+        if func_node is None or node is None:
+            return ()
+        paths = self._branch_cache.get(id(func_node))
+        if paths is None:
+            paths = self._branch_cache[id(func_node)] = (func_node, _branch_paths(func_node))
+        return paths[1].get(id(node), ())
+
+    def _is_hybrid_half(self, f):
+        """A classical key exchange is the classical half of a hybrid only when ML-KEM runs whenever
+        it runs. In the same function: an ML-KEM call must sit in the same branch or an enclosing one
+        (aioquic's KeyExchange runs X25519MLKEM768 in one `if` branch and plain X25519/X448/P-256 in
+        the others; only the first is hybrid). A function with no ML-KEM of its own borrows from its
+        class only if the class runs ML-KEM unconditionally somewhere (e.g. in __init__)."""
+        own = [p for q, p in self.pq_kem_sites.get(("func", f._func_qname), ())] if f._func_qname else []
+        if own:
+            return any(f._branch[:len(p)] == p for p in own)
+        for k in f._scopes:
+            if k[0] == "cls" and any(p == () for _, p in self.pq_kem_sites.get(k, ())):
+                return True
+        return False
+
     def _finalize(self):
         out = []
         for f in self.findings.values():
@@ -972,7 +1021,8 @@ class Project:
                 note = (note + "; " if note else "") + f"lifetime-heuristic adjustment {adj:+d}"
             f.severity = max(1, min(10, sev + adj))
             if f._scopes & self.pq_kem_scopes and f.algorithm.value in _HYBRID_KEX_ALGS and \
-                    f.category in (Category.KEY_GENERATION, Category.KEY_LOADING, Category.KEY_EXCHANGE):
+                    f.category in (Category.KEY_GENERATION, Category.KEY_LOADING, Category.KEY_EXCHANGE) and \
+                    self._is_hybrid_half(f):
                 f.hybrid = True
                 f.severity = 1
                 note = (note + "; " if note else "") + \
@@ -981,11 +1031,36 @@ class Project:
             del f._algs
             del f._origin
             del f._scopes
+            f.__dict__.pop("_func_qname", None)
+            f.__dict__.pop("_branch", None)
             f.__dict__.pop("_node", None)
             f.__dict__.pop("_mod", None)
             out.append(f)
         out.sort(key=lambda f: (f.file, f.line, f.column))
         return out
+
+
+def _branch_paths(root):
+    """id(node) -> the if/elif/else, conditional-expression and match-case branches it sits in,
+    outermost first, as a tuple of (id(branching node), branch)."""
+    out = {}
+    stack = [(root, ())]
+    while stack:
+        n, path = stack.pop()
+        out[id(n)] = path
+        if isinstance(n, (ast.If, ast.IfExp)):
+            stack.append((n.test, path))
+            body = n.body if isinstance(n.body, list) else [n.body]
+            orelse = n.orelse if isinstance(n.orelse, list) else [n.orelse]
+            stack.extend((c, path + ((id(n), "body"),)) for c in body)
+            stack.extend((c, path + ((id(n), "else"),)) for c in orelse)
+        elif isinstance(n, getattr(ast, "Match", ())):
+            stack.append((n.subject, path))
+            for i, case in enumerate(n.cases):
+                stack.append((case, path + ((id(n), i),)))
+        else:
+            stack.extend((c, path) for c in ast.iter_child_nodes(n))
+    return out
 
 
 _HYBRID_KEX_ALGS = {"X25519", "X448", "ECDH", "DH", "ANY"}
@@ -1047,9 +1122,14 @@ class Ctx:
             keys.add(("func", self.func.qname))
         return frozenset(keys)
 
-    def _note_pq(self, types):
+    def _note_pq(self, types, node=None):
         if "pq.kem" in types:
-            self.p.pq_kem_scopes |= self.scope_keys()
+            keys = self.scope_keys()
+            self.p.pq_kem_scopes |= keys
+            qname = self.func.qname if self.func else None
+            path = self.p.branch_path(self.func.node if self.func else None, node)
+            for k in keys:
+                self.p.pq_kem_sites[k].add((qname, path))
 
     # ---------------------------------------------------------------- environment
     def seed_env(self):
@@ -1793,7 +1873,7 @@ class Ctx:
         pq = pq_prefix_type(path)
         if pq is not None and (src is None or not src.op):
             # post-quantum primitive: never a finding; remember it for hybrid detection
-            self._note_pq({pq})
+            self._note_pq({pq}, node)
             return frozenset({("t", pq, site)})
         if src is not None:
             alg = src.algorithm
@@ -1809,7 +1889,7 @@ class Ctx:
             lib = src.library or (KEY_TYPES[first].library if first else "")
             has_arg = not src.requires_arg or len(node.args) > src.requires_arg[0] or \
                 any(k.arg == src.requires_arg[1] or src.requires_arg[1] == "*" for k in node.keywords)
-            self._note_pq(set(src.returns))
+            self._note_pq(set(src.returns), node)
             op = src.op
             if src.keygen_unless_arg and not (len(node.args) > src.keygen_unless_arg[0] or
                                               any(k.arg == src.keygen_unless_arg[1] for k in node.keywords)):
