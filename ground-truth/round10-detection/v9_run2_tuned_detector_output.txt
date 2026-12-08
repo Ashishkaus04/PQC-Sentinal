@@ -1,0 +1,205 @@
+Overall: precision 92.4% (390 of 422 scored findings correct), recall 90.2% (387 of 429 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| aiohttp | 0 | 0 | 0.0% | 0 | 0 | n/a |
+| ansible | 8 | 6 | 75.0% | 10 | 4 | 60.0% |
+| botocore | 3 | 3 | 100.0% | 3 | 0 | 100.0% |
+| django | 0 | 0 | 0.0% | 0 | 0 | n/a |
+| docker-py | 1 | 1 | 100.0% | 1 | 0 | 100.0% |
+| pyopenssl | 14 | 14 | 100.0% | 19 | 2 | 89.5% |
+| pysaml2 | 19 | 19 | 100.0% | 19 | 0 | 100.0% |
+| python-tuf | 4 | 4 | 100.0% | 4 | 0 | 100.0% |
+| python3-saml | 13 | 13 | 100.0% | 13 | 0 | 100.0% |
+| salt | 98 | 89 | 90.8% | 91 | 2 | 97.8% |
+| scrapy | 0 | 0 | 0.0% | 1 | 1 | 0.0% |
+| sigstore-python | 18 | 14 | 77.8% | 16 | 2 | 87.5% |
+| twisted | 46 | 45 | 97.8% | 49 | 4 | 91.8% |
+| urllib3 | 2 | 2 | 100.0% | 5 | 3 | 40.0% |
+| web3.py | 3 | 1 | 33.3% | 1 | 0 | 100.0% |
+| asyncssh | 43 | 37 | 86.0% | 38 | 1 | 97.4% |
+| authlib | 76 | 69 | 90.8% | 72 | 3 | 95.8% |
+| python-jose | 32 | 32 | 100.0% | 33 | 1 | 97.0% |
+| oauthlib | 5 | 4 | 80.0% | 4 | 0 | 100.0% |
+| dnspython | 22 | 20 | 90.9% | 26 | 6 | 76.9% |
+| mitmproxy | 15 | 11 | 73.3% | 14 | 3 | 78.6% |
+| certbot | 7 | 3 | 42.9% | 3 | 0 | 100.0% |
+| requests | 0 | 0 | 0.0% | 0 | 0 | n/a |
+| httpx | 0 | 0 | 0.0% | 0 | 0 | n/a |
+
+Action-needed recall (core labels excluding already_hybrid): 90.1% (384 of 426)
+
+Recall by migration class (core labels):
+
+- change_code: 183/193
+- blocked_protocol: 124/145
+- upgrade_library: 77/88
+- already_hybrid: 3/3
+
+Recall by operation (core labels):
+
+- load: 168/184
+- sign: 74/87
+- verify: 61/66
+- keygen: 42/47
+- key_exchange: 18/19
+- decrypt: 12/12
+- encrypt: 12/12
+- config: 0/2
+
+Recall by algorithm (core labels):
+
+- ANY: 155/184
+- RSA: 100/105
+- ECDSA: 52/57
+- X25519: 17/17
+- DSA: 16/16
+- EdDSA: 10/12
+- Ed25519: 10/11
+- ECDH: 10/10
+- DH: 10/10
+- Ed448: 4/4
+- X448: 3/3
+
+Detected but with the wrong algorithm:
+
+- authlib-v9-013 authlib/jose/rfc7518/ec_key.py:50 label=ECDH scanner=ANY
+- authlib-v9-014 authlib/jose/rfc7518/ec_key.py:70 label=ECDSA scanner=ECDH
+- authlib-v9-016 authlib/jose/rfc7518/ec_key.py:102 label=ECDSA scanner=ECDH
+- authlib-v9-017 authlib/jose/rfc8037/okp_key.py:50 label=X25519 scanner=ANY
+- authlib-v9-021 authlib/jose/rfc8037/jws_eddsa.py:16 label=EdDSA scanner=ANY
+- authlib-v9-022 authlib/jose/rfc8037/jws_eddsa.py:21 label=EdDSA scanner=ANY
+- dnspython-v9-001 dns/dnssecalgs/rsa.py:21 label=RSA scanner=ANY
+- dnspython-v9-003 dns/dnssecalgs/rsa.py:80 label=RSA scanner=ANY
+- dnspython-v9-005 dns/dnssecalgs/ecdsa.py:37 label=ECDSA scanner=ANY
+- dnspython-v9-007 dns/dnssecalgs/ecdsa.py:82 label=ECDSA scanner=ANY
+- dnspython-v9-009 dns/dnssecalgs/eddsa.py:13 label=EdDSA scanner=ANY
+- dnspython-v9-011 dns/dnssecalgs/eddsa.py:38 label=EdDSA scanner=ANY
+- dnspython-v9-013 dns/dnssecalgs/dsa.py:31 label=DSA scanner=ANY
+- dnspython-v9-015 dns/dnssecalgs/dsa.py:93 label=DSA scanner=ANY
+- mitmproxy-v9-015 mitmproxy/net/tls.py:176 label=ECDH scanner=ANY
+- pyopenssl-v9-018 src/OpenSSL/SSL.py:1458 label=ECDH scanner=ECDSA
+- pysaml2-v9-005 src/saml2/sigver.py:666 label=RSA scanner=ANY
+- pysaml2-v9-006 src/saml2/sigver.py:707 label=RSA scanner=ANY
+- pysaml2-v9-007 src/saml2/sigver.py:742 label=RSA scanner=ANY
+- pysaml2-v9-012 src/saml2/cert.py:139 label=RSA scanner=ANY
+- pysaml2-v9-013 src/saml2/cert.py:161 label=RSA scanner=ANY
+- python3-saml-v9-002 src/onelogin/saml2/utils.py:629 label=RSA scanner=ANY
+- python3-saml-v9-004 src/onelogin/saml2/utils.py:703 label=RSA scanner=ANY
+- python3-saml-v9-006 src/onelogin/saml2/utils.py:839 label=RSA scanner=ANY
+- python3-saml-v9-009 src/onelogin/saml2/utils.py:1030 label=RSA scanner=ANY
+- python3-saml-v9-011 src/onelogin/saml2/utils.py:1109 label=RSA scanner=ANY
+- python3-saml-v9-013 src/onelogin/saml2/utils.py:1146 label=RSA scanner=ANY
+- salt-v9-003 salt/crypt.py:346 label=RSA scanner=ANY
+- salt-v9-004 salt/crypt.py:373 label=RSA scanner=ANY
+- salt-v9-005 salt/crypt.py:384 label=RSA scanner=ANY
+- salt-v9-006 salt/crypt.py:424 label=RSA scanner=ANY
+- salt-v9-007 salt/crypt.py:445 label=RSA scanner=ANY
+- salt-v9-008 salt/crypt.py:465 label=RSA scanner=ANY
+- salt-v9-009 salt/crypt.py:517 label=RSA scanner=ANY
+- salt-v9-010 salt/crypt.py:530 label=RSA scanner=ANY
+- salt-v9-017 salt/utils/asymmetric.py:214 label=RSA scanner=ANY
+- salt-v9-019 salt/utils/asymmetric.py:229 label=Ed25519 scanner=ECDSA
+- salt-v9-020 salt/utils/asymmetric.py:233 label=Ed448 scanner=ECDSA
+- salt-v9-021 salt/utils/asymmetric.py:243 label=RSA scanner=ANY
+- salt-v9-022 salt/utils/asymmetric.py:250 label=ECDSA scanner=ANY
+- salt-v9-023 salt/utils/asymmetric.py:254 label=Ed25519 scanner=ANY
+- salt-v9-024 salt/utils/asymmetric.py:258 label=Ed448 scanner=ANY
+- salt-v9-041 salt/utils/x509.py:1425 label=RSA scanner=ANY
+- salt-v9-042 salt/utils/x509.py:1434 label=RSA scanner=ANY
+- salt-v9-043 salt/utils/x509.py:1445 label=ECDSA scanner=ANY
+- salt-v9-044 salt/utils/x509.py:1455 label=EdDSA scanner=ANY
+- salt-v9-074 salt/modules/tls.py:920 label=RSA scanner=ANY
+- salt-v9-078 salt/modules/tls.py:1320 label=RSA scanner=ANY
+- salt-v9-079 salt/modules/tls.py:1394 label=RSA scanner=ANY
+- salt-v9-080 salt/modules/tls.py:1511 label=RSA scanner=ANY
+- salt-v9-081 salt/modules/tls.py:1534 label=RSA scanner=ANY
+- sigstore-python-v9-003 sigstore/sign.py:142 label=ECDSA scanner=ANY
+- twisted-v9-015 src/twisted/conch/ssh/keys.py:1745 label=RSA scanner=ANY
+- twisted-v9-016 src/twisted/conch/ssh/keys.py:1749 label=DSA scanner=ANY
+- twisted-v9-017 src/twisted/conch/ssh/keys.py:1758 label=ECDSA scanner=ANY
+- twisted-v9-018 src/twisted/conch/ssh/keys.py:1778 label=Ed25519 scanner=ANY
+- twisted-v9-032 src/twisted/conch/ssh/transport.py:1422 label=ECDH scanner=ANY
+- twisted-v9-034 src/twisted/conch/ssh/transport.py:1425 label=X25519 scanner=ANY
+- twisted-v9-040 src/twisted/internet/_sslverify.py:709 label=RSA scanner=ANY
+- twisted-v9-045 src/twisted/internet/_sslverify.py:1646 label=DH scanner=ANY
+
+False positives:
+
+- ansible lib/ansible/_internal/_wrapt.py:293 DH key_exchange pow(base, exp, mod)
+- ansible lib/ansible/_internal/_wrapt.py:335 DH key_exchange pow(base, exp, mod)
+- ansible lib/ansible/modules/user.py:1269 ANY key_generation ssh-keygen (via subprocess)
+- ansible lib/ansible/modules/user.py:1278 ANY key_generation ssh-keygen (via subprocess)
+- pyopenssl src/OpenSSL/crypto.py:283 ANY key_loading cryptography.hazmat.primitives.serialization.load_der_public_key
+- pyopenssl src/OpenSSL/crypto.py:286 ANY key_loading cryptography.hazmat.primitives.serialization.load_der_private_key
+- salt salt/modules/tls.py:994 ANY signing x509.CertificateBuilder().subject_name(old_ca.subject).is....sign()
+- salt salt/modules/tls.py:997 ANY key_loading old_ca.public_key()
+- scrapy scrapy/core/downloader/tls.py:162 ANY verification service_identity.hazmat.verify_service_identity
+- sigstore-python sigstore/_internal/rekor/__init__.py:114 ANY key_loading rekor_types.hashedrekord.Signature
+- sigstore-python sigstore/_internal/rekor/client.py:292 ANY key_loading rekor_types.hashedrekord.Signature
+- twisted src/twisted/internet/_sslverify.py:395 ANY key_loading self.original.get_pubkey()
+- twisted src/twisted/internet/_sslverify.py:476 ANY verification req.is_signature_valid
+- twisted src/twisted/internet/_sslverify.py:718 ANY signing x509.CertificateSigningRequestBuilder().subject_name(x509....sign()
+- twisted src/twisted/internet/_sslverify.py:1086 ANY verification service_identity.hazmat.verify_service_identity
+- urllib3 src/urllib3/contrib/pyopenssl.py:526 ANY key_loading self._ctx.use_privatekey()
+- urllib3 src/urllib3/contrib/pyopenssl.py:529 ANY key_loading self._ctx.use_privatekey_file()
+- urllib3 src/urllib3/contrib/pyopenssl.py:531 ANY key_loading self._ctx.use_privatekey_file()
+- asyncssh asyncssh/crypto/dsa.py:105 DH key_generation pow(base, exp, mod)
+- authlib authlib/oauth2/rfc7523/auth.py:58 ANY key_loading joserfc.jwk.OctKey.import_key
+- authlib authlib/oauth2/rfc9101/authorization_server.py:212 ANY key_loading joserfc.jwk.OctKey.import_key
+- authlib authlib/oidc/core/client_auth.py:51 ANY key_loading joserfc.jwk.OctKey.import_key
+- python-jose jose/backends/rsa_backend.py:78 DH key_exchange pow(base, exp, mod)
+- dnspython dns/dnssec.py:579 ANY signing signing_key.sign()
+- dnspython dns/dnssecalgs/mldsa.py:13 ANY verification self.key.verify()
+- dnspython dns/dnssecalgs/mldsa.py:38 ANY signing self.key.sign()
+- dnspython dns/dnssecalgs/serialization.py:296 ANY key_loading jwcrypto.jwk.JWK.from_json
+- dnspython dns/dnssecalgs/serialization.py:377 ANY key_loading jwcrypto.jwk.JWK.from_pyca
+- dnspython dns/dnssecalgs/serialization.py:382 ANY key_loading jwcrypto.jwk.JWK.from_pyca
+- mitmproxy mitmproxy/certs.py:427 ANY key_loading cacert.public_key()
+- mitmproxy mitmproxy/certs.py:471 ANY key_loading cacert.public_key()
+- mitmproxy mitmproxy/proxy/layers/quic/_client_hello_parser.py:59 ANY key_loading aioquic.quic.configuration.QuicConfiguration
+
+Missed core labels:
+
+- ansible-v9-006 lib/ansible/modules/user.py:3417 RSA config (ssh_defaults type='rsa')
+- ansible-v9-007 lib/ansible/modules/user.py:1281 ANY keygen (ssh-keygen -t <type> -b <bits> via Popen/execute_command)
+- asyncssh-v9-040 asyncssh/sk.py:90 ECDSA keygen (Ctap1.register)
+- asyncssh-v9-041 asyncssh/sk.py:121 ANY keygen (Ctap2.make_credential)
+- asyncssh-v9-042 asyncssh/sk.py:143 ANY keygen (Fido2Client.make_credential)
+- asyncssh-v9-043 asyncssh/sk.py:158 ECDSA sign (Ctap1.authenticate)
+- asyncssh-v9-045 asyncssh/sk.py:183 ANY sign (Ctap2.get_assertions)
+- asyncssh-v9-046 asyncssh/sk.py:203 ANY sign (Fido2Client.get_assertion)
+- authlib-v9-045 authlib/oidc/core/client_auth.py:72 ANY load (KeySet.import_key_set)
+- authlib-v9-050 authlib/oidc/core/grants/_legacy.py:20 ANY load (KeySet.import_key_set)
+- authlib-v9-052 authlib/oidc/core/grants/code.py:170 ANY load (KeySet.import_key_set)
+- authlib-v9-064 authlib/oauth2/rfc7523/client.py:189 ANY load (KeySet.import_key_set)
+- authlib-v9-068 authlib/oauth2/rfc7523/jwt_bearer.py:218 ANY load (KeySet.import_key_set)
+- authlib-v9-076 authlib/oauth2/rfc9101/authorization_server.py:368 ANY load (KeySet.import_key_set)
+- authlib-v9-077 authlib/oauth2/rfc9101/authorization_server.py:371 ANY load (KeySet.import_key_set)
+- certbot-v9-001 acme/src/acme/jws.py:56 ANY sign (josepy.JWS.sign)
+- certbot-v9-002 acme/src/acme/challenges.py:417 ANY sign (josepy.JWS.sign)
+- certbot-v9-003 acme/src/acme/challenges.py:429 ANY verify (josepy.JWS.verify)
+- certbot-v9-007 certbot-dns-google/src/certbot_dns_google/_internal/dns_google.py:100 RSA load (google.auth.load_credentials_from_file)
+- dnspython-v9-010 dns/dnssecalgs/eddsa.py:25 EdDSA load (key_cls.from_public_bytes)
+- dnspython-v9-012 dns/dnssecalgs/eddsa.py:45 EdDSA keygen (key_cls.generate)
+- mitmproxy-v9-005 mitmproxy/certs.py:626 ANY load (serialization.load_pem_private_key (via mitmproxy wrapper at 829))
+- mitmproxy-v9-008 mitmproxy/certs.py:713 ANY load (serialization.load_pem_private_key (wrapper))
+- mitmproxy-v9-014 mitmproxy/addons/tlsconfig.py:519 ANY load (load_pem_private_key (wrapper))
+- mitmproxy-v9-020 mitmproxy/proxy/layers/quic/_stream_layers.py:151 ANY key_exchange (QuicConnection(configuration=...))
+- oauthlib-v9-004 oauthlib/common.py:277 RSA sign (jwt.encode(RS256))
+- salt-v9-039 salt/utils/x509.py:1166 ANY verify (Certificate.verify_directly_issued_by)
+- salt-v9-049 salt/modules/x509_v2.py:2034 ANY verify (CertificateRevocationList.is_signature_valid)
+- salt-v9-054 salt/states/x509_v2.py:1560 ANY verify (CertificateRevocationList.is_signature_valid)
+- salt-v9-059 salt/utils/sshpki.py:816 ANY load (serialization.load_ssh_public_identity)
+- salt-v9-060 salt/modules/ssh_pki.py:342 ANY sign (SSHCertificateBuilder.sign)
+- salt-v9-077 salt/modules/tls.py:1016 ANY sign (CertificateBuilder.sign)
+- salt-v9-093 salt/modules/gpg.py:491 RSA config (create_key(key_type="RSA"))
+- salt-v9-111 salt/modules/debuild_pkgbuild.py:854 ANY sign (debsign --re-sign -k <keyid>)
+- salt-v9-112 salt/modules/debuild_pkgbuild.py:894 ANY sign (debsign --re-sign -k <keyid>)
+- sigstore-python-v9-007 sigstore/_internal/trust.py:92 RSA load (load_der_public_key(types=RSA) via sigstore._utils)
+- sigstore-python-v9-008 sigstore/_internal/trust.py:95 ECDSA load (load_der_public_key(types=EC) via sigstore._utils)
+- sigstore-python-v9-009 sigstore/_internal/trust.py:100 Ed25519 load (load_der_public_key(types=Ed25519) via sigstore._utils)
+- sigstore-python-v9-018 sigstore/verify/verifier.py:151 ANY verify (Verifier.verify_message)
+- twisted-v9-041 src/twisted/internet/_sslverify.py:727 ANY sign (CertificateSigningRequestBuilder.sign)
+- web3.py-v9-002 web3/middleware/signing.py:179 ECDSA sign (LocalAccount.sign_transaction)
+- web3.py-v9-003 web3/middleware/signing.py:208 ECDSA sign (LocalAccount.sign_transaction)

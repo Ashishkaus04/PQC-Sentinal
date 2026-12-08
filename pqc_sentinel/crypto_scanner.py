@@ -56,6 +56,7 @@ from pqc_sentinel.crypto_registry import (
     FALLBACK_ALG_HINTS, FALLBACK_GENERATE_RE, FALLBACK_KEY_KWARGS, FALLBACK_KEYCLASS_METHOD_RE,
     FALLBACK_KEYCTOR_RE, FALLBACK_KEYED_OP_WORDS, FALLBACK_KEYFN_RE, FALLBACK_OP_WORDS, FALLBACK_PKG_SUBSTR,
     FALLBACK_PKG_WORDS, FALLBACK_SKIP_PREFIXES, FALLBACK_SYMMETRIC_RE,
+    ARG_EVIDENCE_SOURCES, COMMAND_RUNNER_RE, NATIVE_CALLS, Effect,
 )
 import builtins as _builtins
 import sys as _sys
@@ -63,6 +64,7 @@ import sys as _sys
 _CLI_TOOL_RES = {t: re.compile(r, re.I) for t, r in CLI_TOOLS.items()}
 _CLI_RULE_RES = [(t, re.compile(r), op) for t, r, op in CLI_RULES]
 _CLI_ALG_RES = [(re.compile(r, re.I), a) for r, a in CLI_ALGS]
+_COMMAND_RUNNER = re.compile(COMMAND_RUNNER_RE)
 _JWT_SYM_RE = re.compile(JWT_SYMMETRIC_RE, re.I)
 
 
@@ -466,6 +468,7 @@ class Project:
         self.pq_kem_sites = defaultdict(set)
         self._branch_cache = {}
         self.site_nodes = {}               # site -> call node (crypto argv passed to a helper)
+        self.returned_cli = set()          # sites of crypto argv literals a command-builder function returns
         self.site_ctx = {}
         self._mro_cache = {}
         self.own_packages = set()
@@ -1198,6 +1201,7 @@ class Ctx:
         elif isinstance(s, ast.Return):
             if s.value is not None:
                 v = ev(s.value, env)
+                self.p.returned_cli.update(x[2] for x in v if x[0] == "cli" and not x[3])
                 if self.func is not None:
                     self.p._merge(self.p.rets, self.func.qname, v)
         elif isinstance(s, ast.If) and self.final:
@@ -1499,9 +1503,8 @@ class Ctx:
     def ev_Tuple(self, node, env):
         elems = tuple(self.ev(e, env) for e in node.elts[:24])
         out = {("tuple", elems)} if len(node.elts) <= 8 else set()
-        first = {x[1] for x in elems[0] if x[0] == "str"} if elems else set()
-        if any(_CLI_TOOL_RES[t].search(f) for f in first for t in _CLI_TOOL_RES) or \
-                any(x[0] == "str" and "--detach-sign" in x[1] for e in elems for x in e):
+        strs = {x[1] for e in elems for x in e if x[0] == "str"}
+        if any(_CLI_TOOL_RES[t].search(f) for f in strs for t in _CLI_TOOL_RES):
             text = " ".join(next(iter(sorted(x[1] for x in e if x[0] == "str")), "{}") for e in elems)
             out |= self._cli_value(text, node)
         return frozenset(out)
@@ -1647,6 +1650,12 @@ class Ctx:
                         out |= v[1] if v[0] == "seq" else frozenset().union(*v[1]) if v[1] else EMPTY
                 else:
                     out |= self.call_value(self.p.attr_of(v, meth), node, args, kws, env)
+            if meth in NATIVE_CALLS and not typed_hit and not any(
+                    v[0] in ("func", "bound", "cls", "inst") or v[0] == "t" and KEY_TYPES[v[1]].methods.get(meth)
+                    for v in recv):
+                nop, nalg = NATIVE_CALLS[meth]
+                self._report(node, nop, nalg, f"{_short(func.value)}.{meth}()", "OpenSSL (native)", "native",
+                             note="native OpenSSL call through cffi/ctypes", confidence="medium")
             if meth in ("append", "add", "appendleft", "insert") and node.args:
                 self._add_to_container(func.value, args[-1], env)
             elif meth == "extend" and node.args:
@@ -1672,8 +1681,16 @@ class Ctx:
                     self._report(node, op, alg, f"{_short(func.value)}.{meth}()", "pyca/cryptography",
                                  "argument", variable=_short(func.value, 40),
                                  note="algorithm inferred from the padding/scheme argument")
+            if not recv and _COMMAND_RUNNER.search(func.attr):
+                self._subprocess(func.attr, node, args, kws)
         else:
-            out |= self.call_value(self.ev(func, env), node, args, kws, env)
+            fvals = self.ev(func, env)
+            out |= self.call_value(fvals, node, args, kws, env)
+            runner = func.id if isinstance(func, ast.Name) else \
+                func.slice.value if isinstance(func, ast.Subscript) and isinstance(func.slice, ast.Constant) and \
+                isinstance(func.slice.value, str) else ""
+            if runner and not fvals and _COMMAND_RUNNER.search(runner):
+                self._subprocess(runner, node, args, kws)
         return _cap(out)
 
     # ---------------------------------------------------------------- crypto CLIs
@@ -1701,9 +1718,16 @@ class Ctx:
             texts.add(" ".join(sorted(x[1] for a in args for x in a if x[0] == "str")))
         reported = False
         for _, (tool, op, alg), site, at_call in sorted(clis, key=repr):
-            if at_call:
+            # at_call: literal handed to a project helper, reported at that call. A literal that a
+            # command-builder function returns (securesystemslib's gpg_sign_command()) is reported
+            # where the command runs; any other literal (an argv list built and then run here or
+            # passed down to a runner helper) is reported where it is written.
+            if not at_call and site in self.p.returned_cli:
+                self._report(node, op, alg, f"{path}: {tool}", tool, "cli",
+                             note="crypto CLI argv built by a helper function", confidence="medium")
+            else:
                 self._report_at(site, op, alg, f"{tool} (via subprocess)", tool, "cli")
-                reported = True
+            reported = True
         if reported:
             return
         for text in sorted(texts):
@@ -1727,7 +1751,12 @@ class Ctx:
 
     def _cli_value(self, text, node):
         hit = classify_cli(text)
-        return frozenset({("cli", hit, self._site(node), False)}) if hit else EMPTY
+        if not hit:
+            return EMPTY
+        site = self._site(node)
+        self.p.site_nodes.setdefault(site, node)
+        self.p.site_ctx.setdefault(site, self)
+        return frozenset({("cli", hit, site, False)})
 
     def _rehome_cli(self, vals, argnode, callnode):
         """An argv literal passed straight into a project function: report at this call."""
@@ -1901,6 +1930,13 @@ class Ctx:
                 elems = tuple(frozenset({("t", r, site)}) if r else EMPTY for r in src.returns[1:])
                 return frozenset({("tuple", elems)})
             return frozenset({("t", r, site) for r in src.returns})
+        if path in ARG_EVIDENCE_SOURCES:
+            aop, arg_algs, alib = ARG_EVIDENCE_SOURCES[path]
+            ok, aalg = _effect_evidence(Effect(aop, arg_algs=arg_algs, need_evidence=True), node, args, kws)
+            if ok:
+                self._report(node, aop, aalg or "ANY", path, alib, "registry",
+                             note="algorithm chosen by a constant argument")
+            return EMPTY
         if path in STR_ARG_SOURCES:
             table = STR_ARG_SOURCES[path]
             first = args[0] if args else kws.get("service_name", EMPTY)
@@ -1960,7 +1996,7 @@ class Ctx:
             for v in vals:
                 if v[0] == "t":
                     kt = KEY_TYPES.get(v[1])
-                    if kt and not kt.marker and kt.algorithm != "PQ":
+                    if kt and not kt.marker and not kt.holder and kt.algorithm != "PQ":
                         out.add(v)
         return out
 

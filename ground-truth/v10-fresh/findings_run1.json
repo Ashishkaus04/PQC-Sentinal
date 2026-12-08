@@ -1,0 +1,615 @@
+{
+  "findings": [
+    {
+      "repo": "in-toto",
+      "file": "in_toto/formats.py",
+      "line": 120,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib.signer.Key.from_dict",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/in_toto_sign.py",
+      "line": 168,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib._gpg.functions.export_pubkeys",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/in_toto_verify.py",
+      "line": 228,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib._gpg.functions.export_pubkeys",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/_signer.py",
+      "line": 49,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/_signer.py",
+      "line": 58,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/_signer.py",
+      "line": 176,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "securesystemslib._gpg.functions.create_signature",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/_signer.py",
+      "line": 272,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib._gpg.functions.export_pubkey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/_signer.py",
+      "line": 285,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "securesystemslib._gpg.functions.verify_signature",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/layout.py",
+      "line": 342,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib._gpg.functions.export_pubkey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 190,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib.signer.Key.from_dict",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 309,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signer.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 339,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "securesystemslib._gpg.functions.create_signature",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 393,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "securesystemslib._gpg.functions.verify_signature",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 404,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib.signer.Key.from_dict",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 408,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify_signature()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/runlib.py",
+      "line": 970,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib._gpg.functions.export_pubkey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/runlib.py",
+      "line": 996,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "securesystemslib._gpg.functions.export_pubkey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "cloud-init",
+      "file": "cloudinit/sources/helpers/azure.py",
+      "line": 455,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "openssl (via subprocess)",
+      "confidence": "medium",
+      "evidence": "cli"
+    },
+    {
+      "repo": "cloud-init",
+      "file": "cloudinit/subp.py",
+      "line": 263,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "subprocess.Popen: ssh-keygen",
+      "confidence": "medium",
+      "evidence": "cli"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape/api/accounts.py",
+      "line": 449,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "eth_account.Account.recover_message",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape/api/accounts.py",
+      "line": 457,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "eth_account.Account.recover_transaction",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape/api/accounts.py",
+      "line": 460,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "eth_account.Account._recover_hash",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape/types/signatures.py",
+      "line": 139,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "eth_account.Account.recover_message",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape/utils/misc.py",
+      "line": 576,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "eth_keys.keys.PrivateKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape/utils/testing.py",
+      "line": 66,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "eth_account.account.Account.from_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 78,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "eth_account.Account.from_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 93,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "eth_account.Account.sign_authorization",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 120,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "eth_account.Account.sign_message",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 133,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "eth_keys.datatypes.PrivateKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 142,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "eth_account._utils.signing.sign_transaction_dict",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 160,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "eth_account.Account.unsafe_sign_hash",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 450,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "eth_account.Account.create_with_mnemonic",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 476,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "eth_account.Account.from_mnemonic",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 498,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "eth_account.Account.from_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_ethereum/transactions.py",
+      "line": 121,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "eth_account.Account.recover_transaction",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_ethereum/transactions.py",
+      "line": 245,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "eth_account.Account._recover_hash",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 126,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "libcrypto.d2i_PUBKEY()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 238,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "libcrypto.X509_get_pubkey()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 383,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "libcrypto.RSA_generate_key_ex()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 418,
+      "algorithm": "DSA",
+      "category": "key_generation",
+      "call": "libcrypto.DSA_generate_parameters_ex()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 421,
+      "algorithm": "DSA",
+      "category": "key_generation",
+      "call": "libcrypto.DSA_generate_key()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 456,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "libcrypto.EC_KEY_new_by_curve_name()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 460,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "libcrypto.EC_KEY_generate_key()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 552,
+      "algorithm": "DH",
+      "category": "key_generation",
+      "call": "libcrypto.DH_generate_parameters_ex()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 750,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "libcrypto.d2i_PUBKEY()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 779,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "libcrypto.d2i_AutoPrivateKey()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1026,
+      "algorithm": "RSA",
+      "category": "encryption",
+      "call": "libcrypto.RSA_public_encrypt()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1081,
+      "algorithm": "RSA",
+      "category": "decryption",
+      "call": "libcrypto.RSA_private_decrypt()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1337,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "libcrypto.RSA_public_decrypt()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1388,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "libcrypto.RSA_public_decrypt()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1397,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "libcrypto.RSA_verify_PKCS1_PSS()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1412,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "libcrypto.EVP_VerifyFinal()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1432,
+      "algorithm": "DSA",
+      "category": "verification",
+      "call": "libcrypto.DSA_do_verify()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1447,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "libcrypto.ECDSA_do_verify()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1491,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "libcrypto.EVP_DigestVerifyFinal()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1749,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "libcrypto.RSA_private_encrypt()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1806,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "libcrypto.RSA_private_encrypt()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1826,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "libcrypto.EVP_SignFinal()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1843,
+      "algorithm": "DSA",
+      "category": "signing",
+      "call": "libcrypto.DSA_do_sign()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1860,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "libcrypto.ECDSA_do_sign()",
+      "confidence": "medium",
+      "evidence": "native"
+    },
+    {
+      "repo": "oscrypto",
+      "file": "oscrypto/_openssl/asymmetric.py",
+      "line": 1916,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "libcrypto.EVP_DigestSignFinal()",
+      "confidence": "medium",
+      "evidence": "native"
+    }
+  ],
+  "errors": []
+}

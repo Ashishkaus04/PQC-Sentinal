@@ -7,6 +7,21 @@ CLI, the JSON report or the migration classes.
 
 ## [Unreleased]
 
+### Added
+
+- Scanner: native OpenSSL calls through cffi or ctypes (pyOpenSSL's `_lib.RSA_generate_key_ex`,
+  Salt's ctypes `libcrypto.RSA_private_encrypt`, oscrypto), matched on the C symbol name
+  (`medium` confidence). Init steps, serialization and certificate parsing are not reported.
+- Registry: pyOpenSSL's object API (`X509.sign`, `X509Req.sign`, `CRL.export`,
+  `Context.use_privatekey[_file]`, `Context.load_tmp_dh`, `Context.set_tmp_ecdh`,
+  `Connection.use_privatekey`), eth-account (`Account.from_key`, `sign_transaction`,
+  `recover_message`...), securesystemslib (`Signer.sign`, `Key.from_dict`,
+  `Key.verify_signature`, gpg functions), awscrt (SigV4a `AwsSigningConfig(V4_ASYMMETRIC)`,
+  `awscrt.crypto.EC`), python-xmlsec `sign_binary`/`verify_binary`/`KeysManager`,
+  pyXMLSecurity `xmlsec.sign`/`verify`.
+- Crypto CLIs: `xmlsec1` (also recognised by its `--privkey-pem`/`--pubkey-cert-pem` flags when
+  the binary path is a config value) and `debsign`.
+
 ### Fixed
 
 - Classifier: importing `cryptography`'s `pkcs7` module counts as CMS evidence only when the file
@@ -16,6 +31,12 @@ CLI, the JSON report or the migration classes.
 - Classifier: code that both signs and verifies (or encrypts and decrypts) and names no standard
   now says so in its "needs review" advice (rule `no-protocol-evidence-closed-loop`), with how to
   tell a protocol you run on both ends from someone else's.
+- Scanner: a crypto argv literal with more than 8 elements, or one passed down to a helper
+  that runs it, was dropped before reaching `subprocess` (ansible's `gpg --verify`, pysaml2's
+  `xmlsec1`). It is now reported where the argv is written; a command a builder function
+  returns is still reported where it runs.
+- Scanner: a crypto argv passed to a callee the scanner cannot resolve but whose name says it
+  runs commands (Salt's `__salt__["cmd.retcode"](cmd)`) counts as run.
 
 ## [0.1.1] - 2026-12-08
 
@@ -27,7 +48,6 @@ review (`ground-truth/v9-popular/RESULTS.md`).
 ### Fixed
 
 - Python 3.10: the classifier reads a project's pyproject description without `tomllib`.
-
 - Scanner: a classical key exchange counts as the classical half of an ML-KEM hybrid only when
   ML-KEM runs whenever it runs (same `if`/`elif`/`match` branch or an enclosing one). aioquic's
   `KeyExchange` runs X25519MLKEM768 in one branch and plain X25519, X448 and P-256 in the others;

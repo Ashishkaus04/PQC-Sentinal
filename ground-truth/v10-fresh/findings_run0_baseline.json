@@ -1,0 +1,105 @@
+{
+  "findings": [
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/_signer.py",
+      "line": 49,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/_signer.py",
+      "line": 58,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/_signer.py",
+      "line": 285,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "securesystemslib._gpg.functions.verify_signature",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 309,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signer.sign()",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 393,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "securesystemslib._gpg.functions.verify_signature",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "in-toto",
+      "file": "in_toto/models/metadata.py",
+      "line": 408,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "key.verify_signature()",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "cloud-init",
+      "file": "cloudinit/sources/helpers/azure.py",
+      "line": 455,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "openssl (via subprocess)",
+      "confidence": "medium",
+      "evidence": "cli"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape/utils/misc.py",
+      "line": 576,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "eth_keys.keys.PrivateKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 133,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "eth_keys.datatypes.PrivateKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ape",
+      "file": "src/ape_accounts/accounts.py",
+      "line": 142,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "eth_account._utils.signing.sign_transaction_dict",
+      "confidence": "low",
+      "evidence": "fallback"
+    }
+  ],
+  "errors": []
+}
