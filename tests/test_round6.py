@@ -119,3 +119,26 @@ def test_lowercase_pkcs7_and_rfc5753_are_cms(tmp_path):
             return eph.exchange(ec.ECDH(), peer_pub)
     """})
     assert got and all(c.protocol == "cms" for _, _, c in got)
+
+
+def test_jose_cose_key_wrap_is_blocked_but_signing_is_change_code(tmp_path):
+    # round 7: ECDH-ES / RSA-OAEP key wrap in JOSE/COSE has no registered PQ KEM; signatures do (RFC 9964)
+    got = classify(tmp_path, {"jose_algs.py": """
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.asymmetric import ec, padding
+        ALGS = {"ES256": -7, "ECDH-ES": -25}
+
+        def key_wrap(pub, data):
+            return pub.encrypt(data, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),
+                                                  algorithm=hashes.SHA256(), label=None))
+
+        def ecdh_es(priv, peer):
+            return priv.exchange(ec.ECDH(), peer)
+
+        def sign_es256(priv, data):
+            return priv.sign(data, ec.ECDSA(hashes.SHA256()))
+    """})
+    by_op = {f.operation: c for _, f, c in got}
+    assert by_op["encrypt"].rule == "jose-own-kex" and by_op["encrypt"].migration_class == "blocked_protocol"
+    assert by_op["key_exchange"].rule == "jose-own-kex"
+    assert by_op["sign"].rule == "jose-own" and by_op["sign"].migration_class == "change_code"

@@ -161,9 +161,12 @@ python-x3dh, pyHanko) it was also 42%. The hard part is telling which protocol a
 
 Most of the wrong answers were "change your code" for crypto with no protocol named anywhere
 nearby, so the classifier now says "needs review" in that case instead (with "change your code"
-as its best guess). On the same four repos that gives 42 right, 63 "needs review" and 9 wrong:
-when it commits to an answer it is right 82% of the time. This change was made after seeing
-those repos, so treat these figures as optimistic until a new fresh set confirms them.
+as its best guess). JOSE/COSE key wrap and ECDH-ES are now classed as blocked (no registered
+post-quantum KEM yet) instead of "change your code". On the same four repos that gives 49 right,
+63 "needs review" and 2 wrong (both are labeling mistakes): when it commits to an answer it is
+right 96% of the time. Both changes were made after seeing those repos, so treat these figures as
+optimistic until a new fresh set confirms them. About half the findings still end up as "needs
+review".
 
 So treat the inventory as a good starting point that misses things in unfamiliar libraries,
 and treat the migration class as a suggestion to check, not a verdict.
