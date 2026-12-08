@@ -453,6 +453,16 @@ RULES = [
      "class": "blocked_protocol", "ready": False, "confidence": "medium", "facts": ["x509_mldsa", "webpki"],
      "fix": "Verifies certificates or signatures that others issued; the issuers pick the key type. Keep "
             "accepting classical keys, and accept ML-DSA (RFC 9881, cryptography>=49) as issuers adopt it."},
+    # Round 11: a project that describes itself as a system or tool (not a library, implementation,
+    # client or protocol) and builds certificates here runs its own CA for its own components
+    # (Keylime's CA for agents and verifiers, Salt's tls/x509 modules). Issuing is its call.
+    {"id": "own-system-ca", "when": {"own_system": True, "spec_status": ["depends"], "library_kind": "primitive",
+                                     "context": ["x509_issuer"], "operation_in": ["sign", "keygen", "load"],
+                                     "algorithm_not_in": KEX_ALGS},
+     "class": "change_code", "ready": True, "confidence": "medium", "facts": ["pyca_pq", "x509_mldsa"],
+     "fix": "This project ({own}) issues these certificates for its own components. Issue ML-DSA-65 "
+            "certificates with cryptography>=49 once every component that verifies them runs a TLS/X.509 "
+            "stack that accepts ML-DSA (RFC 9881; OpenSSL>=3.5)."},
     # "depends" is the weakest verdict, so the hand rules above get to decide first.
     {"id": "spec-depends", "when": {"spec_status": ["depends"], "library_kind": "primitive"},
      "class": "needs_review", "ready": False, "confidence": "low", "facts": [],
@@ -488,6 +498,23 @@ RULES = [
     # the AWS Encryption SDK (v8) match the same signal and are blocked. Committing to change_code on
     # it gained 18 right on v9 Salt and cost 30 wrong on v7/v8/asyncssh, so it stays needs_review and
     # only tells the reviewer what was seen. v9 is tuned on from here.
+    # Round 11: own protocol. The project describes itself as a system or tool, not as a library,
+    # implementation, client, SDK or protocol (Attributor.own_system), nothing names a protocol, and
+    # this file both produces and consumes (closed loop) or produces (sign/keygen). That is the
+    # labeling guide's "own protocol": the project defines the format and ships producer and consumer.
+    # The round 10 closed-loop signal alone was wrong on py-libp2p, HAP-python, the AWS Encryption SDK
+    # and asyncssh; all four describe themselves as implementations/libraries, so this does not fire.
+    {"id": "own-protocol", "when": {"own_system": True, "library_kind": "primitive", "spec_status": [None],
+                                    "closed_loop": True},
+     "class": "change_code", "ready": True, "confidence": "medium", "facts": ["pyca_pq", "pycryptodome_pq"],
+     "fix": "This project ({own}) both creates and checks these signatures/ciphertexts ({loop}) and nothing "
+            "names an outside protocol: you control both ends. Move to ML-DSA-65 / hybrid X25519+ML-KEM-768 "
+            "(cryptography>=48) behind a version flag so old and new components can talk during the rollout."},
+    {"id": "own-protocol-produce", "when": {"own_system": True, "library_kind": "primitive", "spec_status": [None],
+                                            "operation_in": ["sign", "keygen"], "algorithm_not_in": KEX_ALGS},
+     "class": "change_code", "ready": True, "confidence": "low", "facts": ["pyca_pq", "pycryptodome_pq"],
+     "fix": "This project ({own}) creates these keys/signatures and nothing names an outside protocol. Switch "
+            "to ML-DSA-65 (cryptography>=48); whatever verifies them must accept ML-DSA too."},
     {"id": "no-protocol-evidence-closed-loop", "when": {"closed_loop": True, "library_kind": "primitive",
                                                         "spec_status": [None]},
      "class": "needs_review", "ready": False, "confidence": "low", "facts": [],

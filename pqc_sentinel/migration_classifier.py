@@ -188,6 +188,8 @@ def _matches(when, *, finding, lib, kind, contexts, flags, attr=None) -> bool:
         return False
     if "closed_loop" in when and bool(attr.get("closed_loop")) != when["closed_loop"]:
         return False
+    if "own_system" in when and bool(attr.get("own_system")) != when["own_system"]:
+        return False
     if "hybrid" in when and bool(finding.hybrid) != when["hybrid"]:
         return False
     if "context" in when and not set(when["context"]) & set(contexts):
@@ -253,7 +255,8 @@ def classify(finding, ctx: ProjectContext) -> Classification:
     attr = {"spec_status": status, "spec_conflict": bool(a.conflict),
             "interop": _strong_interop(a),
             "unknown_dominant": a.unknown_dominant,
-            "closed_loop": ctx.closed_loop(finding)}
+            "closed_loop": ctx.closed_loop(finding),
+            "own_system": ctx.attributor.own_system(finding.file)}
     if a.family:
         if a.family in FAMILY_CONTEXT:
             # Round 9: a hand-rule context that only a text match turned on yields to a different
@@ -274,7 +277,7 @@ def classify(finding, ctx: ProjectContext) -> Classification:
     fam = S.SPEC_FAMILIES.get(a.family, {})
     fills = {"family": a.family or "", "conflict": a.conflict,
              "family_fix": fam.get("fix", {}).get(status, "") if isinstance(fam.get("fix"), dict) else "",
-             "interop": "; ".join(a.interop), "loop": attr["closed_loop"]}
+             "interop": "; ".join(a.interop), "loop": attr["closed_loop"], "own": attr["own_system"]}
     hit = guess = None
     for rule in R.RULES:
         if _matches(rule["when"], finding=finding, lib=lib, kind=kind, contexts=contexts, flags=flags, attr=attr):
