@@ -135,6 +135,13 @@ FACTS = {
                  "browser accepts PQ certificates for DTLS fingerprints.",
         "sources": ["https://github.com/w3c/webrtc-extensions/issues/207"],
     },
+    "jose_cose_pq_kem": {
+        "claim": "No PQ KEM is registered for JOSE or COSE key agreement/key wrap: ML-KEM for JOSE/COSE "
+                 "(draft-ietf-jose-pqc-kem) and COSE-HPKE PQ registrations (draft-ietf-cose-hpke-pq-pqt) "
+                 "are Internet-Drafts (checked 2026-12-07).",
+        "sources": ["https://datatracker.ietf.org/doc/draft-ietf-jose-pqc-kem/",
+                    "https://datatracker.ietf.org/doc/draft-ietf-cose-hpke-pq-pqt/"],
+    },
     "pqxdh": {
         "claim": "Signal's PQXDH spec (2023, ML-KEM-1024) replaces X3DH key agreement; identity keys stay XEdDSA.",
         "sources": ["https://signal.org/docs/specifications/pqxdh/"],
@@ -255,6 +262,12 @@ CONTEXTS = {
     "file_has_pq": {   # this file already uses ML-DSA/ML-KEM/SLH-DSA (file-level on purpose)
         "file_text": r"(?i)\bml_?dsa|\bmldsa|\bml_?kem|\bmlkem|\bslh_?dsa",
     },
+    # Round 7: the enclosing function does key agreement / key transport (key wrap, ECDH-ES, KEM),
+    # even when the finding itself is the key load inside it.
+    "kex_scope": {
+        "scope_text": r"\.(exchange|encrypt|decrypt)\(|(?i:\b(key_?wrap|key_?unwrap|wrap_?key|unwrap_?key|"
+                      r"ecdh(_es)?|key_?agreement|encapsulat\w*|decapsulat\w*)\b)",
+    },
     "x509_issuer": {
         "file_text": r"CertificateBuilder\(|CertificateSigningRequestBuilder\(",
     },
@@ -370,6 +383,14 @@ RULES = [
      "class": "upgrade_library", "ready": False, "confidence": "high", "facts": ["python_jose_libs", "jose_mldsa"],
      "fix": "This JOSE library has no ML-DSA yet. Upgrade when it ships RFC 9964 algorithms, or move to "
             "jwcrypto>=1.6.3, which has them; then add ML-DSA to the allowed algorithms."},
+    # JOSE/COSE key agreement and key wrap (ECDH-ES, RSA-OAEP, A*KW with ECDH): no registered PQ KEM.
+    # Round 7: jose-own used to say change_code for these too (pycose in v7).
+    {"id": "jose-own-kex", "when": {"context_all": ["jose", "kex_scope"], "library_kind": "primitive",
+                                    "operation_in": ["key_exchange", "encrypt", "decrypt", "load"]},
+     "class": "blocked_protocol", "ready": False, "confidence": "medium", "facts": ["jose_cose_pq_kem"],
+     "fix": "JOSE/COSE key agreement or key wrap: ML-KEM for JOSE/COSE is still an Internet-Draft "
+            "(draft-ietf-jose-pqc-kem, COSE-HPKE PQ). Keep this path; add the ML-KEM algorithms opt-in once "
+            "the recipients you encrypt to support them."},
     {"id": "jose-own", "when": {"context": ["jose"], "library_kind": "primitive"},
      "class": "change_code", "ready": True, "confidence": "high", "facts": ["jose_mldsa", "pyca_pq"],
      "fix": "Implement ML-DSA-44/65/87 JWS (RFC 9964, kty AKP) with cryptography>=48 "

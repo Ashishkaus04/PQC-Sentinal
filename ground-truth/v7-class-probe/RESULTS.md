@@ -69,3 +69,20 @@ mislabeled test helper above, so 0 real errors); endesive 6 / 10 / 0; pycose 14 
 Cost on the tuned sets: v1-v3 232/233 -> 226/233 (6 own-code findings become needs_review, none
 become wrong); v5 unchanged (32/44, 0 wrong); v6 55/55 -> 49/55 (eciespy's own ECIES code becomes
 needs_review). v4 provisional unchanged (13/39).
+
+## Round 7: JOSE/COSE key agreement and key wrap (also decided AFTER seeing v7)
+
+New context `kex_scope` (the enclosing function does `.exchange/.encrypt/.decrypt` or is named
+key wrap / ECDH-ES / key agreement / encapsulate) and rule `jose-own-kex` before `jose-own`:
+JOSE/COSE key agreement and key wrap → blocked_protocol (ML-KEM for JOSE/COSE is still a draft;
+fact `jose_cose_pq_kem`). Signatures in the same code stay change_code (RFC 9964).
+
+| | correct | needs_review | wrong | precision when it commits |
+|---|---|---|---|---|
+| Round 6 (frozen run, the clean number) | 48/114 (42%) | 27 | 39 | 55% |
+| Round 6b on v7 (tuned-on) | 42/114 (37%) | 63 | 9 | 82% |
+| Round 7 on v7 (tuned-on) | 49/114 (43%) | 63 | 2 | 49/51 = 96% |
+
+The 7 pycose key-wrap/ECDH-ES findings are now right. The 2 remaining wrong answers are the
+mislabeled py-libp2p test helper (classifier right). No change on v1-v3 (226/233), v4 (13/39),
+v5 (32/44, 0 wrong) or v6 (49/55, 0 wrong). Output: `run3_round7_after_seeing_v7_output.txt`.

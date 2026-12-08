@@ -190,3 +190,10 @@ needs_review (best_guess = the `own-*` answer) instead of change_code. v7 (now t
 correct, 63 needs_review, 9 wrong (precision 82%, was 55%). v1-v3 226/233, v5 32/44, v6 49/55, all
 with 0 wrong. The cost is fewer committed change_code answers for genuinely self-owned code. See
 `v7-class-probe/RESULTS.md`.
+
+### Round 7 (2026-12-08, after seeing v7)
+
+`jose-own-kex`: JOSE/COSE key agreement and key wrap (detected from the enclosing function) →
+blocked_protocol, since no PQ KEM is registered for JOSE/COSE yet. v7 (tuned-on): 49/114 correct,
+63 needs_review, 2 wrong (both labeling errors), precision 96%. Other sets unchanged. The next
+honest number needs a fresh v8.
