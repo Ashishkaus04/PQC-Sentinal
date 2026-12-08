@@ -101,6 +101,7 @@ class KeyType:
     methods: dict = field(default_factory=dict)
     props: dict = field(default_factory=dict)
     marker: bool = False    # scheme/padding object: only used as argument evidence
+    holder: bool = False    # TLS context, CRL, envelope...: uses keys but is not key material
 
 
 @dataclass(frozen=True)
@@ -127,8 +128,8 @@ def E(op=None, *returns, **kw):
 KEY_TYPES: dict = {}
 
 
-def _t(name, algorithm, library, methods=None, props=None, marker=False):
-    KEY_TYPES[name] = KeyType(name, algorithm, library, methods or {}, props or {}, marker)
+def _t(name, algorithm, library, methods=None, props=None, marker=False, holder=False):
+    KEY_TYPES[name] = KeyType(name, algorithm, library, methods or {}, props or {}, marker, holder)
 
 
 # --------------------------------------------------------------------------------------
@@ -334,7 +335,8 @@ _src("nacl.bindings.crypto_sign_open", VF, algorithm="Ed25519", library=NACL)
 # --------------------------------------------------------------------------------------
 OSSL = "pyOpenSSL"
 _t("ossl.pkey", "ANY", OSSL, {"to_cryptography_key": E(None, "pyca.any.priv")})
-_t("ossl.x509", "ANY", OSSL, {"get_pubkey": E(LD, "ossl.pkey"), "to_cryptography": E(None, "pyca.x509.cert")})
+_t("ossl.x509", "ANY", OSSL, {"get_pubkey": E(LD, "ossl.pkey"), "to_cryptography": E(None, "pyca.x509.cert"),
+                              "sign": E(SG)})
 _src("OpenSSL.crypto.load_privatekey", LD, "ossl.pkey", library=OSSL)
 _src("OpenSSL.crypto.load_publickey", LD, "ossl.pkey", library=OSSL)
 _src("OpenSSL.crypto.load_certificate", None, "ossl.x509", library=OSSL)
@@ -343,6 +345,19 @@ _src("OpenSSL.crypto.sign", SG, algorithm="ANY", library=OSSL)
 _src("OpenSSL.crypto.verify", VF, algorithm="ANY", library=OSSL)
 _t("ossl.pkey_new", "ANY", OSSL, {"generate_key": E(KG)})
 _src("OpenSSL.crypto.PKey", None, "ossl.pkey_new", library=OSSL)
+# Certificates, requests and CRLs signed with a PKey, and TLS contexts/connections given one
+_t("ossl.x509req", "ANY", OSSL, {"sign": E(SG), "verify": E(VF), "get_pubkey": E(None, "ossl.pkey")}, holder=True)
+_t("ossl.crl", "ANY", OSSL, {"export": E(SG), "sign": E(SG)}, holder=True)
+_t("ossl.ctx", "ANY", OSSL, {"use_privatekey": E(LD), "use_privatekey_file": E(LD), "load_tmp_dh": E(KX),
+                             "set_tmp_ecdh": E(KX)}, holder=True)
+_t("ossl.conn", "ANY", OSSL, {"use_privatekey": E(LD)}, holder=True)
+_src("OpenSSL.crypto.X509", None, "ossl.x509", library=OSSL)
+_src("OpenSSL.crypto.X509Req", None, "ossl.x509req", library=OSSL)
+_src("OpenSSL.crypto.load_certificate_request", None, "ossl.x509req", library=OSSL)
+_src("OpenSSL.crypto.CRL", None, "ossl.crl", library=OSSL)
+_src("OpenSSL.crypto.load_crl", None, "ossl.crl", library=OSSL)
+_src("OpenSSL.SSL.Context", None, "ossl.ctx", library=OSSL)
+_src("OpenSSL.SSL.Connection", None, "ossl.conn", library=OSSL)
 
 # --------------------------------------------------------------------------------------
 # High-level third-party APIs that do classical crypto inside (labeling rule: the call
@@ -543,9 +558,72 @@ SUBPROCESS_SINKS = {
     "subprocess.Popen", "subprocess.getoutput", "subprocess.getstatusoutput",
     "os.system", "os.popen", "asyncio.create_subprocess_exec", "asyncio.create_subprocess_shell",
 }
+# --------------------------------------------------------------------------------------
+# Native OpenSSL libcrypto/libssl calls through cffi or ctypes: pyOpenSSL's `_lib.X(...)`,
+# Salt's `libcrypto = ctypes.cdll.LoadLibrary(...)`, oscrypto, mitmproxy/Twisted reaching
+# into pyOpenSSL's `_lib`. Matched on the C symbol name called as an attribute of any object
+# that is not a tracked type or project code; the names are specific enough that the
+# receiver is not checked. 'medium' confidence. Init/update steps, serialization (i2d_*),
+# signature parsing, X.509 parsing, RSA_check_key and *_check_private_key are left out
+# (labeling rules: only the call that loads/generates/uses the key counts).
+# --------------------------------------------------------------------------------------
+NATIVE_CALLS = {}
+for _sym, _op, _alg in [
+    ("RSA_generate_key_ex", KG, "RSA"), ("RSA_generate_key", KG, "RSA"), ("EVP_RSA_gen", KG, "RSA"),
+    ("DSA_generate_parameters_ex", KG, "DSA"), ("DSA_generate_key", KG, "DSA"),
+    ("EC_KEY_generate_key", KG, "ECDSA"), ("EC_KEY_new_by_curve_name", KG, "ECDSA"), ("EVP_EC_gen", KG, "ECDSA"),
+    ("DH_generate_parameters_ex", KG, "DH"), ("DH_generate_key", KX, "DH"), ("DH_compute_key", KX, "DH"),
+    ("ECDH_compute_key", KX, "ECDH"), ("EVP_PKEY_derive", KX, "ANY"),
+    ("EVP_PKEY_keygen", KG, "ANY"), ("EVP_PKEY_generate", KG, "ANY"), ("EVP_PKEY_Q_keygen", KG, "ANY"),
+    ("PEM_read_bio_PrivateKey", LD, "ANY"), ("PEM_read_bio_PUBKEY", LD, "ANY"),
+    ("PEM_read_bio_RSAPrivateKey", LD, "RSA"), ("PEM_read_bio_RSA_PUBKEY", LD, "RSA"),
+    ("PEM_read_bio_RSAPublicKey", LD, "RSA"), ("PEM_read_bio_DSAPrivateKey", LD, "DSA"),
+    ("PEM_read_bio_ECPrivateKey", LD, "ECDSA"), ("PEM_read_bio_EC_PUBKEY", LD, "ECDSA"),
+    ("PEM_read_bio_DHparams", KX, "DH"),
+    ("d2i_PrivateKey_bio", LD, "ANY"), ("d2i_PUBKEY_bio", LD, "ANY"), ("d2i_PUBKEY", LD, "ANY"),
+    ("d2i_AutoPrivateKey", LD, "ANY"), ("d2i_PrivateKey", LD, "ANY"), ("d2i_PublicKey", LD, "ANY"),
+    ("d2i_RSAPrivateKey", LD, "RSA"), ("d2i_RSAPublicKey", LD, "RSA"), ("d2i_RSA_PUBKEY", LD, "RSA"),
+    ("d2i_ECPrivateKey", LD, "ECDSA"), ("d2i_EC_PUBKEY", LD, "ECDSA"), ("d2i_DSAPrivateKey", LD, "DSA"),
+    ("X509_get_pubkey", LD, "ANY"), ("X509_get0_pubkey", LD, "ANY"), ("X509_REQ_get_pubkey", LD, "ANY"),
+    ("SSL_CTX_use_PrivateKey", LD, "ANY"), ("SSL_CTX_use_PrivateKey_file", LD, "ANY"),
+    ("SSL_CTX_use_PrivateKey_ASN1", LD, "ANY"), ("SSL_use_PrivateKey", LD, "ANY"),
+    ("SSL_use_PrivateKey_file", LD, "ANY"), ("SSL_CTX_use_RSAPrivateKey", LD, "RSA"),
+    ("SSL_CTX_use_RSAPrivateKey_file", LD, "RSA"),
+    ("SSL_CTX_set_tmp_dh", KX, "DH"), ("SSL_set_tmp_dh", KX, "DH"),
+    ("SSL_CTX_set_tmp_ecdh", KX, "ECDH"), ("SSL_set_tmp_ecdh", KX, "ECDH"),
+    ("X509_sign", SG, "ANY"), ("X509_REQ_sign", SG, "ANY"), ("X509_CRL_sign", SG, "ANY"),
+    ("NETSCAPE_SPKI_sign", SG, "ANY"), ("EVP_SignFinal", SG, "ANY"), ("EVP_DigestSignFinal", SG, "ANY"),
+    ("EVP_DigestSign", SG, "ANY"), ("EVP_PKEY_sign", SG, "ANY"), ("PKCS7_sign", SG, "ANY"), ("CMS_sign", SG, "ANY"),
+    ("RSA_sign", SG, "RSA"), ("RSA_private_encrypt", SG, "RSA"),
+    ("ECDSA_sign", SG, "ECDSA"), ("ECDSA_do_sign", SG, "ECDSA"), ("DSA_sign", SG, "DSA"), ("DSA_do_sign", SG, "DSA"),
+    ("X509_verify", VF, "ANY"), ("X509_REQ_verify", VF, "ANY"), ("X509_CRL_verify", VF, "ANY"),
+    ("NETSCAPE_SPKI_verify", VF, "ANY"), ("EVP_VerifyFinal", VF, "ANY"), ("EVP_DigestVerifyFinal", VF, "ANY"),
+    ("EVP_DigestVerify", VF, "ANY"), ("EVP_PKEY_verify", VF, "ANY"), ("EVP_PKEY_verify_recover", VF, "ANY"),
+    ("PKCS7_verify", VF, "ANY"), ("CMS_verify", VF, "ANY"),
+    ("RSA_verify", VF, "RSA"), ("RSA_public_decrypt", VF, "RSA"), ("RSA_verify_PKCS1_PSS", VF, "RSA"),
+    ("RSA_verify_PKCS1_PSS_mgf1", VF, "RSA"),
+    ("ECDSA_verify", VF, "ECDSA"), ("ECDSA_do_verify", VF, "ECDSA"), ("DSA_verify", VF, "DSA"),
+    ("DSA_do_verify", VF, "DSA"),
+    ("RSA_public_encrypt", EN, "RSA"), ("EVP_PKEY_encrypt", EN, "ANY"), ("PKCS7_encrypt", EN, "ANY"),
+    ("CMS_encrypt", EN, "ANY"),
+    ("RSA_private_decrypt", DE, "RSA"), ("EVP_PKEY_decrypt", DE, "ANY"), ("PKCS7_decrypt", DE, "ANY"),
+    ("CMS_decrypt", DE, "ANY"),
+]:
+    NATIVE_CALLS[_sym] = (_op, _alg)
+
+# External constructors/functions that only do classical crypto when an argument says so:
+# path -> (operation, ((regex on the last dotted component of a constant argument, alg), ...), library).
+# alg None = that argument value means no classical public-key crypto.
+ARG_EVIDENCE_SOURCES = {}
+
 # Functions that pass a command string through unchanged (shlex.split(f"openssl ...")).
+# Unresolved callees whose name says they run a command (Salt's `__salt__["cmd.run"](cmd)`,
+# a framework's `run_command(argv)`): a crypto argv literal passed to them counts as run.
+COMMAND_RUNNER_RE = r"(?i)(^|[._])(cmd\.\w+|run|run_command|run_cmd|exec_command|execute_command|check_output|check_call|popen|spawn|system)$"
 STRING_PASSTHROUGH = {"shlex.split", "shlex.join", "shlex.quote", "str", "list", "tuple"}
-CLI_TOOLS = {"openssl": r"(^|[\s/\\|'\"])openssl(\.exe)?(\s|$)",
+CLI_TOOLS = {"xmlsec1": r"(^|[\s/\\|'\"])xmlsec1(\.exe)?(\s|$)|--(privkey|pubkey|pubkey-cert)-(pem|der)\b",
+             "debsign": r"(^|[\s/\\|'\"])debsign(\s|$)",
+             "openssl": r"(^|[\s/\\|'\"])openssl(\.exe)?(\s|$)",
              "gpg": r"(^|[\s/\\|'\"])gpg2?(\.exe)?(\s|$)|--detach-sign|--clear-?sign",
              "ssh-keygen": r"(^|[\s/\\|'\"])ssh-keygen(\.exe)?(\s|$)"}
 # (tool, regex on the whole command, operation); first match per tool wins.
@@ -558,6 +636,13 @@ CLI_RULES = [
     ("openssl", r"\s(rsautl|pkeyutl|smime|cms)\b.*\s-decrypt\b", DE),
     ("openssl", r"\spkeyutl\b.*\s-derive\b", KX),
     ("openssl", r"\s(rsa|ec|pkey|dsa)\s.*-in\b", LD),
+    # xmlsec1 (XML-DSig/XML-Enc CLI): the binary path is often a config value (pysaml2's
+    # `self.xmlsec`), so its key flags (--privkey-pem, --pubkey-cert-pem) also identify it.
+    ("xmlsec1", r"--sign\b", SG),
+    ("xmlsec1", r"--verify\b", VF),
+    ("xmlsec1", r"--encrypt\b", EN),
+    ("xmlsec1", r"--decrypt\b", DE),
+    ("debsign", r".", SG),
     ("gpg", r"--(detach-sign|clear-?sign|sign)\b", SG),
     ("gpg", r"--verify\b", VF),
     ("gpg", r"--(gen-key|full-gen-key|full-generate-key|generate-key|quick-gen-key|quick-generate-key)\b", KG),
@@ -672,6 +757,10 @@ _cls("nacl.public.PrivateKey", "nacl.priv")
 _cls("nacl.public.PublicKey", "nacl.pub")
 _cls(["OpenSSL.crypto.PKey"], "ossl.pkey")
 _cls(["OpenSSL.crypto.X509"], "ossl.x509")
+_cls(["OpenSSL.crypto.X509Req"], "ossl.x509req")
+_cls(["OpenSSL.crypto.CRL"], "ossl.crl")
+_cls(["OpenSSL.SSL.Context"], "ossl.ctx")
+_cls(["OpenSSL.SSL.Connection"], "ossl.conn")
 for _mod, _cls_name in [("pkey", "PKey"), ("rsakey", "RSAKey"), ("ecdsakey", "ECDSAKey"),
                         ("ed25519key", "Ed25519Key"), ("dsskey", "DSSKey")]:
     _cls([f"paramiko.{_cls_name}", f"paramiko.{_mod}.{_cls_name}"], "paramiko.pkey")

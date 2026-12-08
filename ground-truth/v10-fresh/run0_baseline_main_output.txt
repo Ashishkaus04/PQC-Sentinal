@@ -1,0 +1,100 @@
+Overall: precision 100.0% (10 of 10 scored findings correct), recall 13.3% (10 of 75 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| in-toto | 18 | 6 | 33.3% | 6 | 0 | 100.0% |
+| cloud-init | 3 | 1 | 33.3% | 1 | 0 | 100.0% |
+| ape | 17 | 3 | 17.6% | 3 | 0 | 100.0% |
+| oscrypto | 26 | 0 | 0.0% | 0 | 0 | n/a |
+| mkosi | 11 | 0 | 0.0% | 0 | 0 | n/a |
+
+Action-needed recall (core labels excluding already_hybrid): 13.3% (10 of 75)
+
+Recall by migration class (core labels):
+
+- unlabeled: 10/75
+
+Recall by operation (core labels):
+
+- sign: 2/23
+- load: 4/21
+- verify: 3/17
+- keygen: 1/11
+- decrypt: 0/2
+- encrypt: 0/1
+
+Recall by algorithm (core labels):
+
+- ANY: 6/36
+- ECDSA: 3/21
+- RSA: 1/13
+- DSA: 0/4
+- DH: 0/1
+
+Missed core labels:
+
+- in-toto-v10-005 in_toto/models/_signer.py:176 ANY sign (securesystemslib._gpg create_signature (runs gpg))
+- in-toto-v10-006 in_toto/models/_signer.py:272 ANY load (securesystemslib._gpg export_pubkey (runs gpg))
+- in-toto-v10-008 in_toto/models/metadata.py:184 ANY sign (securesystemslib dsse Envelope.sign(signer))
+- in-toto-v10-009 in_toto/models/metadata.py:190 ANY load (securesystemslib Key.from_dict)
+- in-toto-v10-010 in_toto/models/metadata.py:195 ANY verify (securesystemslib dsse Envelope.verify)
+- in-toto-v10-012 in_toto/models/metadata.py:339 ANY sign (securesystemslib._gpg create_signature)
+- in-toto-v10-014 in_toto/models/metadata.py:404 ANY load (securesystemslib Key.from_dict)
+- in-toto-v10-016 in_toto/runlib.py:970 ANY load (securesystemslib._gpg export_pubkey)
+- in-toto-v10-017 in_toto/runlib.py:996 ANY load (securesystemslib._gpg export_pubkey)
+- in-toto-v10-018 in_toto/models/layout.py:342 ANY load (securesystemslib._gpg export_pubkey)
+- in-toto-v10-019 in_toto/in_toto_sign.py:168 ANY load (securesystemslib._gpg export_pubkeys)
+- in-toto-v10-020 in_toto/in_toto_verify.py:227 ANY load (securesystemslib._gpg export_pubkeys)
+- cloud-init-v10-022 cloudinit/config/cc_ssh.py:182 ANY keygen (ssh-keygen -t <type> via subp.subp)
+- cloud-init-v10-026 cloudinit/sources/helpers/azure.py:523 RSA decrypt (openssl cms -decrypt -inkey (RSA key from generate_certificate))
+- ape-v10-029 src/ape_accounts/accounts.py:78 ECDSA load (eth_account Account.from_key)
+- ape-v10-030 src/ape_accounts/accounts.py:93 ECDSA sign (eth_account Account.sign_authorization)
+- ape-v10-031 src/ape_accounts/accounts.py:120 ECDSA sign (eth_account Account.sign_message)
+- ape-v10-034 src/ape_accounts/accounts.py:160 ECDSA sign (eth_account Account.unsafe_sign_hash)
+- ape-v10-035 src/ape_accounts/accounts.py:450 ECDSA keygen (eth_account Account.create_with_mnemonic)
+- ape-v10-036 src/ape_accounts/accounts.py:476 ECDSA load (eth_account Account.from_mnemonic)
+- ape-v10-037 src/ape_accounts/accounts.py:498 ECDSA load (eth_account Account.from_key)
+- ape-v10-042 src/ape_ethereum/transactions.py:121 ECDSA verify (eth_account Account.recover_transaction)
+- ape-v10-043 src/ape_ethereum/transactions.py:245 ECDSA verify (eth_account Account._recover_hash)
+- ape-v10-044 src/ape/types/signatures.py:139 ECDSA verify (eth_account Account.recover_message)
+- ape-v10-045 src/ape/api/accounts.py:449 ECDSA verify (eth_account Account.recover_message)
+- ape-v10-046 src/ape/api/accounts.py:457 ECDSA verify (eth_account Account.recover_transaction)
+- ape-v10-047 src/ape/api/accounts.py:460 ECDSA verify (eth_account Account._recover_hash)
+- ape-v10-049 src/ape/utils/testing.py:66 ECDSA load (eth_account Account.from_key on an HD-derived dev key)
+- oscrypto-v10-050 oscrypto/_openssl/asymmetric.py:126 ANY load (libcrypto.d2i_PUBKEY)
+- oscrypto-v10-051 oscrypto/_openssl/asymmetric.py:238 ANY load (libcrypto.X509_get_pubkey)
+- oscrypto-v10-052 oscrypto/_openssl/asymmetric.py:383 RSA keygen (libcrypto.RSA_generate_key_ex)
+- oscrypto-v10-053 oscrypto/_openssl/asymmetric.py:418 DSA keygen (libcrypto.DSA_generate_parameters_ex)
+- oscrypto-v10-054 oscrypto/_openssl/asymmetric.py:421 DSA keygen (libcrypto.DSA_generate_key)
+- oscrypto-v10-055 oscrypto/_openssl/asymmetric.py:456 ECDSA keygen (libcrypto.EC_KEY_new_by_curve_name)
+- oscrypto-v10-056 oscrypto/_openssl/asymmetric.py:460 ECDSA keygen (libcrypto.EC_KEY_generate_key)
+- oscrypto-v10-057 oscrypto/_openssl/asymmetric.py:552 DH keygen (libcrypto.DH_generate_parameters_ex)
+- oscrypto-v10-058 oscrypto/_openssl/asymmetric.py:624 ANY load (libcrypto.d2i_X509)
+- oscrypto-v10-059 oscrypto/_openssl/asymmetric.py:750 ANY load (libcrypto.d2i_PUBKEY)
+- oscrypto-v10-060 oscrypto/_openssl/asymmetric.py:779 ANY load (libcrypto.d2i_AutoPrivateKey)
+- oscrypto-v10-061 oscrypto/_openssl/asymmetric.py:1026 RSA encrypt (libcrypto.RSA_public_encrypt)
+- oscrypto-v10-062 oscrypto/_openssl/asymmetric.py:1081 RSA decrypt (libcrypto.RSA_private_decrypt)
+- oscrypto-v10-063 oscrypto/_openssl/asymmetric.py:1337 RSA verify (libcrypto.RSA_public_decrypt (raw verify))
+- oscrypto-v10-064 oscrypto/_openssl/asymmetric.py:1388 RSA verify (libcrypto.RSA_public_decrypt (PSS verify))
+- oscrypto-v10-065 oscrypto/_openssl/asymmetric.py:1397 RSA verify (libcrypto.RSA_verify_PKCS1_PSS)
+- oscrypto-v10-066 oscrypto/_openssl/asymmetric.py:1412 ANY verify (libcrypto.EVP_VerifyFinal)
+- oscrypto-v10-067 oscrypto/_openssl/asymmetric.py:1432 DSA verify (libcrypto.DSA_do_verify)
+- oscrypto-v10-068 oscrypto/_openssl/asymmetric.py:1447 ECDSA verify (libcrypto.ECDSA_do_verify)
+- oscrypto-v10-070 oscrypto/_openssl/asymmetric.py:1491 ANY verify (libcrypto.EVP_DigestVerifyFinal)
+- oscrypto-v10-071 oscrypto/_openssl/asymmetric.py:1749 RSA sign (libcrypto.RSA_private_encrypt (raw sign))
+- oscrypto-v10-073 oscrypto/_openssl/asymmetric.py:1806 RSA sign (libcrypto.RSA_private_encrypt (PSS sign))
+- oscrypto-v10-074 oscrypto/_openssl/asymmetric.py:1826 ANY sign (libcrypto.EVP_SignFinal)
+- oscrypto-v10-075 oscrypto/_openssl/asymmetric.py:1843 DSA sign (libcrypto.DSA_do_sign)
+- oscrypto-v10-076 oscrypto/_openssl/asymmetric.py:1860 ECDSA sign (libcrypto.ECDSA_do_sign)
+- oscrypto-v10-078 oscrypto/_openssl/asymmetric.py:1916 ANY sign (libcrypto.EVP_DigestSignFinal)
+- mkosi-v10-089 mkosi/bootloader.py:571 ANY sign (systemd-sbsign sign via run_systemd_sign_tool)
+- mkosi-v10-090 mkosi/bootloader.py:588 ANY sign (sbsign --key via run())
+- mkosi-v10-091 mkosi/bootloader.py:850 ANY sign (sbvarsign --key via run())
+- mkosi-v10-095 mkosi/__init__.py:1721 ANY sign (ukify build --secureboot-private-key/--pcr-private-key via run())
+- mkosi-v10-097 mkosi/__init__.py:2571 ANY sign (gpg --detach-sign via run())
+- mkosi-v10-098 mkosi/__init__.py:2625 ANY sign (sop/sq sign via run())
+- mkosi-v10-099 mkosi/__init__.py:3644 ANY sign (systemd-repart verity signature --private-key via run_systemd_sign_tool)
+- mkosi-v10-100 mkosi/__init__.py:4022 ANY sign (systemd-repart verity signature --private-key via run_systemd_sign_tool)
+- mkosi-v10-101 mkosi/__init__.py:4691 RSA keygen (openssl req -newkey rsa:<n> via run())
+- mkosi-v10-105 mkosi/installer/apk.py:314 RSA keygen (openssl genrsa via run())
+- mkosi-v10-107 mkosi/installer/apk.py:357 RSA sign (openssl dgst -sha1 -sign via run())

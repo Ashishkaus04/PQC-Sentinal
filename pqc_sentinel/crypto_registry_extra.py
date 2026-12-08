@@ -17,7 +17,7 @@ fido2 / webauthn COSE keys, pyhanko, endesive, oscrypto, tlslite-ng.
 """
 
 from pqc_sentinel.crypto_registry import (
-    CLASS_TYPES, KG, LD, SG, VF, EN, DE, KX, E, _cls, _src, _t,
+    ARG_EVIDENCE_SOURCES, CLASS_TYPES, KG, LD, SG, VF, EN, DE, KX, E, _cls, _src, _t,
 )
 
 # --------------------------------------------------------------------------------------
@@ -271,7 +271,87 @@ for _fn, _op in (("ecdsa_raw_sign", SG), ("ecdsa_raw_recover", VF), ("privtopub"
 XS = "xmlsec"
 _t("xmlsec.ctx", "ANY", XS, {"sign": E(SG, confidence="medium"), "verify": E(VF, confidence="medium"),
                              "encrypt_binary": E(EN, confidence="medium"), "encrypt_xml": E(EN, confidence="medium"),
-                             "decrypt": E(DE, confidence="medium")})
+                             "decrypt": E(DE, confidence="medium"),
+                             "sign_binary": E(SG, confidence="medium"), "verify_binary": E(VF, confidence="medium")})
+_t("xmlsec.mgr", "ANY", XS, {"load_cert": E(LD, confidence="medium"),
+                             "load_cert_from_memory": E(LD, confidence="medium")}, holder=True)
+_src("xmlsec.KeysManager", None, "xmlsec.mgr", library=XS)
+_cls("xmlsec.KeysManager", "xmlsec.mgr")
+_cls(["xmlsec.SignatureContext", "xmlsec.EncryptionContext"], "xmlsec.ctx")
+# pyXMLSecurity (also imported as `xmlsec`): module-level sign/verify with a key spec
+_src("xmlsec.sign", SG, algorithm="ANY", library="pyXMLSecurity", confidence="medium")
+_src("xmlsec.verify", VF, algorithm="ANY", library="pyXMLSecurity", confidence="medium")
 _src(["xmlsec.SignatureContext", "xmlsec.EncryptionContext"], None, "xmlsec.ctx", library=XS)
 _src(["xmlsec.Key.from_file", "xmlsec.Key.from_memory", "xmlsec.Key.from_binary_file"], LD, algorithm="ANY",
      library=XS, confidence="medium")
+
+# ======================================================================================
+# Round 10 additions (2026-12-08): libraries the v9-popular run missed. Written from each
+# library's documented public API, not from the code of the projects that use them.
+# ======================================================================================
+
+# --------------------------------------------------------------------------------------
+# eth-account (Ethereum accounts; secp256k1 ECDSA). `Account` is used as a class with
+# static/class methods; `LocalAccount` is what from_key()/create() return. Keystore
+# encrypt()/decrypt() are symmetric (scrypt + AES) and not findings.
+# --------------------------------------------------------------------------------------
+EA = "eth-account"
+_EA_SIGN = {"sign_message": E(SG), "sign_transaction": E(SG), "unsafe_sign_hash": E(SG), "signHash": E(SG),
+            "sign_typed_data": E(SG), "sign_authorization": E(SG)}
+_t("eth.account", "ECDSA", EA, dict(_EA_SIGN, encrypt=E(None)), {"key": E(None), "address": E(None)})
+for _m in ("eth_account", "eth_account.account"):
+    for _fn, _op in (("from_key", LD), ("privateKeyToAccount", LD), ("from_mnemonic", LD), ("create", KG)):
+        _src(f"{_m}.Account.{_fn}", _op, "eth.account", library=EA)
+    _src(f"{_m}.Account.create_with_mnemonic", KG, ("tuple", "eth.account", None), library=EA)
+    for _fn in ("sign_message", "sign_transaction", "unsafe_sign_hash", "signHash", "sign_typed_data",
+                "sign_authorization"):
+        _src(f"{_m}.Account.{_fn}", SG, algorithm="ECDSA", library=EA)
+    for _fn in ("recover_message", "recover_transaction", "_recover_hash", "recoverHash",
+                "recover_authorization"):
+        _src(f"{_m}.Account.{_fn}", VF, algorithm="ECDSA", library=EA)
+    _cls(f"{_m}.Account", "eth.account")
+for _m in ("eth_account.signers.local", "eth_account.signers.base", "eth_account.signers"):
+    _cls([f"{_m}.LocalAccount", f"{_m}.BaseAccount"], "eth.account")
+_src(["eth_account._utils.signing.sign_transaction_dict", "eth_account._utils.signing.sign_message_hash"], SG,
+     algorithm="ECDSA", library=EA)
+
+# --------------------------------------------------------------------------------------
+# securesystemslib (TUF, in-toto): pluggable Signer/Key API plus a gpg wrapper. The key
+# type is in the key dict at runtime, so the algorithm is ANY.
+# --------------------------------------------------------------------------------------
+SSL_ = "securesystemslib"
+_t("sslib.signer", "ANY", SSL_, {"sign": E(SG)}, {"public_key": E(None, "sslib.key")})
+_t("sslib.key", "ANY", SSL_, {"verify_signature": E(VF), "to_dict": E(None)})
+_t("sslib.envelope", "ANY", SSL_, {"sign": E(SG), "verify": E(VF)}, holder=True)
+_S3 = "securesystemslib.signer"
+for _m in (_S3, f"{_S3}._signer", f"{_S3}._crypto_signer", f"{_S3}._gpg_signer", f"{_S3}._key"):
+    _cls([f"{_m}.Signer", f"{_m}.CryptoSigner", f"{_m}.GPGSigner", f"{_m}.SSlibSigner"], "sslib.signer")
+    _cls([f"{_m}.Key", f"{_m}.SSlibKey", f"{_m}.GPGKey"], "sslib.key")
+    _src([f"{_m}.Signer.from_priv_key_uri", f"{_m}.CryptoSigner.from_priv_key_uri"], LD, "sslib.signer",
+         library=SSL_)
+    for _g in ("generate_rsa", "generate_ecdsa", "generate_ed25519"):
+        _src(f"{_m}.CryptoSigner.{_g}", KG, "sslib.signer", library=SSL_,
+             algorithm={"generate_rsa": "RSA", "generate_ecdsa": "ECDSA", "generate_ed25519": "Ed25519"}[_g])
+    for _k in ("Key", "SSlibKey", "GPGKey"):
+        _src(f"{_m}.{_k}.from_dict", LD, "sslib.key", library=SSL_)
+    _src(f"{_m}.SSlibKey.from_crypto", None, "sslib.key", library=SSL_)
+    _src([f"{_m}.CryptoSigner", f"{_m}.GPGSigner"], None, "sslib.signer", library=SSL_)
+for _m in ("securesystemslib.dsse", "securesystemslib._dsse"):
+    _cls(f"{_m}.Envelope", "sslib.envelope")
+    _src(f"{_m}.Envelope", None, "sslib.envelope", library=SSL_)
+for _m in ("securesystemslib._gpg.functions", "securesystemslib.gpg.functions"):
+    _src(f"{_m}.create_signature", SG, algorithm="ANY", library=SSL_, note="runs gpg")
+    _src(f"{_m}.verify_signature", VF, algorithm="ANY", library=SSL_, note="runs gpg")
+    _src([f"{_m}.export_pubkey", f"{_m}.export_pubkeys"], LD, algorithm="ANY", library=SSL_, note="runs gpg")
+
+# --------------------------------------------------------------------------------------
+# awscrt (AWS Common Runtime): SigV4a request signing is ECDSA P-256; awscrt.crypto.EC keys
+# --------------------------------------------------------------------------------------
+CRT = "awscrt"
+_t("awscrt.ec", "ECDSA", CRT, {"sign": E(SG), "verify": E(VF), "export_public_key_der": E(None),
+                               "export_public_key_raw": E(None), "get_public_coords": E(None)})
+_cls("awscrt.crypto.EC", "awscrt.ec")
+_src(["awscrt.crypto.EC.new_generate"], KG, "awscrt.ec", library=CRT)
+_src(["awscrt.crypto.EC.new_key_from_der_data", "awscrt.crypto.EC.new_key_from_raw"], LD, "awscrt.ec", library=CRT)
+# SigV4a: AwsSigningConfig(algorithm=AwsSigningAlgorithm.V4_ASYMMETRIC) signs with an ECDSA P-256 key
+ARG_EVIDENCE_SOURCES["awscrt.auth.AwsSigningConfig"] = (SG, ((r"^V4_ASYMMETRIC$", "ECDSA"), (r"^V4", None)), CRT)

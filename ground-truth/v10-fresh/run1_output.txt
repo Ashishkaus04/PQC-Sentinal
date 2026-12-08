@@ -1,0 +1,55 @@
+Overall: precision 98.3% (59 of 60 scored findings correct), recall 78.7% (59 of 75 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| in-toto | 18 | 16 | 88.9% | 16 | 0 | 100.0% |
+| cloud-init | 3 | 1 | 33.3% | 2 | 1 | 50.0% |
+| ape | 17 | 17 | 100.0% | 17 | 0 | 100.0% |
+| oscrypto | 26 | 25 | 96.2% | 25 | 0 | 100.0% |
+| mkosi | 11 | 0 | 0.0% | 0 | 0 | n/a |
+
+Action-needed recall (core labels excluding already_hybrid): 78.7% (59 of 75)
+
+Recall by migration class (core labels):
+
+- unlabeled: 59/75
+
+Recall by operation (core labels):
+
+- sign: 13/23
+- load: 20/21
+- verify: 16/17
+- keygen: 8/11
+- decrypt: 1/2
+- encrypt: 1/1
+
+Recall by algorithm (core labels):
+
+- ANY: 24/36
+- ECDSA: 21/21
+- RSA: 9/13
+- DSA: 4/4
+- DH: 1/1
+
+False positives:
+
+- cloud-init cloudinit/subp.py:263 ANY key_generation subprocess.Popen: ssh-keygen
+
+Missed core labels:
+
+- in-toto-v10-008 in_toto/models/metadata.py:184 ANY sign (securesystemslib dsse Envelope.sign(signer))
+- in-toto-v10-010 in_toto/models/metadata.py:195 ANY verify (securesystemslib dsse Envelope.verify)
+- cloud-init-v10-022 cloudinit/config/cc_ssh.py:182 ANY keygen (ssh-keygen -t <type> via subp.subp)
+- cloud-init-v10-026 cloudinit/sources/helpers/azure.py:523 RSA decrypt (openssl cms -decrypt -inkey (RSA key from generate_certificate))
+- oscrypto-v10-058 oscrypto/_openssl/asymmetric.py:624 ANY load (libcrypto.d2i_X509)
+- mkosi-v10-089 mkosi/bootloader.py:571 ANY sign (systemd-sbsign sign via run_systemd_sign_tool)
+- mkosi-v10-090 mkosi/bootloader.py:588 ANY sign (sbsign --key via run())
+- mkosi-v10-091 mkosi/bootloader.py:850 ANY sign (sbvarsign --key via run())
+- mkosi-v10-095 mkosi/__init__.py:1721 ANY sign (ukify build --secureboot-private-key/--pcr-private-key via run())
+- mkosi-v10-097 mkosi/__init__.py:2571 ANY sign (gpg --detach-sign via run())
+- mkosi-v10-098 mkosi/__init__.py:2625 ANY sign (sop/sq sign via run())
+- mkosi-v10-099 mkosi/__init__.py:3644 ANY sign (systemd-repart verity signature --private-key via run_systemd_sign_tool)
+- mkosi-v10-100 mkosi/__init__.py:4022 ANY sign (systemd-repart verity signature --private-key via run_systemd_sign_tool)
+- mkosi-v10-101 mkosi/__init__.py:4691 RSA keygen (openssl req -newkey rsa:<n> via run())
+- mkosi-v10-105 mkosi/installer/apk.py:314 RSA keygen (openssl genrsa via run())
+- mkosi-v10-107 mkosi/installer/apk.py:357 RSA sign (openssl dgst -sha1 -sign via run())

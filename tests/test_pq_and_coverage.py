@@ -85,7 +85,7 @@ def test_crypto_cli_through_subprocess():
     assert got == {
         (15, "load", "RSA"),          # _cmd(["openssl", "rsa", "-in", ...]): on the helper call
         (19, "sign", "ANY"),          # _cmd(["openssl", "dgst", "-sign", ...])
-        (27, "sign", "ANY"),          # gpg --detach-sign built by shlex.split(f"...") elsewhere
+        (27, "sign", "ANY"),          # gpg --detach-sign built by shlex.split(f"...") in a builder function
         (31, "keygen", "Ed25519"),    # ssh-keygen -t ed25519
     }
     assert {f.confidence for f in fs} == {"medium"}

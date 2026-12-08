@@ -134,8 +134,8 @@ def report(labels_doc, findings, errors):
                f"{fmt_pct(len(act_found)/len(act) if act else 0)} ({len(act_found)} of {len(act)})\n")
     out.append("Recall by migration class (core labels):\n")
     missed_ids = {m["id"] for m in overall["missed"]}
-    for mc, n in Counter(l["migration_class"] for l in labels if l["scope"] == "core").most_common():
-        k = sum(1 for l in labels if l["scope"] == "core" and l["migration_class"] == mc and l["id"] not in missed_ids)
+    for mc, n in Counter(l.get("migration_class") or "unlabeled" for l in labels if l["scope"] == "core").most_common():
+        k = sum(1 for l in labels if l["scope"] == "core" and (l.get("migration_class") or "unlabeled") == mc and l["id"] not in missed_ids)
         out.append(f"- {mc}: {k}/{n}")
     out.append("\nRecall by operation (core labels):\n")
     ops = Counter(l["operation"] for l in labels if l["scope"] == "core")
