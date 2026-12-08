@@ -110,13 +110,13 @@ permissions:
   actions: read
 steps:
   - uses: actions/checkout@v7
-  - uses: Ashishkaus04/PQC-Sentinel@v0   # or @v0.1.0 to pin an exact release
+  - uses: Ashishkaus04/PQC-Sentinel@v0   # or @v0.1.1 to pin an exact release
     with:
       path: .
       fail-on: none                    # start report-only; later, e.g. "actionable"
 ```
 
-`@v0` follows the newest 0.x release. Pin `@v0.1.0`, or a commit SHA, if you want the
+`@v0` follows the newest 0.x release. Pin `@v0.1.1`, or a commit SHA, if you want the
 scanner and its migration facts to change only when you choose. The action installs the
 scanner from its own checkout, so the action tag and the scanner version always match.
 
@@ -135,12 +135,43 @@ Good to know:
 
 ## How accurate is it?
 
-It was measured on hand-labeled open-source repositories (see `ground-truth/`). The only
-numbers that mean much are the **first run on repositories the tool had never been tuned
-on**. Every set was tuned on afterwards, and on those it now scores near 100%, which says
-little.
+**Read this first: every label is self-made.** The repositories below were labeled call site
+by call site by the same project (with Claude doing the labeling), not by an outside person, and
+the same model family writes the scanner, so shared blind spots are likely. An independent
+labeler is the missing piece. Until then, treat these as the author's own estimates.
 
-**Finding the crypto** (detection), first untuned run per round:
+The numbers that mean most are the **first run on repositories the tool had never been tuned
+on**. Every set was tuned on afterwards, and re-scoring a tuned-on set says little.
+
+### Latest: 15 unseen popular projects (v0.1.1, 2026-12-08)
+
+[`ground-truth/v9-popular`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/ground-truth/v9-popular/RESULTS.md)
+labels 24 widely used Python projects. 15 of them (ansible, botocore, docker-py, pyOpenSSL,
+pysaml2, python-tuf, python3-saml, Salt, sigstore-python, Twisted, urllib3, web3.py, plus
+aiohttp, django and scrapy with no labels, which test only false positives) had never been
+labeled or tuned on. Labels were frozen before the run, and the run was scored once.
+
+| Unseen 15 repos | Result |
+|---|---|
+| Detection recall | **70.3%** (161 of 229 labeled call sites) |
+| Detection precision | **91.5%** (15 false positives in 176 scored findings) |
+| Migration class right | **55.9%** (90 of 161 detected) |
+| Said "needs review" | **32.9%** (53) |
+| Wrong | 11.2% (18): right 83% of the time when it commits to an answer |
+
+Where it falls short:
+- **Missed crypto:** pyOpenSSL's own cffi calls (0 of 14 found), crypto run through command-line
+  tools (`xmlsec1`, `gpg`, `ssh-keygen`), web3.py signing, botocore SigV4a and python-tuf's
+  securesystemslib keys.
+- **Salt** drags the classifier down: 15 of the 18 wrong answers are Salt's own master/minion
+  RSA, which the classifier calls "blocked on protocol" although Salt controls both ends.
+  Without Salt, the unseen tier is 74 of 83 right (89%).
+- The 9 projects that had been used before for other checks score higher (85.5% recall, 92%
+  of classes right). That is the tuned-on number, not the honest one.
+
+### Earlier rounds
+
+Detection, first untuned run per set:
 
 | Set | Repos | Recall | Precision |
 |---|---|---|---|
@@ -148,25 +179,11 @@ little.
 | v3 fresh | trustme, josepy, msal, eth-account | 65.4% (17/26) | 100% |
 | v4 fresh | python-nostr, pywebpush, python-keycloak, signxml | 100% (39/39) | 86.7% |
 
-Read v4 with care: the same person labeled those repos and then wrote the fallback for unknown
-libraries, so it is optimistic. The pattern behind the low runs: on libraries the registry
-knows (pyca/cryptography especially, 96% on v2) the data flow analysis works, and on a
-library it had never seen, recall was 0%. A low-confidence fallback for unknown libraries now
-exists, but it has only been measured on v4.
-
-**Classifying the migration** is the weak part. On four repos it had never seen (pyhpke,
-py-libp2p, endesive, pycose; labels frozen before the run), the classifier got 48 of 114 right
-(42%), said "needs review" for 27 and was wrong for 39. On an earlier fresh set (eciespy, aiortc,
-python-x3dh, pyHanko) it was also 42%. The hard part is telling which protocol a key belongs to.
-
-Most of the wrong answers were "change your code" for crypto with no protocol named anywhere
-nearby, so the classifier now says "needs review" in that case instead (with "change your code"
-as its best guess). JOSE/COSE key wrap and ECDH-ES are now classed as blocked (no registered
-post-quantum KEM yet) instead of "change your code". On the same four repos that gives 49 right,
-63 "needs review" and 2 wrong (both are labeling mistakes): when it commits to an answer it is
-right 96% of the time. Both changes were made after seeing those repos, so treat these figures as
-optimistic until a new fresh set confirms them. About half the findings still end up as "needs
-review".
+Classification, first untuned run: 42% right on two earlier fresh sets of four repos each
+(eciespy, aiortc, python-x3dh, pyHanko; and pyhpke, py-libp2p, endesive, pycose). Most of
+those wrong answers were "change your code" for crypto with no protocol named nearby. The
+classifier now says "needs review" in that case, which is why its abstain rate went up and its
+wrong-answer rate went down.
 
 So treat the inventory as a good starting point that misses things in unfamiliar libraries,
 and treat the migration class as a suggestion to check, not a verdict.
