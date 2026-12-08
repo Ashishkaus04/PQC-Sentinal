@@ -1,5 +1,5 @@
 # Copy to .github/workflows/pqc-sentinel.yml in the repository you want to scan.
-# Replace OWNER/pqc-sentinel@v0 with wherever the action is published.
+# @v0 follows the newest 0.x release; pin @v0.1.0 (or a commit SHA) for an exact version.
 name: PQC Sentinel
 
 on:
@@ -23,7 +23,7 @@ jobs:
 
       - name: Scan for quantum-vulnerable crypto
         id: pqc
-        uses: OWNER/pqc-sentinel@v0
+        uses: Ashishkaus04/PQC-Sentinel@v0
         with:
           path: .
           exclude-tests: "true"

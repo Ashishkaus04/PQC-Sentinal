@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,6 +8,9 @@ dynamic = ["version"]
 description = "Find quantum-vulnerable public-key crypto in Python code and say what it takes to migrate each use."
 readme = "README.md"
 requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Ashish Kaushik" }]
 # No runtime dependencies: the scanner parses code with the standard library and never imports it.
 dependencies = []
 keywords = ["post-quantum", "cryptography", "pqc", "ml-kem", "ml-dsa", "cbom", "sarif", "static-analysis"]
@@ -15,10 +18,24 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Security :: Cryptography",
     "Topic :: Software Development :: Quality Assurance",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Ashishkaus04/PQC-Sentinel"
+Source = "https://github.com/Ashishkaus04/PQC-Sentinel"
+Issues = "https://github.com/Ashishkaus04/PQC-Sentinel/issues"
+Changelog = "https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/CHANGELOG.md"
+Limitations = "https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/docs/LIMITATIONS.md"
 
 [project.optional-dependencies]
 # Runs the fixtures against the real libraries and validates SARIF/CBOM against the schemas.
