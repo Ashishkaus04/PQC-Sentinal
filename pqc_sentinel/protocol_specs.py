@@ -198,6 +198,14 @@ FAMILY_IMPORTS = {
     "webrtc": ["aiortc"],
     "openpgp": ["pgpy", "gnupg"],
 }
+# Round 10: an import that counts for its family only when the file uses the protocol part of the
+# module. cryptography's pkcs7 module also reads/writes "certs-only" PKCS#7 bundles, a certificate
+# container format: Salt's x509 utilities load chains from .p7b files and were attributed to CMS
+# (blocked) for it. Signing/enveloping CMS needs the builders or pkcs7_decrypt_*.
+FAMILY_IMPORT_USE = {
+    "cryptography.hazmat.primitives.serialization.pkcs7":
+        r"\bPKCS7(?:Signature|Envelope)Builder\b|\bpkcs7_decrypt_\w+|\bPKCS7Options\b",
+}
 # pyasn1-modules names its modules after the RFC they implement: importing pyasn1_modules.rfc5652
 # is citing RFC 5652.
 RFC_MODULE_RX = r"^pyasn1_modules\.rfc(\d{3,5})$"

@@ -93,6 +93,21 @@ class ProjectContext:
             self._project_cache = None
         return self.files[path]
 
+    def set_findings(self, findings):
+        """Round 10: remember which operations each file runs per library, for closed_loop()."""
+        self._ops = {}
+        for f in findings:
+            self._ops.setdefault((f.file, _canon_lib(f.library)), set()).add(f.operation)
+
+    def closed_loop(self, finding) -> str:
+        """Both halves of an operation pair (sign + verify, encrypt + decrypt) run in the same file
+        through the same library: the code produces and consumes its own signatures/ciphertexts.
+        With "no protocol or standard named" this is what a home-grown protocol run on both ends
+        looks like, but also a library implementing both ends of someone else's protocol, so it
+        only informs needs_review (see the rule). Returns the pairs found, or ""."""
+        ops = getattr(self, "_ops", {}).get((finding.file, _canon_lib(finding.library)), set())
+        return ", ".join(f"{a}+{b}" for a, b in R.LOOP_PAIRS if a in ops and b in ops)
+
     def project(self):
         if getattr(self, "_project_cache", None) is None:
             imports = set().union(*(f.imports for f in self.files.values())) if self.files else set()
@@ -171,6 +186,8 @@ def _matches(when, *, finding, lib, kind, contexts, flags, attr=None) -> bool:
         return False
     if "unknown_dominant" in when and bool(attr.get("unknown_dominant")) != when["unknown_dominant"]:
         return False
+    if "closed_loop" in when and bool(attr.get("closed_loop")) != when["closed_loop"]:
+        return False
     if "hybrid" in when and bool(finding.hybrid) != when["hybrid"]:
         return False
     if "context" in when and not set(when["context"]) & set(contexts):
@@ -235,7 +252,8 @@ def classify(finding, ctx: ProjectContext) -> Classification:
     status = a.status(is_kex)
     attr = {"spec_status": status, "spec_conflict": bool(a.conflict),
             "interop": _strong_interop(a),
-            "unknown_dominant": a.unknown_dominant}
+            "unknown_dominant": a.unknown_dominant,
+            "closed_loop": ctx.closed_loop(finding)}
     if a.family:
         if a.family in FAMILY_CONTEXT:
             # Round 9: a hand-rule context that only a text match turned on yields to a different
@@ -256,7 +274,7 @@ def classify(finding, ctx: ProjectContext) -> Classification:
     fam = S.SPEC_FAMILIES.get(a.family, {})
     fills = {"family": a.family or "", "conflict": a.conflict,
              "family_fix": fam.get("fix", {}).get(status, "") if isinstance(fam.get("fix"), dict) else "",
-             "interop": "; ".join(a.interop)}
+             "interop": "; ".join(a.interop), "loop": attr["closed_loop"]}
     hit = guess = None
     for rule in R.RULES:
         if _matches(rule["when"], finding=finding, lib=lib, kind=kind, contexts=contexts, flags=flags, attr=attr):
@@ -282,4 +300,5 @@ def classify_findings(findings, files=()):
     """[(finding, Classification)] for scanner findings. Pass the scanned file list as
     `files` so project-wide signals (imports, PQ already present) see every file."""
     ctx = ProjectContext(files or sorted({f.file for f in findings}))
+    ctx.set_findings(findings)
     return [(f, classify(f, ctx)) for f in findings]

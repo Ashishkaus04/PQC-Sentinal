@@ -302,7 +302,8 @@ class Attributor:
         own_top = self._module_name(path).split(".")[0]
         ext = {m for m in fi.imports if m.split(".")[0] != own_top}
         for fam, mods in S.FAMILY_IMPORTS.items():
-            hit = sorted(m for m in ext if any(m == p or m.startswith(p + ".") for p in mods))
+            hit = sorted(m for m in ext if any((m == p or m.startswith(p + ".")) and _import_used(p, fi.text)
+                                               for p in mods))
             if hit:
                 scores[fam] += 3
                 ev[fam].append(f"imports {hit[0]}")
@@ -465,6 +466,12 @@ class Attributor:
                 res = (found[0], f"package description names {found[0]}: {text.strip()[:80]!r}")
             self._ident[root] = res
         return self._ident[root]
+
+
+def _import_used(mod, text) -> bool:
+    """False if `mod` is in FAMILY_IMPORT_USE and the file uses none of its protocol API."""
+    need = S.FAMILY_IMPORT_USE.get(mod)
+    return need is None or _rx(need).search(text) is not None
 
 
 def _depends(fam):
