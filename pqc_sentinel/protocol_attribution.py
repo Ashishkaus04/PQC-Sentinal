@@ -445,6 +445,34 @@ class Attributor:
             pass
         return "\n".join(out)
 
+    # ---- round 11: does the project describe itself as a system/tool rather than a library?
+    def own_system(self, path) -> str:
+        """Positive evidence that the project owns the formats its crypto produces: its package
+        description calls it a system, tool, platform, application, service or automation, and does
+        not call it a library, implementation, SDK, client, bindings, framework or protocol, name an
+        ecosystem, or name a protocol family from the spec table. Salt ("remote execution and
+        configuration management system") and Keylime ("... integrity measurement system") pass;
+        py-libp2p, HAP-python, the AWS Encryption SDK, asyncssh, nkeys ("for the NATS ecosystem"),
+        Telethon ("client library"), Autobahn ("WAMP ... library"), PyKMIP ("KMIP library") and
+        mitmproxy ("SSL/TLS-capable intercepting proxy") do not. Returns the description, or ""."""
+        root = self._project_root(path)
+        if root is None:
+            return ""
+        if not hasattr(self, "_own"):
+            self._own = {}
+        if root not in self._own:
+            text = self._description(root).strip()
+            ok = bool(text) and _rx(OWN_SYSTEM_RX).search(text) and not _rx(NOT_OWN_RX).search(text)
+            if ok:
+                for fam, d in S.SPEC_FAMILIES.items():
+                    rx = [d.get("text"), d.get("draft")] + ([rf"(?i)\b{fam}\b"] if "_" not in fam else [])
+                    if any(r and _rx(r).search(text) for r in rx) or \
+                            {int(m.group(1)) for m in _rx(S.SPEC_REF_RX).finditer(text)} & set(d["rfcs"]):
+                        ok = False
+                        break
+            self._own[root] = text.splitlines()[0][:100] if ok else ""
+        return self._own[root]
+
     def _via_identity(self, path):
         root = self._project_root(path)
         if root is None:
@@ -466,6 +494,11 @@ class Attributor:
                 res = (found[0], f"package description names {found[0]}: {text.strip()[:80]!r}")
             self._ident[root] = res
         return self._ident[root]
+
+
+OWN_SYSTEM_RX = r"(?i)\b(system|platform|application|app|tools?|service|automation)\b"
+NOT_OWN_RX = (r"(?i)\b(librar(y|ies)|implementations?|implements?|bindings?|SDK|clients?|wrappers?|"
+              r"framework|protocols?|compliant|specifications?|ecosystem|API)\b")
 
 
 def _import_used(mod, text) -> bool:
