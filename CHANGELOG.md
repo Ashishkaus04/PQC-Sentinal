@@ -7,7 +7,16 @@ CLI, the JSON report or the migration classes.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
+Scans are faster and repeatable, the hybrid check is stricter, and the classifier says "needs
+review" more often instead of guessing. On a fresh, self-labeled set of 15 unseen popular
+projects: detection 70.3% recall and 91.5% precision; classifier 55.9% right, 32.9% needs
+review (`ground-truth/v9-popular/RESULTS.md`).
+
 ### Fixed
+
+- Python 3.10: the classifier reads a project's pyproject description without `tomllib`.
 
 - Scanner: a classical key exchange counts as the classical half of an ML-KEM hybrid only when
   ML-KEM runs whenever it runs (same `if`/`elif`/`match` branch or an enclosing one). aioquic's
@@ -36,6 +45,10 @@ CLI, the JSON report or the migration classes.
 
 ### Changed
 
+- Classifier: JOSE/COSE key wrap and ECDH-ES are "blocked on protocol" (no registered
+  post-quantum KEM yet) instead of "change your code".
+- README: the accuracy section leads with the v9-popular unseen-15 numbers and says plainly
+  that all labels are self-made.
 - Migration classifier round 8: more protocol evidence for findings with none of their own.
   Imports of protocol-specific modules (`asn1crypto.cms`, PKCS#7 serialization, `pycose`,
   `dns.dnssec`, Kerberos and OpenPGP libraries, `aiortc`) and `pyasn1_modules.rfcNNNN` count like
@@ -44,6 +57,13 @@ CLI, the JSON report or the migration classes.
   as a key-exchange key; new rule `cert-verify-only` (certificate/TLS signature verification in a
   project that never issues certificates -> blocked_protocol). On the fresh v8 probe this changed
   nothing (15% correct, 73% needs_review); see `ground-truth/v8-fresh/RESULTS.md`.
+
+### Known issues
+
+- Still missed: pyOpenSSL's native cffi calls, crypto run through command-line tools
+  (`xmlsec1`, `gpg`, `ssh-keygen`), web3.py signing, botocore SigV4a, python-tuf.
+- A project's own protocol (Salt master/minion RSA) can be classed "blocked on protocol" even
+  though the project controls both ends.
 
 ## [0.1.0] - 2026-12-07
 
@@ -71,5 +91,6 @@ First public release.
 - Classifying the migration is the weak part: 42% right on four unseen repositories. Treat
   the class as a suggestion to check. See the README and `docs/LIMITATIONS.md`.
 
-[Unreleased]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Ashishkaus04/PQC-Sentinel/releases/tag/v0.1.0

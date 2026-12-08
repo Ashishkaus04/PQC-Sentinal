@@ -1,0 +1,7 @@
+labels.yaml sha256: 5e59709f108c9e971f3725ea6821e227a842bdf15826d0e76eee0fb8c0e841da
+frozen_at: 2026-12-08T06:15:24Z
+scanner (PQC/pqc_sentinel/*.py + reporters/*.py concatenated, project-files copy, last modified 2026-12-07) sha256 at freeze: 71fd0ac0f26850d28bb5c2ad7fbb2dafc730e59584bb873c74a2470e2138dc1d
+Labels written from source only, before any scanner/classifier change made because of the 2026-12-08 popular scan.
+Not blind to that scan: pqc-sentinel 0.1.0 had already been run on all 29 repos (findings in ../../popular-scan-2026-12-08/, not consulted), and four detector misses were known from its summary.
+Labeler: Claude, in a thread separate from the scanner-fix thread. Not an outside person.
+Run 1 (the only scored run): main e3a7222, scanner sha256 16545046acca1aa999e43cd446a1c802d9ab454d529dfa73bccc7e46562ca5cb, 2026-12-08. v9-popular is tuned-on from here.

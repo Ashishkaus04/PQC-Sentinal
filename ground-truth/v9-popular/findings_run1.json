@@ -1,0 +1,3795 @@
+{
+  "findings": [
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/_internal/_ssh/_ssh_agent.py",
+      "line": 398,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "RSAPublicNumbers(self.e, self.n).public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/_internal/_ssh/_ssh_agent.py",
+      "line": 401,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/_internal/_ssh/_ssh_agent.py",
+      "line": 403,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/_internal/_ssh/_ssh_agent.py",
+      "line": 405,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "DSAPublicNumbers(self.y, DSAParameterNumbers(self.p, self....public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/_internal/_ssh/_ssh_agent.py",
+      "line": 595,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.ssh.load_ssh_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/_internal/_wrapt.py",
+      "line": 293,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)",
+      "confidence": "low",
+      "evidence": "builtin"
+    },
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/_internal/_wrapt.py",
+      "line": 335,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)",
+      "confidence": "low",
+      "evidence": "builtin"
+    },
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/modules/user.py",
+      "line": 1269,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "ssh-keygen (via subprocess)",
+      "confidence": "medium",
+      "evidence": "cli"
+    },
+    {
+      "repo": "ansible",
+      "file": "lib/ansible/modules/user.py",
+      "line": 1278,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "ssh-keygen (via subprocess)",
+      "confidence": "medium",
+      "evidence": "cli"
+    },
+    {
+      "repo": "docker-py",
+      "file": "docker/transport/sshconn.py",
+      "line": 218,
+      "algorithm": "ANY",
+      "category": "key_exchange",
+      "call": "self.ssh_client.connect()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "pyopenssl",
+      "file": "src/OpenSSL/crypto.py",
+      "line": 283,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "pyopenssl",
+      "file": "src/OpenSSL/crypto.py",
+      "line": 286,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cert.py",
+      "line": 139,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "k.generate_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cert.py",
+      "line": 247,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cert.py",
+      "line": 249,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cert.py",
+      "line": 338,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ca_cert_crypto.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cert.py",
+      "line": 342,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "ca_public_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cert.py",
+      "line": 354,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "ca_public_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cryptography/asymmetric.py",
+      "line": 10,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cryptography/asymmetric.py",
+      "line": 17,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "rsakey.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/cryptography/asymmetric.py",
+      "line": 28,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "rsakey.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "pysaml2",
+      "file": "src/saml2/sigver.py",
+      "line": 450,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 616,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "xmlsec.Key.from_memory",
+      "confidence": "medium",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 629,
+      "algorithm": "ANY",
+      "category": "encryption",
+      "call": "enc_ctx.encrypt_xml()",
+      "confidence": "medium",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 701,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "xmlsec.Key.from_memory",
+      "confidence": "medium",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 703,
+      "algorithm": "ANY",
+      "category": "decryption",
+      "call": "enc_ctx.decrypt()",
+      "confidence": "medium",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 835,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "xmlsec.Key.from_memory",
+      "confidence": "medium",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 839,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "dsig_ctx.sign()",
+      "confidence": "medium",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 1025,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "xmlsec.Key.from_memory",
+      "confidence": "medium",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 1030,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "dsig_ctx.verify()",
+      "confidence": "medium",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 1108,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "xmlsec.Key.from_memory",
+      "confidence": "medium",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python3-saml",
+      "file": "src/onelogin/saml2/utils.py",
+      "line": 1135,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "xmlsec.Key.from_memory",
+      "confidence": "medium",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 212,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 257,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 346,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 373,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 384,
+      "algorithm": "ANY",
+      "category": "decryption",
+      "call": "self.key.decrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 424,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 445,
+      "algorithm": "ANY",
+      "category": "encryption",
+      "call": "self.key.encrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 465,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 517,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 530,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 639,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/crypt.py",
+      "line": 640,
+      "algorithm": "RSA",
+      "category": "decryption",
+      "call": "key.decrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 617,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "gpg.gen_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 898,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "gpg.import_keys_file()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 906,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "gpg.import_keys()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1158,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "gpg.recv_keys()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1384,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "gpg.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1387,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "gpg.sign_file()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1498,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "gpg.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1504,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "gpg.verify_file()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1507,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "gpg.verify_file()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1683,
+      "algorithm": "ANY",
+      "category": "encryption",
+      "call": "gpg.encrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1693,
+      "algorithm": "ANY",
+      "category": "encryption",
+      "call": "gpg.encrypt_file()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1788,
+      "algorithm": "ANY",
+      "category": "decryption",
+      "call": "gpg.decrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1792,
+      "algorithm": "ANY",
+      "category": "decryption",
+      "call": "gpg.decrypt_file()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/gpg.py",
+      "line": 1794,
+      "algorithm": "ANY",
+      "category": "decryption",
+      "call": "gpg.decrypt_file()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/scp_mod.py",
+      "line": 57,
+      "algorithm": "ANY",
+      "category": "key_exchange",
+      "call": "ssh.connect()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 410,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 635,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 676,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 904,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 921,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "key.generate_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 981,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 994,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "x509.CertificateBuilder().subject_name(old_ca.subject).is....sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 997,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "old_ca.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 1321,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "key.generate_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 1512,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "key.generate_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 1720,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 1869,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 2058,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 2073,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 2084,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 2174,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 2233,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/tls.py",
+      "line": 2260,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 735,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1086,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1220,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1642,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "x509util.load_cert(key, passphrase=passphrase).public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1665,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "x509util.load_csr(key).public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1730,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1741,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1880,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "csr.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1883,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "csr.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/modules/x509_v2.py",
+      "line": 1889,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "csr.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/states/x509_v2.py",
+      "line": 1056,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "current.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/asymmetric.py",
+      "line": 214,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "priv.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/asymmetric.py",
+      "line": 225,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "priv.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/asymmetric.py",
+      "line": 229,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "priv.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/asymmetric.py",
+      "line": 233,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "priv.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/asymmetric.py",
+      "line": 243,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "pub.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/asymmetric.py",
+      "line": 250,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "pub.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/asymmetric.py",
+      "line": 254,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "pub.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/asymmetric.py",
+      "line": 258,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "pub.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/nacl.py",
+      "line": 142,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "nacl.public.PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/nacl.py",
+      "line": 159,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "nacl.public.PrivateKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/nacl.py",
+      "line": 164,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "nacl.public.PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/nacl.py",
+      "line": 341,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "nacl.public.PublicKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/nacl.py",
+      "line": 343,
+      "algorithm": "X25519",
+      "category": "encryption",
+      "call": "b.encrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/nacl.py",
+      "line": 365,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "nacl.public.PrivateKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/nacl.py",
+      "line": 367,
+      "algorithm": "X25519",
+      "category": "decryption",
+      "call": "b.decrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/smtp.py",
+      "line": 80,
+      "algorithm": "ANY",
+      "category": "encryption",
+      "call": "gpg.encrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/sshpki.py",
+      "line": 719,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/sshpki.py",
+      "line": 761,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 385,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "csr.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 395,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "signing_cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 506,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "signing_cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 710,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "current.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 713,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "signing_cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 845,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 854,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 861,
+      "algorithm": "Ed25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 868,
+      "algorithm": "Ed448",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed448.Ed448PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1040,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1058,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.pkcs12.load_pkcs12",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1077,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1125,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1134,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1302,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.pkcs12.load_pkcs12",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1425,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "pubkey.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1434,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "pubkey.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1445,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "pubkey.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "salt",
+      "file": "salt/utils/x509.py",
+      "line": 1455,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "pubkey.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "scrapy",
+      "file": "scrapy/core/downloader/tls.py",
+      "line": 162,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "service_identity.hazmat.verify_service_identity",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_internal/key_details.py",
+      "line": 128,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "certificate.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_internal/rekor/__init__.py",
+      "line": 114,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "rekor_types.hashedrekord.Signature",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_internal/rekor/client.py",
+      "line": 292,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "rekor_types.hashedrekord.Signature",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_internal/trust.py",
+      "line": 115,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_internal/trust.py",
+      "line": 126,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_internal/trust.py",
+      "line": 135,
+      "algorithm": "Ed25519",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_utils.py",
+      "line": 80,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_utils.py",
+      "line": 104,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_der_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/_utils.py",
+      "line": 304,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "cert.verify_directly_issued_by()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/dsse/__init__.py",
+      "line": 277,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/dsse/__init__.py",
+      "line": 309,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/sign.py",
+      "line": 106,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/sign.py",
+      "line": 115,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/sign.py",
+      "line": 142,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/sign.py",
+      "line": 257,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "self._private_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/verify/verifier.py",
+      "line": 473,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "signing_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "sigstore-python",
+      "file": "sigstore/verify/verifier.py",
+      "line": 510,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "bundle.signing_certificate.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/scripts/ckeygen.py",
+      "line": 141,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/scripts/ckeygen.py",
+      "line": 154,
+      "algorithm": "DSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.dsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/scripts/ckeygen.py",
+      "line": 168,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/scripts/ckeygen.py",
+      "line": 175,
+      "algorithm": "Ed25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 264,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(e, n).public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 269,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "dsa.DSAPublicNumbers(y=y, parameter_numbers=dsa.DSAParame....public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 276,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 399,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 537,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 779,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "publicNumbers.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 790,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "privateNumbers.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 822,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "publicNumbers.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 825,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "privateNumbers.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 849,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "privateNumbers.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 871,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 875,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.derive_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 896,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 898,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.from_private_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 1745,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self._keyObject.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 1749,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self._keyObject.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 1758,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self._keyObject.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 1778,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self._keyObject.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 1845,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "k.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 1896,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/keys.py",
+      "line": 1911,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1158,
+      "algorithm": "DH",
+      "category": "key_generation",
+      "call": "parameters.generate_private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1173,
+      "algorithm": "DH",
+      "category": "key_loading",
+      "call": "dh.DHPublicNumbers(remoteDHpublicKey, dh.DHParameterNumbe....public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1176,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "self.dhSecretKey.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1362,
+      "algorithm": "ECDH",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1364,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1419,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1422,
+      "algorithm": "ANY",
+      "category": "key_exchange",
+      "call": "ecPriv.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1424,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PublicKey.from_public_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1425,
+      "algorithm": "ANY",
+      "category": "key_exchange",
+      "call": "ecPriv.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1589,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1591,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PublicKey.from_public_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/conch/ssh/transport.py",
+      "line": 1593,
+      "algorithm": "X25519",
+      "category": "key_exchange",
+      "call": "ourKey.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/internet/_sslverify.py",
+      "line": 395,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "self.original.get_pubkey()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/internet/_sslverify.py",
+      "line": 476,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "req.is_signature_valid",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/internet/_sslverify.py",
+      "line": 683,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/internet/_sslverify.py",
+      "line": 694,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "OpenSSL.crypto.load_privatekey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/internet/_sslverify.py",
+      "line": 710,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "pkey.generate_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/internet/_sslverify.py",
+      "line": 718,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "x509.CertificateSigningRequestBuilder().subject_name(x509....sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/internet/_sslverify.py",
+      "line": 802,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "req.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "twisted",
+      "file": "src/twisted/internet/_sslverify.py",
+      "line": 1086,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "service_identity.hazmat.verify_service_identity",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "urllib3",
+      "file": "src/urllib3/contrib/pyopenssl.py",
+      "line": 517,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "urllib3",
+      "file": "src/urllib3/contrib/pyopenssl.py",
+      "line": 523,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dh.py",
+      "line": 39,
+      "algorithm": "DH",
+      "category": "key_generation",
+      "call": "self._pn.parameters().generate_private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dh.py",
+      "line": 51,
+      "algorithm": "DH",
+      "category": "key_loading",
+      "call": "_DHPublicNumbers(peer_public, self._pn).public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dh.py",
+      "line": 52,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "self._priv_key.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dsa.py",
+      "line": 105,
+      "algorithm": "DH",
+      "category": "key_generation",
+      "call": "pow(base, exp, mod)",
+      "confidence": "low",
+      "evidence": "builtin"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dsa.py",
+      "line": 109,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "priv.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dsa.py",
+      "line": 117,
+      "algorithm": "DSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.dsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dsa.py",
+      "line": 128,
+      "algorithm": "DSA",
+      "category": "signing",
+      "call": "priv_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dsa.py",
+      "line": 142,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "pub.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/dsa.py",
+      "line": 153,
+      "algorithm": "DSA",
+      "category": "verification",
+      "call": "pub_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ec.py",
+      "line": 114,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.derive_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ec.py",
+      "line": 126,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ec.py",
+      "line": 141,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "priv_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ec.py",
+      "line": 154,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ec.py",
+      "line": 165,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "pub_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ec.py",
+      "line": 180,
+      "algorithm": "ECDH",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ec.py",
+      "line": 193,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicKey.from_encoded_point",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ec.py",
+      "line": 196,
+      "algorithm": "ECDH",
+      "category": "key_exchange",
+      "call": "self._priv_key.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 82,
+      "algorithm": "EdDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.from_private_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 93,
+      "algorithm": "EdDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 105,
+      "algorithm": "EdDSA",
+      "category": "signing",
+      "call": "priv_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 121,
+      "algorithm": "EdDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 130,
+      "algorithm": "EdDSA",
+      "category": "verification",
+      "call": "pub_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 140,
+      "algorithm": "X25519",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 150,
+      "algorithm": "X25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.x25519.X25519PublicKey.from_public_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 151,
+      "algorithm": "X25519",
+      "category": "key_exchange",
+      "call": "self._priv_key.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 163,
+      "algorithm": "X448",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.x448.X448PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 173,
+      "algorithm": "X448",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.x448.X448PublicKey.from_public_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/ed.py",
+      "line": 174,
+      "algorithm": "X448",
+      "category": "key_exchange",
+      "call": "self._priv_key.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/rsa.py",
+      "line": 105,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "priv.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/rsa.py",
+      "line": 116,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/rsa.py",
+      "line": 128,
+      "algorithm": "RSA",
+      "category": "decryption",
+      "call": "priv_key.decrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/rsa.py",
+      "line": 136,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "priv_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/rsa.py",
+      "line": 149,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "pub.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/rsa.py",
+      "line": 161,
+      "algorithm": "RSA",
+      "category": "encryption",
+      "call": "pub_key.encrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/rsa.py",
+      "line": 170,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "pub_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/x509.py",
+      "line": 244,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/crypto/x509.py",
+      "line": 424,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "asyncssh",
+      "file": "asyncssh/pkcs11.py",
+      "line": 106,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "privkey.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/_joserfc_helpers.py",
+      "line": 20,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.import_key",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/_joserfc_helpers.py",
+      "line": 38,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.import_key",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/_joserfc_helpers.py",
+      "line": 46,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/_joserfc_helpers.py",
+      "line": 47,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.import_key",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/integrations/base_client/async_openid.py",
+      "line": 52,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/integrations/base_client/async_openid.py",
+      "line": 54,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/integrations/base_client/async_openid.py",
+      "line": 59,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/integrations/base_client/async_openid.py",
+      "line": 60,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/integrations/base_client/sync_openid.py",
+      "line": 174,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/integrations/base_client/sync_openid.py",
+      "line": 176,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/integrations/base_client/sync_openid.py",
+      "line": 181,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/integrations/base_client/sync_openid.py",
+      "line": 182,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7517/_cryptography_key.py",
+      "line": 14,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7517/_cryptography_key.py",
+      "line": 17,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7517/_cryptography_key.py",
+      "line": 20,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7517/_cryptography_key.py",
+      "line": 23,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7517/_cryptography_key.py",
+      "line": 26,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7517/_cryptography_key.py",
+      "line": 30,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7517/_cryptography_key.py",
+      "line": 33,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7517/_cryptography_key.py",
+      "line": 35,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/ec_key.py",
+      "line": 50,
+      "algorithm": "ANY",
+      "category": "key_exchange",
+      "call": "private_key.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/ec_key.py",
+      "line": 70,
+      "algorithm": "ECDH",
+      "category": "key_loading",
+      "call": "private_numbers.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/ec_key.py",
+      "line": 79,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "public_numbers.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/ec_key.py",
+      "line": 102,
+      "algorithm": "ECDH",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/jwe_algs.py",
+      "line": 75,
+      "algorithm": "RSA",
+      "category": "encryption",
+      "call": "op_key.encrypt()",
+      "confidence": "medium",
+      "evidence": "argument"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/jwe_algs.py",
+      "line": 80,
+      "algorithm": "RSA",
+      "category": "decryption",
+      "call": "op_key.decrypt()",
+      "confidence": "medium",
+      "evidence": "argument"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/jws_algs.py",
+      "line": 94,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "op_key.sign()",
+      "confidence": "medium",
+      "evidence": "argument"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/jws_algs.py",
+      "line": 99,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "op_key.verify()",
+      "confidence": "medium",
+      "evidence": "argument"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/jws_algs.py",
+      "line": 133,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "op_key.sign()",
+      "confidence": "medium",
+      "evidence": "argument"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/jws_algs.py",
+      "line": 151,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "op_key.verify()",
+      "confidence": "medium",
+      "evidence": "argument"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/jws_algs.py",
+      "line": 180,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "op_key.sign()",
+      "confidence": "medium",
+      "evidence": "argument"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/jws_algs.py",
+      "line": 191,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "op_key.verify()",
+      "confidence": "medium",
+      "evidence": "argument"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/oct_key.py",
+      "line": 31,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_ssh_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/rsa_key.py",
+      "line": 64,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "numbers.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/rsa_key.py",
+      "line": 70,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "numbers.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc7518/rsa_key.py",
+      "line": 78,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc8037/jws_eddsa.py",
+      "line": 16,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "op_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc8037/jws_eddsa.py",
+      "line": 21,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "op_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc8037/okp_key.py",
+      "line": 50,
+      "algorithm": "ANY",
+      "category": "key_exchange",
+      "call": "private_key.exchange()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc8037/okp_key.py",
+      "line": 67,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.from_private_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc8037/okp_key.py",
+      "line": 72,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/jose/rfc8037/okp_key.py",
+      "line": 96,
+      "algorithm": "ANY",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.generate",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth1/rfc5849/rsa.py",
+      "line": 12,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth1/rfc5849/rsa.py",
+      "line": 15,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth1/rfc5849/rsa.py",
+      "line": 19,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth1/rfc5849/rsa.py",
+      "line": 21,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/drafts/id_jag.py",
+      "line": 274,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7523/assertion.py",
+      "line": 56,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7523/auth.py",
+      "line": 58,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.OctKey.import_key",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7523/auth.py",
+      "line": 127,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.import_key",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7523/client.py",
+      "line": 137,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7523/jwt_bearer.py",
+      "line": 98,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7523/token.py",
+      "line": 93,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7523/validator.py",
+      "line": 84,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7591/claims.py",
+      "line": 238,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc7591/endpoint.py",
+      "line": 111,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc9068/token.py",
+      "line": 304,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc9068/token_validator.py",
+      "line": 113,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc9101/authorization_server.py",
+      "line": 212,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.OctKey.import_key",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc9101/authorization_server.py",
+      "line": 235,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oauth2/rfc9728/models.py",
+      "line": 265,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/backchannel/logout_token.py",
+      "line": 74,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/backchannel/logout_token.py",
+      "line": 76,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.import_key",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/backchannel/logout_token.py",
+      "line": 81,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/core/client_auth.py",
+      "line": 51,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.OctKey.import_key",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/core/grants/code.py",
+      "line": 138,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/core/grants/implicit.py",
+      "line": 267,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/core/grants/util.py",
+      "line": 334,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/core/grants/util.py",
+      "line": 516,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/core/userinfo.py",
+      "line": 104,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "joserfc.jwt.encode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/rpinitiated/end_session.py",
+      "line": 205,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/rpinitiated/end_session.py",
+      "line": 214,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "joserfc.jwt.decode",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "authlib",
+      "file": "authlib/oidc/rpinitiated/end_session.py",
+      "line": 296,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "joserfc.jwk.KeySet.import_key_set",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 72,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 74,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 104,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "private.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 106,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "public.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 139,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "self.prepared_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 145,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "self.prepared_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 250,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 252,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 268,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "public.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 298,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "private.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 302,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "key.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 306,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "self.prepared_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 316,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "self.public_key().prepared_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 380,
+      "algorithm": "RSA",
+      "category": "encryption",
+      "call": "self.prepared_key.encrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/cryptography_backend.py",
+      "line": 388,
+      "algorithm": "RSA",
+      "category": "decryption",
+      "call": "self.prepared_key.decrypt()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/ecdsa_backend.py",
+      "line": 65,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ecdsa.VerifyingKey.from_pem",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/ecdsa_backend.py",
+      "line": 67,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ecdsa.SigningKey.from_pem",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/ecdsa_backend.py",
+      "line": 87,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ecdsa.keys.SigningKey.from_secret_exponent",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/ecdsa_backend.py",
+      "line": 96,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ecdsa.keys.VerifyingKey.from_public_point",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/ecdsa_backend.py",
+      "line": 99,
+      "algorithm": "ECDSA",
+      "category": "signing",
+      "call": "self.prepared_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/ecdsa_backend.py",
+      "line": 105,
+      "algorithm": "ECDSA",
+      "category": "verification",
+      "call": "self.prepared_key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 78,
+      "algorithm": "DH",
+      "category": "key_exchange",
+      "call": "pow(base, exp, mod)",
+      "confidence": "low",
+      "evidence": "builtin"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 152,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PublicKey.load_pkcs1",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 155,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PublicKey.load_pkcs1_openssl_pem",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 158,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PrivateKey.load_pkcs1",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 169,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PrivateKey.load_pkcs1",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 183,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PublicKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 198,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PrivateKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 201,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PrivateKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 204,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "rsa.sign",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 210,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "rsa.verify",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 221,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.PublicKey",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 275,
+      "algorithm": "RSA",
+      "category": "encryption",
+      "call": "rsa.encrypt",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "python-jose",
+      "file": "jose/backends/rsa_backend.py",
+      "line": 280,
+      "algorithm": "RSA",
+      "category": "decryption",
+      "call": "rsa.decrypt",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "oauthlib",
+      "file": "oauthlib/common.py",
+      "line": 286,
+      "algorithm": "RSA",
+      "category": "configuration",
+      "call": "jwt.decode",
+      "confidence": "high",
+      "evidence": "config-string"
+    },
+    {
+      "repo": "oauthlib",
+      "file": "oauthlib/oauth1/rfc5849/signature.py",
+      "line": 595,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "alg.prepare_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "oauthlib",
+      "file": "oauthlib/oauth1/rfc5849/signature.py",
+      "line": 647,
+      "algorithm": "RSA",
+      "category": "signing",
+      "call": "alg.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "oauthlib",
+      "file": "oauthlib/oauth1/rfc5849/signature.py",
+      "line": 715,
+      "algorithm": "RSA",
+      "category": "verification",
+      "call": "alg.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssec.py",
+      "line": 579,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "signing_key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/cryptography.py",
+      "line": 24,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_public_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/cryptography.py",
+      "line": 52,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/dsa.py",
+      "line": 31,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/dsa.py",
+      "line": 67,
+      "algorithm": "DSA",
+      "category": "key_loading",
+      "call": "dsa.DSAPublicNumbers(int.from_bytes(dsa_y, 'big'), dsa.DS....public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/dsa.py",
+      "line": 93,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/dsa.py",
+      "line": 109,
+      "algorithm": "DSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.dsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/ecdsa.py",
+      "line": 37,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/ecdsa.py",
+      "line": 53,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "ec.EllipticCurvePublicNumbers(curve=cls.curve, x=int.from....public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/ecdsa.py",
+      "line": 82,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/ecdsa.py",
+      "line": 96,
+      "algorithm": "ECDSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.ec.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/eddsa.py",
+      "line": 13,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/eddsa.py",
+      "line": 38,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/mldsa.py",
+      "line": 13,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/mldsa.py",
+      "line": 38,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/rsa.py",
+      "line": 21,
+      "algorithm": "ANY",
+      "category": "verification",
+      "call": "self.key.verify()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/rsa.py",
+      "line": 61,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "rsa.RSAPublicNumbers(int.from_bytes(rsa_e, 'big'), int.fr....public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/rsa.py",
+      "line": 80,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "self.key.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/rsa.py",
+      "line": 90,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/serialization.py",
+      "line": 296,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "jwcrypto.jwk.JWK.from_json",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/serialization.py",
+      "line": 377,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "jwcrypto.jwk.JWK.from_pyca",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/serialization.py",
+      "line": 382,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "jwcrypto.jwk.JWK.from_pyca",
+      "confidence": "low",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/serialization.py",
+      "line": 542,
+      "algorithm": "RSA",
+      "category": "key_loading",
+      "call": "private_key_numbers.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/serialization.py",
+      "line": 556,
+      "algorithm": "ECDSA",
+      "category": "key_loading",
+      "call": "private_key_numbers.private_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/serialization.py",
+      "line": 562,
+      "algorithm": "Ed25519",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.from_private_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "dnspython",
+      "file": "dns/dnssecalgs/serialization.py",
+      "line": 570,
+      "algorithm": "Ed448",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.asymmetric.ed448.Ed448PrivateKey.from_private_bytes",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 201,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "self._cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 252,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "self._cert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 327,
+      "algorithm": "RSA",
+      "category": "key_generation",
+      "call": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 368,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 427,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cacert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 471,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cacert.public_key()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 493,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 517,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/certs.py",
+      "line": 829,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/proxy/layers/quic/_client_hello_parser.py",
+      "line": 59,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "aioquic.quic.configuration.QuicConfiguration",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "mitmproxy",
+      "file": "mitmproxy/proxy/layers/quic/_stream_layers.py",
+      "line": 632,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "aioquic.quic.configuration.QuicConfiguration",
+      "confidence": "low",
+      "evidence": "fallback"
+    },
+    {
+      "repo": "certbot",
+      "file": "acme/src/acme/crypto_util.py",
+      "line": 109,
+      "algorithm": "ANY",
+      "category": "key_loading",
+      "call": "cryptography.hazmat.primitives.serialization.load_pem_private_key",
+      "confidence": "high",
+      "evidence": "registry"
+    },
+    {
+      "repo": "certbot",
+      "file": "acme/src/acme/crypto_util.py",
+      "line": 140,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    },
+    {
+      "repo": "certbot",
+      "file": "acme/src/acme/crypto_util.py",
+      "line": 304,
+      "algorithm": "ANY",
+      "category": "signing",
+      "call": "builder.sign()",
+      "confidence": "high",
+      "evidence": "type-flow"
+    }
+  ],
+  "errors": []
+}
