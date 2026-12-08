@@ -1,0 +1,51 @@
+# v8 fresh probe. Written 2026-12-08 AFTER round 8 was committed (4186c19) and BEFORE running any
+# classifier on these repos. The repo list was committed first (5bdde03), before round 8 was written.
+# Labels come from reading the code around each scanner finding (scanner-only listing: file, line,
+# algorithm, operation, library; no classes shown).
+# Same author as the classifier (Claude): this tests the classifier on unseen code, not independent
+# judgment. Classes are from the point of view of each project's maintainers.
+# `scanner_fp`: not a vulnerable key operation (scanner false positive); not scored for class.
+repos:
+  aioquic: {url: https://github.com/aiortc/aioquic, commit: 41bffc5, scope: src/aioquic}
+  HAP-python: {url: https://github.com/ikalchev/HAP-python, commit: 9bc4a6d, scope: pyhap}
+  aws-encryption-sdk-python: {url: https://github.com/aws/aws-encryption-sdk-python, commit: ba0e235, scope: src/aws_encryption_sdk}
+  secretstorage: {url: https://github.com/mitya57/secretstorage, commit: ae65d9e, scope: secretstorage}
+  pysaml2: {url: https://github.com/IdentityPython/pysaml2, commit: 2fb5b50, scope: src/saml2}
+  nkeys.py: {url: https://github.com/nats-io/nkeys.py, commit: d066bb4, scope: nkeys}
+expected:
+  # aioquic: its own TLS 1.3 for QUIC. It already implements and prefers X25519MLKEM768 (tls.py
+  # 1181-1259, RFC 10024 cited). Line 1183 is the X25519 half of that hybrid. The plain X25519/X448/
+  # ECDH groups and the shared exchange code are kept for peers without the hybrid: blocked on peers.
+  # Certificate keys, CertificateVerify signatures and peer certificate checks: the key type comes
+  # from the certificate a CA issued and the peer verifies it; ML-DSA in TLS 1.3 is a draft and
+  # WebPKI issues no ML-DSA certs: blocked.
+  aioquic:*: blocked_protocol
+  aioquic:src/aioquic/tls.py:1183: already_hybrid
+  aioquic:src/aioquic/tls.py:279: scanner_fp   # service_identity hostname/IP check, no key operation
+  aioquic:src/aioquic/tls.py:283: scanner_fp
+
+  # HAP-python: Apple's HomeKit Accessory Protocol fixes SRP-3072, Ed25519 long-term keys and X25519
+  # session keys; the controller (Apple Home) decides. media/transport.py is the DTLS-SRTP
+  # certificate for camera streams, verified by the hub by fingerprint: also fixed by the peer.
+  HAP-python:*: blocked_protocol
+
+  # AWS Encryption SDK: the message format and its algorithm suites (ECDSA P-384 signatures) are
+  # defined by the AWS Encryption SDK specification and must stay decryptable by the other language
+  # SDKs; the spec has no PQ suite. Raw RSA wrapping keys (OAEP) are a spec-defined keyring with no
+  # ML-KEM equivalent. elliptic_curve.py:137 is EC point decompression (the scanner calls it DH),
+  # part of the same ECDSA path. Blocked on the spec, even though AWS owns both.
+  aws-encryption-sdk-python:*: blocked_protocol
+  aws-encryption-sdk-python:src/aws_encryption_sdk/materials_managers/mpl/cmm.py:146: scanner_fp  # builds an input struct
+
+  # secretstorage: the freedesktop Secret Service spec fixes dh-ietf1024-sha256-aes128-cbc-pkcs7;
+  # the keyring daemon on the other end decides.
+  secretstorage:*: blocked_protocol
+
+  # pysaml2: keys and certificates used for SAML/XML signatures (redirect-binding SigAlg, per-request
+  # signing certs); the IdP/SP partner and the XMLDSig URIs decide. Debatable: cert.py:338-354
+  # verifies a certificate against the project's own generated root, but those certs exist to carry
+  # SAML signing keys, so decided blocked.
+  pysaml2:*: blocked_protocol
+
+  # nkeys: NATS identities are Ed25519 by the NATS server's design; the server verifies them.
+  nkeys.py:*: blocked_protocol
