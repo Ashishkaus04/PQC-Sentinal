@@ -229,3 +229,82 @@ def test_library_family_beats_file_level_mentions(tmp_path):
             return jwt.encode(claims, key, algorithm="RS256")
         """})
     assert {c.migration_class for c in got.values()} <= {"upgrade_library", "needs_review"}
+
+
+# ---------------------------------------------------------------- round 8: more protocol evidence
+def test_protocol_module_import_attributes_family(tmp_path):
+    # S/MIME encryption built with asn1crypto.cms never says "CMS" in text (endesive in v7)
+    got = classes(tmp_path, {"encrypt.py": """
+        from asn1crypto import cms
+        from cryptography.hazmat.primitives.asymmetric import padding
+        from cryptography.hazmat.primitives import hashes
+        def wrap_for(cert, key):
+            return cert.public_key().encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),
+                                                               algorithm=hashes.SHA256(), label=None))
+        """})
+    assert got and {c.protocol for c in got.values()} == {"cms"}
+    assert {c.migration_class for c in got.values()} == {"blocked_protocol"}
+    assert any(e.startswith("imports asn1crypto.cms") for c in got.values() for e in c.protocol_evidence)
+
+
+def test_pyasn1_rfc_module_counts_as_citation(tmp_path):
+    got = classes(tmp_path, {"sig.py": """
+        from pyasn1_modules import rfc4034
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from cryptography.hazmat.primitives import hashes
+        def sign_rrset(data):
+            return ec.generate_private_key(ec.SECP256R1()).sign(data, ec.ECDSA(hashes.SHA256()))
+        """})
+    assert {c.protocol for c in got.values()} == {"dnssec"}
+
+
+def test_package_description_attributes_files_without_evidence(tmp_path):
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "x"\n'
+                                             'description = "CBOR Object Signing and Encryption (COSE) library"\n')
+    got = classes(tmp_path, {"pkg/keys.py": """
+        from cryptography.hazmat.primitives.asymmetric import ec
+        def new_key():
+            return ec.generate_private_key(ec.SECP256R1())
+        """})
+    assert {c.protocol for c in got.values()} == {"cose"}
+    assert {c.migration_class for c in got.values()} == {"change_code"}   # ML-DSA is registered for COSE
+
+
+def test_package_description_ignores_keywords_and_mixed_verdicts(tmp_path):
+    # keywords list topics (eciespy: "bitcoin"), not what the package implements
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "x"\ndescription = "ECIES for curve25519"\n'
+                                             'keywords = ["bitcoin", "ethereum"]\n')
+    got = classes(tmp_path, {"pkg/keys.py": """
+        from cryptography.hazmat.primitives.asymmetric import ec
+        def new_key():
+            return ec.generate_private_key(ec.SECP256R1())
+        """})
+    assert {c.rule for c in got.values()} == {"no-protocol-evidence"}
+
+
+def test_key_loaded_inside_key_wrap_is_a_kex_key(tmp_path):
+    # COSE signatures are pq_ready but COSE key wrap is not: the load inside key_wrap is kex
+    (tmp_path / "pyproject.toml").write_text('[project]\nname = "x"\ndescription = "COSE implementation"\n')
+    got = classes(tmp_path, {"pkg/alg.py": """
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key
+        def key_wrap(pem, cek):
+            pub = load_pem_public_key(pem)
+            return pub
+        """})
+    assert got and {c.migration_class for c in got.values()} == {"blocked_protocol"}
+
+
+def test_certificate_verification_without_issuing_is_blocked(tmp_path):
+    got = classes(tmp_path, {"check.py": """
+        from cryptography import x509
+        from cryptography.hazmat.primitives.asymmetric import padding
+        def check(cert_pem, issuer_pem):
+            \"\"\"Verify an X.509 certificate chain link.\"\"\"
+            cert = x509.load_pem_x509_certificate(cert_pem)
+            issuer = x509.load_pem_x509_certificate(issuer_pem)
+            issuer.public_key().verify(cert.signature, cert.tbs_certificate_bytes,
+                                       padding.PKCS1v15(), cert.signature_hash_algorithm)
+        """})
+    ver = [c for (n, l, op), c in got.items() if op == "verify"]
+    assert ver and {c.rule for c in ver} == {"cert-verify-only"}
+    assert {c.migration_class for c in ver} == {"blocked_protocol"}

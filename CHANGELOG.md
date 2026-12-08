@@ -7,6 +7,17 @@ CLI, the JSON report or the migration classes.
 
 ## [Unreleased]
 
+### Changed
+
+- Migration classifier round 8: more protocol evidence for findings with none of their own.
+  Imports of protocol-specific modules (`asn1crypto.cms`, PKCS#7 serialization, `pycose`,
+  `dns.dnssec`, Kerberos and OpenPGP libraries, `aiortc`) and `pyasn1_modules.rfcNNNN` count like
+  citing the spec; the package's own metadata description (pyproject/setup.cfg/setup.py) is used
+  when a file names no protocol; a key loaded inside a key-wrap/key-agreement function is treated
+  as a key-exchange key; new rule `cert-verify-only` (certificate/TLS signature verification in a
+  project that never issues certificates -> blocked_protocol). On the fresh v8 probe this changed
+  nothing (15% correct, 73% needs_review); see `ground-truth/v8-fresh/RESULTS.md`.
+
 ## [0.1.0] - 2026-12-07
 
 First public release.

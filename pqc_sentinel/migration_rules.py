@@ -277,6 +277,8 @@ CONTEXTS = {
 #   ssh_hybrid the project already implements a hybrid PQ SSH kex
 PROJECT_FLAGS = {
     "ssh_hybrid": r"mlkem768x25519-sha256|sntrup761x25519-sha512",
+    # Round 8: the project builds certificates or CSRs somewhere (so it may run its own PKI)
+    "issues_certs": r"CertificateBuilder\(|CertificateSigningRequestBuilder\(",
 }
 
 KEX_ALGS = ["DH", "ECDH", "X25519", "X448"]
@@ -286,7 +288,7 @@ SIG_OPS = ["sign", "verify", "load", "keygen", "config"]
 # Rules, first match wins. `when` keys (all must hold):
 #   hybrid, context (any of), context_all (all of), not_context (none of), library_in, library_kind
 #   (primitive|protocol|unknown-lib, or a list), operation_in, algorithm_in, algorithm_not_in,
-#   project_flag (all of), spec_status (list; None = no family attributed), spec_conflict, interop,
+#   project_flag (all of), not_project_flag (none of), spec_status (list; None = no family attributed), spec_conflict, interop,
 #   unknown_dominant
 # `fix` may use {family}, {family_fix}, {conflict}, {interop} (filled in from the attribution).
 # needs_review rules also report the class the rules would have given next (`best_guess`).
@@ -424,6 +426,15 @@ RULES = [
      "class": "upgrade_library", "ready": False, "confidence": "low", "facts": ["unverified_peer"],
      "fix": "Sigstore (Fulcio/Rekor) signs with ECDSA. Needs PQ support in Sigstore and sigstore-python."},
 
+    # Round 8: certificate/TLS signature verification in a project that never issues a certificate
+    # or CSR. Whoever issued the certificates decides their key type; this code must keep accepting
+    # them. "It depends on the PKI" only matters to an issuer.
+    {"id": "cert-verify-only", "when": {"spec_status": ["depends"], "library_kind": "primitive",
+                                        "operation_in": ["verify"], "not_project_flag": ["issues_certs"],
+                                        "algorithm_not_in": KEX_ALGS},
+     "class": "blocked_protocol", "ready": False, "confidence": "medium", "facts": ["x509_mldsa", "webpki"],
+     "fix": "Verifies certificates or signatures that others issued; the issuers pick the key type. Keep "
+            "accepting classical keys, and accept ML-DSA (RFC 9881, cryptography>=49) as issuers adopt it."},
     # "depends" is the weakest verdict, so the hand rules above get to decide first.
     {"id": "spec-depends", "when": {"spec_status": ["depends"], "library_kind": "primitive"},
      "class": "needs_review", "ready": False, "confidence": "low", "facts": [],

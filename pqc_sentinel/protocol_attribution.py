@@ -16,7 +16,12 @@ into a class; see migration_rules.RULES ("spec-*" and "interop-unknown").
 """
 
 import ast
+import configparser
 import re
+try:
+    import tomllib
+except ImportError:          # Python 3.10: no tomllib; fall back to a regex on the description line
+    tomllib = None
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -25,6 +30,7 @@ from pathlib import Path
 from pqc_sentinel import protocol_specs as S
 
 MIN_SCORE = 3          # below this a family is only a hint, not an attribution
+META_FILES = ("pyproject.toml", "setup.cfg", "setup.py")
 CONFLICT_RATIO = 0.75  # a runner-up this close with a different verdict -> needs review
 
 
@@ -292,6 +298,20 @@ class Attributor:
                 if _rx(d["draft"]).search(dr):
                     scores[fam] += 3
                     ev[fam].append(f"cites {dr}")
+        # Round 8: protocol-specific imports (not the project's own package)
+        own_top = self._module_name(path).split(".")[0]
+        ext = {m for m in fi.imports if m.split(".")[0] != own_top}
+        for fam, mods in S.FAMILY_IMPORTS.items():
+            hit = sorted(m for m in ext if any(m == p or m.startswith(p + ".") for p in mods))
+            if hit:
+                scores[fam] += 3
+                ev[fam].append(f"imports {hit[0]}")
+        for m in ext:
+            mm = _rx(S.RFC_MODULE_RX).match(m)
+            if mm and int(mm.group(1)) in self._rfc_fam:
+                fam = self._rfc_fam[int(mm.group(1))]
+                scores[fam] += 3
+                ev[fam].append(f"imports {m}")
         for fam, d in S.SPEC_FAMILIES.items():
             if d.get("path") and _rx(d["path"]).search(norm):
                 scores[fam] += 2
@@ -355,13 +375,101 @@ class Attributor:
                 if sc >= max(MIN_SCORE, CONFLICT_RATIO * a.score) and _verdict(fam) != _verdict(a.family):
                     a.conflict = fam
                     break
-        elif propagate and not a.interop:
-            # no protocol of its own (at most weak hints): borrow the one of the code that imports it
-            fam, k = self._via_importers(path)
+        elif propagate:
+            fam = None
+            if not a.interop:
+                # no protocol of its own (at most weak hints): borrow the one of the code that imports it
+                fam, k = self._via_importers(path)
+                if fam:
+                    a.evidence = [f"imported by {k} file(s) implementing {fam}"]
+            if not fam:
+                # Round 8: what the project says it is (package metadata description)
+                fam, why = self._via_identity(path)
+                if fam:
+                    a.evidence = [why]
             if fam:
                 a.family, a.score, a.propagated = fam, MIN_SCORE, True
-                a.evidence = [f"imported by {k} file(s) implementing {fam}"]
         return a
+
+    # ---- round 8: project-level protocol evidence, used only when a file has no family of its own
+    def _project_root(self, path):
+        if not hasattr(self, "_roots"):
+            self._roots = {}
+        d = Path(path).parent
+        chain = []
+        while True:
+            if d in self._roots:
+                root = self._roots[d]
+                break
+            chain.append(d)
+            if any((d / m).is_file() for m in META_FILES):
+                root = d
+                break
+            if d.parent == d:
+                root = None
+                break
+            d = d.parent
+        for c in chain:
+            self._roots[c] = root
+        return root
+
+    @staticmethod
+    def _description(root) -> str:
+        """The package's one-line description from its metadata (not keywords: they list topics,
+        e.g. eciespy's 'bitcoin', not what the package implements)."""
+        out = []
+        try:
+            raw = (root / "pyproject.toml").read_text(encoding="utf-8")
+            if tomllib is None:
+                out += [m.group(2) for m in re.finditer(r"(?m)^description\s*=\s*([\"'])(.*?)\1\s*$", raw)]
+                raise ValueError
+            d = tomllib.loads(raw)
+            for sec in (d.get("project", {}), d.get("tool", {}).get("poetry", {})):
+                if isinstance(sec.get("description"), str):
+                    out.append(sec["description"])
+        except Exception:
+            pass
+        try:
+            cp = configparser.ConfigParser(interpolation=None)
+            cp.read(root / "setup.cfg", encoding="utf-8")
+            if cp.has_option("metadata", "description"):
+                out.append(cp.get("metadata", "description"))
+        except Exception:
+            pass
+        try:
+            m = re.search(r"\bdescription\s*=\s*([\"'])(.{3,300}?)\1", (root / "setup.py").read_text(encoding="utf-8"))
+            if m:
+                out.append(m.group(2))
+        except Exception:
+            pass
+        return "\n".join(out)
+
+    def _via_identity(self, path):
+        root = self._project_root(path)
+        if root is None:
+            return None, ""
+        if not hasattr(self, "_ident"):
+            self._ident = {}
+        if root not in self._ident:
+            text = self._description(root)
+            found = []
+            for fam, d in S.SPEC_FAMILIES.items():
+                rx = [d.get("text"), d.get("draft")] + ([rf"(?i)\b{fam}\b"] if "_" not in fam else [])
+                cites = {int(m.group(1)) for m in _rx(S.SPEC_REF_RX).finditer(text)}
+                if any(r and _rx(r).search(text) for r in rx) or cites & set(d["rfcs"]):
+                    found.append(fam)
+            # a family that runs over another one absorbs it (WebRTC over TLS)
+            found = [f for f in found if not any(f in S.SPEC_FAMILIES[g].get("within", ()) for g in found)]
+            res = (None, "")
+            if found and len({_verdict(f) for f in found}) == 1 and not _depends(found[0]):
+                res = (found[0], f"package description names {found[0]}: {text.strip()[:80]!r}")
+            self._ident[root] = res
+        return self._ident[root]
+
+
+def _depends(fam):
+    d = S.SPEC_FAMILIES[fam]
+    return d.get("sig") == d.get("kex") == "depends"
 
 
 def _verdict(fam):
