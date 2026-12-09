@@ -7,6 +7,13 @@ CLI, the JSON report or the migration classes.
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-09
+
+Two classifier changes. The OpenPGP fix below removes every wrong answer the last untuned run
+found (v12-fresh, 14 unseen projects, on 0.1.2: detector 80.1% recall / 94.8% precision,
+classifier 47.5% right / 30.5% needs review / 22% wrong). That set is tuned-on now, so **no fresh,
+untuned number exists for this release.**
+
 ### Changed
 
 - Classifier: OpenPGP code built on primitives is now `change_code` (new rule `openpgp-impl`)
@@ -186,7 +193,8 @@ First public release.
 - Classifying the migration is the weak part: 42% right on four unseen repositories. Treat
   the class as a suggestion to check. See the README and `docs/LIMITATIONS.md`.
 
-[Unreleased]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Ashishkaus04/PQC-Sentinel/releases/tag/v0.1.0

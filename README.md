@@ -110,13 +110,13 @@ permissions:
   actions: read
 steps:
   - uses: actions/checkout@v7
-  - uses: Ashishkaus04/PQC-Sentinel@v0   # or @v0.1.2 to pin an exact release
+  - uses: Ashishkaus04/PQC-Sentinel@v0   # or @v0.1.3 to pin an exact release
     with:
       path: .
       fail-on: none                    # start report-only; later, e.g. "actionable"
 ```
 
-`@v0` follows the newest 0.x release. Pin `@v0.1.2`, or a commit SHA, if you want the
+`@v0` follows the newest 0.x release. Pin `@v0.1.3`, or a commit SHA, if you want the
 scanner and its migration facts to change only when you choose. The action installs the
 scanner from its own checkout, so the action tag and the scanner version always match.
 
@@ -176,6 +176,12 @@ was v11-fresh (13 unseen projects, on the code between 0.1.1 and 0.1.2): 69.8% d
 too, so the 99% recall it shows afterwards is tuned-on, not a measurement. See
 [`round11-detection`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/ground-truth/round11-detection/RESULTS.md)
 and [`round11`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/ground-truth/round11/RESULTS.md).
+
+**v0.1.3:** the last untuned run is v12-fresh (14 unseen projects, self-labeled, on v0.1.2):
+80.1% detection recall, 94.8% precision; classifier 47.5% right, 30.5% "needs review", 22% wrong.
+Every wrong answer was one rule misreading PGPy, an OpenPGP implementation. 0.1.3 fixes that rule,
+so v12-fresh is tuned-on now too (70.1% / 29.9% / 0% after the fix, but that gain is one repo).
+See [`round13`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/ground-truth/round13/RESULTS.md).
 
 ### Earlier rounds
 
