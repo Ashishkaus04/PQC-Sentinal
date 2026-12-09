@@ -110,13 +110,13 @@ permissions:
   actions: read
 steps:
   - uses: actions/checkout@v7
-  - uses: Ashishkaus04/PQC-Sentinel@v0   # or @v0.1.1 to pin an exact release
+  - uses: Ashishkaus04/PQC-Sentinel@v0   # or @v0.1.2 to pin an exact release
     with:
       path: .
       fail-on: none                    # start report-only; later, e.g. "actionable"
 ```
 
-`@v0` follows the newest 0.x release. Pin `@v0.1.1`, or a commit SHA, if you want the
+`@v0` follows the newest 0.x release. Pin `@v0.1.2`, or a commit SHA, if you want the
 scanner and its migration facts to change only when you choose. The action installs the
 scanner from its own checkout, so the action tag and the scanner version always match.
 
@@ -168,6 +168,14 @@ Where it falls short:
   Without Salt, the unseen tier is 74 of 83 right (89%).
 - The 9 projects that had been used before for other checks score higher (85.5% recall, 92%
   of classes right). That is the tuned-on number, not the honest one.
+
+**Since then (v0.1.2):** the misses above were fixed against this set, and Salt's own protocol
+now gets "change your code", so v9 is tuned-on and no longer a fair score. The last untuned run
+was v11-fresh (13 unseen projects, on the code between 0.1.1 and 0.1.2): 69.8% detection recall,
+95.0% precision; classifier 20% right, 67% "needs review", 13% wrong. Its misses were then fixed
+too, so the 99% recall it shows afterwards is tuned-on, not a measurement. See
+[`round11-detection`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/ground-truth/round11-detection/RESULTS.md)
+and [`round11`](https://github.com/Ashishkaus04/PQC-Sentinel/blob/main/ground-truth/round11/RESULTS.md).
 
 ### Earlier rounds
 
