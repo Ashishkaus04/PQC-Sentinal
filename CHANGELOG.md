@@ -7,6 +7,17 @@ CLI, the JSON report or the migration classes.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
+The scanner now finds crypto in native OpenSSL calls, crypto command-line tools and a dozen more
+libraries, and the classifier commits to "change your code" for a project's own protocol when the
+project describes itself as a system rather than a library. **No fresh, untuned number exists for
+this release.** The last untuned run (v11-fresh, 13 unseen projects, on `main` at `c01895e`
+before the round 11 changes) gave 69.8% detection recall / 95.0% precision, and the classifier
+20% right / 67% needs review / 13% wrong. The round 11 fixes were written against that set's
+misses, so its 99.1% / 98.6% afterwards is a tuned-on number, not a measurement
+(`ground-truth/round11-detection/RESULTS.md`, `ground-truth/round11/RESULTS.md`).
+
 ### Added
 
 - Scanner: native OpenSSL calls through cffi or ctypes (pyOpenSSL's `_lib.RSA_generate_key_ex`,
@@ -29,6 +40,17 @@ CLI, the JSON report or the migration classes.
   registry dicts of up to 64 classes of one family (jwcrypto's JWA). See
   `ground-truth/round11-detection/RESULTS.md`.
 
+### Changed
+
+- Classifier: when a file names no protocol and the project's own package description calls it a
+  system, tool, platform, application, service or automation (and not a library, implementation,
+  SDK, client, framework, protocol or ecosystem, and names no known protocol), the classifier now
+  commits to "change your code" for closed-loop code (rule `own-protocol`), signing/key generation
+  (`own-protocol-produce`) and certificate issuance (`own-system-ca`) instead of saying "needs
+  review". This fixes Salt's master/minion RSA and Keylime's own signing. Verify-only code still
+  says "needs review". The signal is one English sentence, so a project that calls itself a
+  "system" while implementing someone else's protocol will get confident wrong answers.
+
 ### Fixed
 
 - Scanner: sign/verify inside a function or class named only for ML-DSA/ML-KEM/SLH-DSA is not
@@ -47,6 +69,18 @@ CLI, the JSON report or the migration classes.
   returns is still reported where it runs.
 - Scanner: a crypto argv passed to a callee the scanner cannot resolve but whose name says it
   runs commands (Salt's `__salt__["cmd.retcode"](cmd)`) counts as run.
+
+### Known issues
+
+- Crypto CLIs run through a project's own runner that rebuilds the argv (mkosi's `run()`,
+  cloud-init's `subp()`) are still missed: 1 of 14 on v10-fresh. Boot-signing tools (sbsign,
+  ukify, systemd-repart, sq/sop) are not known.
+- jwcrypto's `skey.sign(...)` on keys of any type is reported as `ANY`, not RSA/Ed25519.
+- Classifier: PyKMIP, Telethon and Autobahn still say "needs review"; JOSE call sites in
+  applications (Synapse, py-spiffe) can be classed "upgrade the library" when the protocol is
+  what blocks them.
+- All labels are still written by the same author as the tool. An outside labeler would make
+  every number here mean more.
 
 ## [0.1.1] - 2026-12-08
 
@@ -131,6 +165,7 @@ First public release.
 - Classifying the migration is the weak part: 42% right on four unseen repositories. Treat
   the class as a suggestion to check. See the README and `docs/LIMITATIONS.md`.
 
-[Unreleased]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Ashishkaus04/PQC-Sentinel/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Ashishkaus04/PQC-Sentinel/releases/tag/v0.1.0
