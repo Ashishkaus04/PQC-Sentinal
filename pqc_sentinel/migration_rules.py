@@ -164,6 +164,8 @@ LIBRARY_ALIASES = {
 }
 # Round 10: operation pairs whose both halves in one file mean the code consumes what it produces.
 LOOP_PAIRS = (("sign", "verify"), ("encrypt", "decrypt"))
+# Round 12: what consumes what an operation produces (for "the other side is in this repo").
+CONSUMER_OPS = {"sign": ("verify",), "keygen": ("verify", "encrypt")}
 
 # Libraries whose calls are raw primitives: the project itself picked the algorithm.
 PRIMITIVE_LIBS = {
@@ -453,14 +455,14 @@ RULES = [
      "class": "blocked_protocol", "ready": False, "confidence": "medium", "facts": ["x509_mldsa", "webpki"],
      "fix": "Verifies certificates or signatures that others issued; the issuers pick the key type. Keep "
             "accepting classical keys, and accept ML-DSA (RFC 9881, cryptography>=49) as issuers adopt it."},
-    # Round 11: a project that describes itself as a system or tool (not a library, implementation,
-    # client or protocol) and builds certificates here runs its own CA for its own components
-    # (Keylime's CA for agents and verifiers, Salt's tls/x509 modules). Issuing is its call.
+    # Round 11/12: a project that owns its formats (Attributor.own_system: ships its own programs, no
+    # wire-format schema, description doesn't veto) and builds certificates here runs its own CA for
+    # its own components (Keylime's CA for agents and verifiers, Salt's tls/x509 modules).
     {"id": "own-system-ca", "when": {"own_system": True, "spec_status": ["depends"], "library_kind": "primitive",
                                      "context": ["x509_issuer"], "operation_in": ["sign", "keygen", "load"],
                                      "algorithm_not_in": KEX_ALGS},
      "class": "change_code", "ready": True, "confidence": "medium", "facts": ["pyca_pq", "x509_mldsa"],
-     "fix": "This project ({own}) issues these certificates for its own components. Issue ML-DSA-65 "
+     "fix": "This project ships {own} and no wire-format schema, and issues these certificates for its own components. Issue ML-DSA-65 "
             "certificates with cryptography>=49 once every component that verifies them runs a TLS/X.509 "
             "stack that accepts ML-DSA (RFC 9881; OpenSSL>=3.5)."},
     # "depends" is the weakest verdict, so the hand rules above get to decide first.
@@ -504,16 +506,23 @@ RULES = [
     # labeling guide's "own protocol": the project defines the format and ships producer and consumer.
     # The round 10 closed-loop signal alone was wrong on py-libp2p, HAP-python, the AWS Encryption SDK
     # and asyncssh; all four describe themselves as implementations/libraries, so this does not fire.
+    # Round 12 (2026-12-09): own_system is now code evidence. The project ships two or more programs
+    # of its own and holds no wire-format schema; the description can only veto. HAP-python, the
+    # Encryption SDK, asyncssh, nkeys and Telethon ship no programs; py-libp2p, Autobahn and Telethon
+    # carry .proto/.fbs/.tl schemas. Produce-only code also needs its consumer (verify/encrypt) in the
+    # same project: a key made for an outside party (cloud-init's Azure transport cert) has none.
     {"id": "own-protocol", "when": {"own_system": True, "library_kind": "primitive", "spec_status": [None],
                                     "closed_loop": True},
      "class": "change_code", "ready": True, "confidence": "medium", "facts": ["pyca_pq", "pycryptodome_pq"],
-     "fix": "This project ({own}) both creates and checks these signatures/ciphertexts ({loop}) and nothing "
-            "names an outside protocol: you control both ends. Move to ML-DSA-65 / hybrid X25519+ML-KEM-768 "
+     "fix": "This project ships {own} and no wire-format schema, this file both creates and checks these "
+            "signatures/ciphertexts ({loop}), and nothing names an outside protocol: you control both ends. Move to ML-DSA-65 / hybrid X25519+ML-KEM-768 "
             "(cryptography>=48) behind a version flag so old and new components can talk during the rollout."},
     {"id": "own-protocol-produce", "when": {"own_system": True, "library_kind": "primitive", "spec_status": [None],
-                                            "operation_in": ["sign", "keygen"], "algorithm_not_in": KEX_ALGS},
+                                            "operation_in": ["sign", "keygen"], "algorithm_not_in": KEX_ALGS,
+                                            "consumer_in_repo": True},
      "class": "change_code", "ready": True, "confidence": "low", "facts": ["pyca_pq", "pycryptodome_pq"],
-     "fix": "This project ({own}) creates these keys/signatures and nothing names an outside protocol. Switch "
+     "fix": "This project ships {own} and no wire-format schema, creates these keys/signatures here and "
+            "consumes them elsewhere in the repo ({consumer}), and nothing names an outside protocol. Switch "
             "to ML-DSA-65 (cryptography>=48); whatever verifies them must accept ML-DSA too."},
     {"id": "no-protocol-evidence-closed-loop", "when": {"closed_loop": True, "library_kind": "primitive",
                                                         "spec_status": [None]},

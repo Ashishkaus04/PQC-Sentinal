@@ -17,6 +17,7 @@ into a class; see migration_rules.RULES ("spec-*" and "interop-unknown").
 
 import ast
 import configparser
+import os
 import re
 try:
     import tomllib
@@ -445,33 +446,49 @@ class Attributor:
             pass
         return "\n".join(out)
 
-    # ---- round 11: does the project describe itself as a system/tool rather than a library?
+    # ---- round 12: does the project own the formats its crypto produces? Code evidence first.
     def own_system(self, path) -> str:
-        """Positive evidence that the project owns the formats its crypto produces: its package
-        description calls it a system, tool, platform, application, service or automation, and does
-        not call it a library, implementation, SDK, client, bindings, framework or protocol, name an
-        ecosystem, or name a protocol family from the spec table. Salt ("remote execution and
-        configuration management system") and Keylime ("... integrity measurement system") pass;
-        py-libp2p, HAP-python, the AWS Encryption SDK, asyncssh, nkeys ("for the NATS ecosystem"),
-        Telethon ("client library"), Autobahn ("WAMP ... library"), PyKMIP ("KMIP library") and
-        mitmproxy ("SSL/TLS-capable intercepting proxy") do not. Returns the description, or ""."""
+        """Evidence that the project owns the formats its crypto produces (labeling guide: "the
+        project defines the format AND ships both ends"). Round 11 decided this from one English
+        sentence (the package description had to say "system", "tool", "service"...). Round 12
+        decides it from what the repository contains:
+
+          + it ships programs of its own: two or more console scripts / installed scripts whose
+            code lives in the project's own package (not examples, demos, tests or docs). A
+            library implementing both ends of someone else's protocol (py-libp2p, HAP-python, the
+            AWS Encryption SDK, asyncssh, nkeys, Telethon) ships none;
+          - it holds no interface definition for a wire protocol (.proto, .fbs, .tl, .asn1,
+            .capnp, .thrift, .avsc): a schema is how a format is shared with other
+            implementations (libp2p's protobufs, Autobahn's WAMP flatbuffers, Telegram's .tl);
+          - veto only: the package description, when there is one, does not call the project a
+            library, implementation, SDK, client, framework or protocol, name an ecosystem, or
+            name a protocol family from the spec table. Prose can only take the signal away.
+
+        The per-finding rules add the operation evidence (both halves in the file, or a
+        producer plus a consumer elsewhere in the project). Returns a short description of the
+        evidence, or ""."""
         root = self._project_root(path)
         if root is None:
             return ""
         if not hasattr(self, "_own"):
             self._own = {}
         if root not in self._own:
-            text = self._description(root).strip()
-            ok = bool(text) and _rx(OWN_SYSTEM_RX).search(text) and not _rx(NOT_OWN_RX).search(text)
-            if ok:
-                for fam, d in S.SPEC_FAMILIES.items():
-                    rx = [d.get("text"), d.get("draft")] + ([rf"(?i)\b{fam}\b"] if "_" not in fam else [])
-                    if any(r and _rx(r).search(text) for r in rx) or \
-                            {int(m.group(1)) for m in _rx(S.SPEC_REF_RX).finditer(text)} & set(d["rfcs"]):
-                        ok = False
-                        break
-            self._own[root] = text.splitlines()[0][:100] if ok else ""
+            self._own[root] = self._own_evidence(root)
         return self._own[root]
+
+    def _own_evidence(self, root) -> str:
+        text = self._description(root).strip()
+        if text and _rx(NOT_OWN_RX).search(text):
+            return ""
+        for fam, d in S.SPEC_FAMILIES.items():
+            rx = [d.get("text"), d.get("draft")] + ([rf"(?i)\b{fam}\b"] if "_" not in fam else [])
+            if text and (any(r and _rx(r).search(text) for r in rx) or
+                         {int(m.group(1)) for m in _rx(S.SPEC_REF_RX).finditer(text)} & set(d["rfcs"])):
+                return ""
+        progs = _programs(root)
+        if len(progs) < MIN_PROGRAMS or _wire_schemas(root):
+            return ""
+        return f"{len(progs)} programs of its own ({', '.join(progs[:3])}{', ...' if len(progs) > 3 else ''})"
 
     def _via_identity(self, path):
         root = self._project_root(path)
@@ -496,7 +513,106 @@ class Attributor:
         return self._ident[root]
 
 
-OWN_SYSTEM_RX = r"(?i)\b(system|platform|application|app|tools?|service|automation)\b"
+MIN_PROGRAMS = 2
+SCHEMA_SUFFIXES = (".proto", ".fbs", ".tl", ".asn", ".asn1", ".capnp", ".thrift", ".avsc")
+# entry points and scripts that are not the project's own programs
+NOT_PROGRAM_RX = r"(?i)(^|[._/:-])(examples?|demos?|tests?|testing|docs?|benchmarks?|samples?)([._/:-]|$)"
+# installed-style files in scripts/ or bin/ that are developer chores, not programs
+DEV_SCRIPT_RX = r"(?i)(^|[._-])(release|setup|build|bump|lint|format|ci|dev|gen|generate|update|check|audit|install)([._-]|$)"
+SKIP_DIRS = {".git", ".tox", ".nox", "node_modules", "build", "dist", ".venv", "venv", "__pycache__"}
+
+
+def _top_packages(root):
+    """Import names of the project's own top-level packages (flat or src/ layout)."""
+    out = set()
+    for base in (root, root / "src", root / "lib"):
+        try:
+            for d in base.iterdir():
+                if d.is_dir() and (d / "__init__.py").is_file():
+                    out.add(d.name)
+        except OSError:
+            pass
+    return out
+
+
+def _entry_points(root):
+    """name -> "module:func" from pyproject ([project.scripts], [project.gui-scripts],
+    [tool.poetry.scripts]), setup.cfg and setup.py console_scripts."""
+    eps = {}
+    try:
+        raw = (root / "pyproject.toml").read_text(encoding="utf-8")
+        if tomllib is not None:
+            d = tomllib.loads(raw)
+            for sec in (d.get("project", {}).get("scripts", {}), d.get("project", {}).get("gui-scripts", {}),
+                        d.get("tool", {}).get("poetry", {}).get("scripts", {})):
+                eps.update({k: v for k, v in sec.items() if isinstance(v, str)})
+        else:                # Python 3.10: read the script tables line by line
+            for m in re.finditer(r"(?ms)^\[(?:project\.(?:gui-)?scripts|tool\.poetry\.scripts)\]\s*$(.*?)(?=^\[|\Z)", raw):
+                for k, v in re.findall(r"(?m)^\s*[\"']?([\w.-]+)[\"']?\s*=\s*[\"']([^\"']+)[\"']", m.group(1)):
+                    eps[k] = v
+    except Exception:
+        pass
+    try:
+        cp = configparser.ConfigParser(interpolation=None)
+        cp.read(root / "setup.cfg", encoding="utf-8")
+        for opt in ("console_scripts", "gui_scripts"):
+            if cp.has_option("options.entry_points", opt):
+                for ln in cp.get("options.entry_points", opt).splitlines():
+                    if "=" in ln:
+                        k, v = ln.split("=", 1)
+                        eps[k.strip()] = v.strip()
+    except Exception:
+        pass
+    try:
+        t = (root / "setup.py").read_text(encoding="utf-8")
+        for m in re.finditer(r"[\"']\s*([\w.-]+)\s*=\s*([\w.]+\s*:\s*[\w.]+)\s*[\"']", t):
+            eps[m.group(1)] = m.group(2)
+    except Exception:
+        pass
+    return eps
+
+
+def _programs(root):
+    """The project's own programs: entry points whose module is in one of its own packages, plus
+    installed-style scripts (no .py suffix, Python shebang) in scripts/ or bin/ that import one of
+    its packages (Salt ships salt-master, salt-minion... that way). Examples, demos, tests, docs
+    and dev tools don't count."""
+    pkgs = _top_packages(root)
+    out = set()
+    for name, target in _entry_points(root).items():
+        mod = target.split(":")[0].strip()
+        if mod.split(".")[0] in pkgs and not _rx(NOT_PROGRAM_RX).search(name) and not _rx(NOT_PROGRAM_RX).search(mod):
+            out.add(name)
+    for sub in ("scripts", "bin"):
+        d = root / sub
+        if not d.is_dir():
+            continue
+        for f in sorted(d.iterdir()):
+            if not f.is_file() or f.suffix or _rx(NOT_PROGRAM_RX).search(f.name) or _rx(DEV_SCRIPT_RX).search(f.name):
+                continue
+            try:
+                head = f.read_text(encoding="utf-8", errors="ignore")[:4000]
+            except OSError:
+                continue
+            if head.startswith("#!") and "python" in head.splitlines()[0] and any(
+                    re.search(rf"(?m)^\s*(from|import)\s+{re.escape(p)}\b", head) for p in pkgs):
+                out.add(f.name)
+    return sorted(out)
+
+
+def _wire_schemas(root):
+    """Interface-definition files for wire formats (outside tests/examples/docs); stops at the
+    first directory that has one."""
+    found = []
+    for dp, dns, fns in os.walk(root):
+        rel = os.path.relpath(dp, root).replace(os.sep, "/")
+        dns[:] = [d for d in dns if d not in SKIP_DIRS and not _rx(NOT_PROGRAM_RX).search(d)]
+        found += [f"{rel}/{f}" for f in fns if f.endswith(SCHEMA_SUFFIXES)]
+        if found:
+            break
+    return found
+
+
 NOT_OWN_RX = (r"(?i)\b(librar(y|ies)|implementations?|implements?|bindings?|SDK|clients?|wrappers?|"
               r"framework|protocols?|compliant|specifications?|ecosystem|API)\b")
 
