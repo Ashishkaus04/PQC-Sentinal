@@ -7,6 +7,19 @@ CLI, the JSON report or the migration classes.
 
 ## [Unreleased]
 
+### Changed
+
+- Classifier: "this project owns its protocol" (rules `own-protocol`, `own-protocol-produce`,
+  `own-system-ca`) is now decided from the repository, not from the package description. The
+  project must ship two or more programs of its own (console scripts or installed scripts in its
+  own package, not examples, demos or tests) and hold no wire-format schema (`.proto`, `.fbs`,
+  `.tl`, `.asn1`, ...). The description can only veto it (library, implementation, SDK, client,
+  protocol...). `own-protocol-produce` (sign/keygen) also needs the consumer (verify/encrypt)
+  somewhere in the same project. No class changed on any ground-truth set or on 13 extra
+  whole-repository scans. With every description rewritten to "system", the old check gave 58
+  more wrong answers and the new one 5 (`ground-truth/round12/RESULTS.md`). These sets are all
+  tuned-on, so this shows no regression, not accuracy on new code.
+
 ## [0.1.2] - 2026-12-09
 
 The scanner now finds crypto in native OpenSSL calls, crypto command-line tools and a dozen more

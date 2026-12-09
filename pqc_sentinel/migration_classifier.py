@@ -96,8 +96,10 @@ class ProjectContext:
     def set_findings(self, findings):
         """Round 10: remember which operations each file runs per library, for closed_loop()."""
         self._ops = {}
+        self._project_ops = {}
         for f in findings:
             self._ops.setdefault((f.file, _canon_lib(f.library)), set()).add(f.operation)
+            self._project_ops.setdefault(self.attributor._project_root(f.file), set()).add(f.operation)
 
     def closed_loop(self, finding) -> str:
         """Both halves of an operation pair (sign + verify, encrypt + decrypt) run in the same file
@@ -107,6 +109,15 @@ class ProjectContext:
         only informs needs_review (see the rule). Returns the pairs found, or ""."""
         ops = getattr(self, "_ops", {}).get((finding.file, _canon_lib(finding.library)), set())
         return ", ".join(f"{a}+{b}" for a, b in R.LOOP_PAIRS if a in ops and b in ops)
+
+    def consumer_in_repo(self, finding) -> str:
+        """Round 12: the other side of what this finding produces runs somewhere in the same project
+        (a signature it makes is verified, a key it generates is used to verify or encrypt). A key
+        generated for an outside party (cloud-init's Azure transport certificate, which only the
+        Azure fabric encrypts to) has no consumer in the repo. Returns the ops found, or ""."""
+        want = R.CONSUMER_OPS.get(finding.operation, ())
+        ops = getattr(self, "_project_ops", {}).get(self.attributor._project_root(finding.file), set())
+        return "+".join(o for o in want if o in ops)
 
     def project(self):
         if getattr(self, "_project_cache", None) is None:
@@ -190,6 +201,8 @@ def _matches(when, *, finding, lib, kind, contexts, flags, attr=None) -> bool:
         return False
     if "own_system" in when and bool(attr.get("own_system")) != when["own_system"]:
         return False
+    if "consumer_in_repo" in when and bool(attr.get("consumer_in_repo")) != when["consumer_in_repo"]:
+        return False
     if "hybrid" in when and bool(finding.hybrid) != when["hybrid"]:
         return False
     if "context" in when and not set(when["context"]) & set(contexts):
@@ -256,7 +269,8 @@ def classify(finding, ctx: ProjectContext) -> Classification:
             "interop": _strong_interop(a),
             "unknown_dominant": a.unknown_dominant,
             "closed_loop": ctx.closed_loop(finding),
-            "own_system": ctx.attributor.own_system(finding.file)}
+            "own_system": ctx.attributor.own_system(finding.file),
+            "consumer_in_repo": ctx.consumer_in_repo(finding)}
     if a.family:
         if a.family in FAMILY_CONTEXT:
             # Round 9: a hand-rule context that only a text match turned on yields to a different
@@ -277,7 +291,8 @@ def classify(finding, ctx: ProjectContext) -> Classification:
     fam = S.SPEC_FAMILIES.get(a.family, {})
     fills = {"family": a.family or "", "conflict": a.conflict,
              "family_fix": fam.get("fix", {}).get(status, "") if isinstance(fam.get("fix"), dict) else "",
-             "interop": "; ".join(a.interop), "loop": attr["closed_loop"], "own": attr["own_system"]}
+             "interop": "; ".join(a.interop), "loop": attr["closed_loop"], "own": attr["own_system"],
+             "consumer": attr["consumer_in_repo"]}
     hit = guess = None
     for rule in R.RULES:
         if _matches(rule["when"], finding=finding, lib=lib, kind=kind, contexts=contexts, flags=flags, attr=attr):
