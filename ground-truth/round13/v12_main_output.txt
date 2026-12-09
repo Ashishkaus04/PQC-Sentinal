@@ -1,0 +1,30 @@
+ALL: n=144 correct=70 (48.6%) needs_review=43 (29.9%) wrong=31 (21.5%) precision_when_committed=69.3%
+  joserfc: n=25 correct=25 (100.0%) needs_review=0 (0.0%) wrong=0 (0.0%) precision_when_committed=100.0%
+  social-core: n=13 correct=13 (100.0%) needs_review=0 (0.0%) wrong=0 (0.0%) precision_when_committed=100.0%
+  saleor: n=7 correct=4 (57.1%) needs_review=3 (42.9%) wrong=0 (0.0%) precision_when_committed=100.0%
+  PGPy: n=31 correct=0 (0.0%) needs_review=0 (0.0%) wrong=31 (100.0%) precision_when_committed=0.0%
+  stem: n=21 correct=0 (0.0%) needs_review=21 (100.0%) wrong=0 (0.0%) precision_when_committed=0.0%
+  pyatv: n=12 correct=0 (0.0%) needs_review=12 (100.0%) wrong=0 (0.0%) precision_when_committed=0.0%
+  cursive: n=3 correct=3 (100.0%) needs_review=0 (0.0%) wrong=0 (0.0%) precision_when_committed=100.0%
+  vapid: n=8 correct=8 (100.0%) needs_review=0 (0.0%) wrong=0 (0.0%) precision_when_committed=100.0%
+  pyinfra: n=5 correct=5 (100.0%) needs_review=0 (0.0%) wrong=0 (0.0%) precision_when_committed=100.0%
+  python-gnupg: n=0
+  aioesphomeapi: n=6 correct=6 (100.0%) needs_review=0 (0.0%) wrong=0 (0.0%) precision_when_committed=100.0%
+  python-kasa: n=7 correct=0 (0.0%) needs_review=7 (100.0%) wrong=0 (0.0%) precision_when_committed=0.0%
+  eth-keys: n=6 correct=6 (100.0%) needs_review=0 (0.0%) wrong=0 (0.0%) precision_when_committed=100.0%
+  stripe-python: n=0
+label=change_code: n=51 correct=20 (39.2%) needs_review=0 (0.0%) wrong=31 (60.8%) precision_when_committed=39.2%
+label=blocked_protocol: n=76 correct=36 (47.4%) needs_review=40 (52.6%) wrong=0 (0.0%) precision_when_committed=100.0%
+label=upgrade_library: n=17 correct=14 (82.4%) needs_review=3 (17.6%) wrong=0 (0.0%) precision_when_committed=100.0%
+confusion [(('blocked_protocol', 'needs_review'), 40), (('blocked_protocol', 'blocked_protocol'), 36), (('change_code', 'blocked_protocol'), 31), (('change_code', 'change_code'), 20), (('upgrade_library', 'upgrade_library'), 14), (('upgrade_library', 'needs_review'), 3)]
+all findings classes Counter({'blocked_protocol': 75, 'needs_review': 47, 'change_code': 24, 'upgrade_library': 17}) total 163
+wrong groups:
+  31 ('PGPy', 'change_code', 'blocked_protocol', 'openpgp-own')
+needs_review groups:
+  16 ('stem', 'blocked_protocol', 'no-protocol-evidence')
+  7 ('pyatv', 'blocked_protocol', 'no-protocol-evidence-closed-loop')
+  7 ('python-kasa', 'blocked_protocol', 'no-protocol-evidence')
+  5 ('stem', 'blocked_protocol', 'no-protocol-evidence-closed-loop')
+  5 ('pyatv', 'blocked_protocol', 'no-protocol-evidence')
+  3 ('saleor', 'upgrade_library', 'spec-conflict')
+repo-averaged over 12 repos: correct 63.1% needs_review 28.6%

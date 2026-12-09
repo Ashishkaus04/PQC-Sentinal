@@ -431,6 +431,18 @@ RULES = [
      "class": "upgrade_library", "ready": False, "confidence": "low", "facts": ["openpgp_pq", "unverified_peer"],
      "fix": "The signature type is the signer's OpenPGP key. RFC 9980 (2026) adds ML-DSA/ML-KEM composites "
             "to OpenPGP; switch when the GnuPG/OpenPGP tool in use ships them and the signer has a PQ key."},
+    # Round 13: the project makes OpenPGP keys or signatures itself on primitives (PGPy): it
+    # implements the format, RFC 9980 defines PQ composites, and the key holders are its own users
+    # (LABELING_GUIDE step 4 "not outside"), so this is code work. openpgp-own used to answer
+    # blocked_protocol here and was wrong on all 31 PGPy calls in v12-fresh.
+    {"id": "openpgp-impl", "when": {"context": ["openpgp"], "library_kind": "primitive",
+                                    "openpgp_producer": True},
+     "class": "change_code", "ready": True, "confidence": "medium", "facts": ["openpgp_pq", "pyca_pq"],
+     "fix": "This project implements OpenPGP on primitives. Add the RFC 9980 composites, at least the "
+            "mandatory ML-DSA-65+Ed25519 (algorithm 30) and ML-KEM-768+X25519 (35), built from "
+            "cryptography>=48 ML-DSA/ML-KEM plus Ed25519/X25519. Keep the classical algorithms for "
+            "existing keys."},
+    # Only parses/verifies OpenPGP material that someone else's tool (GnuPG) produced.
     {"id": "openpgp-own", "when": {"context": ["openpgp"], "library_kind": "primitive"},
      "class": "blocked_protocol", "ready": False, "confidence": "medium", "facts": ["unverified_peer"],
      "fix": "Parses OpenPGP keys whose type the signer chose. Kept for existing GPG keys."},

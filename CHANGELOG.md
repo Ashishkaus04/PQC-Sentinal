@@ -9,6 +9,14 @@ CLI, the JSON report or the migration classes.
 
 ### Changed
 
+- Classifier: OpenPGP code built on primitives is now `change_code` (new rule `openpgp-impl`)
+  when the project makes OpenPGP keys or signatures itself, as PGPy does. Such a project
+  implements the format, RFC 9980 defines ML-DSA/ML-KEM composites for it, and the key holders
+  are its own users. `openpgp-own` (`blocked_protocol`) now only covers code that parses and
+  verifies material someone else's tool made, such as securesystemslib's `_gpg`. On the
+  v12-fresh set this fixes all 31 wrong answers (all PGPy): 48.6% right / 29.9% needs review /
+  21.5% wrong becomes 70.1% / 29.9% / 0%. v12-fresh is tuned-on from now on, so that number is
+  not a fresh estimate (`ground-truth/round13/RESULTS.md`).
 - Classifier: "this project owns its protocol" (rules `own-protocol`, `own-protocol-produce`,
   `own-system-ca`) is now decided from the repository, not from the package description. The
   project must ship two or more programs of its own (console scripts or installed scripts in its
