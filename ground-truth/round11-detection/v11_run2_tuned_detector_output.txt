@@ -1,0 +1,66 @@
+Overall: precision 98.6% (215 of 218 scored findings correct), recall 99.1% (213 of 215 core labels found)
+
+| Repo | Core labels | Found | Recall | Findings (scored) | False positives | Precision |
+|---|---|---|---|---|---|---|
+| jwcrypto | 26 | 26 | 100.0% | 26 | 0 | 100.0% |
+| conda-content-trust | 8 | 8 | 100.0% | 8 | 0 | 100.0% |
+| py-spiffe | 5 | 5 | 100.0% | 6 | 0 | 100.0% |
+| Telethon | 7 | 7 | 100.0% | 7 | 0 | 100.0% |
+| PyKMIP | 14 | 14 | 100.0% | 14 | 0 | 100.0% |
+| dulwich | 14 | 14 | 100.0% | 14 | 0 | 100.0% |
+| synapse | 40 | 39 | 97.5% | 39 | 0 | 100.0% |
+| keylime | 63 | 62 | 98.4% | 63 | 1 | 98.4% |
+| autobahn-python | 16 | 16 | 100.0% | 18 | 2 | 88.9% |
+| django-oauth-toolkit | 13 | 13 | 100.0% | 13 | 0 | 100.0% |
+| python-bitcoinlib | 9 | 9 | 100.0% | 10 | 0 | 100.0% |
+| itsdangerous | 0 | 0 | 0.0% | 0 | 0 | n/a |
+| pyotp | 0 | 0 | 0.0% | 0 | 0 | n/a |
+Action-needed recall (core labels excluding already_hybrid): 99.1% (213 of 215)
+Recall by migration class (core labels):
+- blocked_protocol: 125/125
+- change_code: 65/66
+- upgrade_library: 23/24
+Recall by operation (core labels):
+- load: 97/99
+- verify: 50/50
+- sign: 33/33
+- keygen: 17/17
+- key_exchange: 8/8
+- encrypt: 5/5
+- decrypt: 3/3
+Recall by algorithm (core labels):
+- ANY: 70/72
+- RSA: 46/46
+- Ed25519: 44/44
+- ECDSA: 31/31
+- X25519: 9/9
+- DH: 5/5
+- ECDH: 4/4
+- EdDSA: 2/2
+- Ed448: 2/2
+Detected but with the wrong algorithm:
+- jwcrypto-v11-001 jwcrypto/jwa.py:184 label=RSA scanner=ANY
+- jwcrypto-v11-002 jwcrypto/jwa.py:188 label=RSA scanner=ANY
+- jwcrypto-v11-003 jwcrypto/jwa.py:203 label=ECDSA scanner=ANY
+- jwcrypto-v11-004 jwcrypto/jwa.py:216 label=ECDSA scanner=ANY
+- jwcrypto-v11-008 jwcrypto/jwa.py:825 label=X25519 scanner=ANY
+- jwcrypto-v11-009 jwcrypto/jwa.py:931 label=EdDSA scanner=ANY
+- jwcrypto-v11-010 jwcrypto/jwa.py:937 label=EdDSA scanner=ANY
+- jwcrypto-v11-011 jwcrypto/jwa.py:953 label=Ed25519 scanner=ANY
+- jwcrypto-v11-012 jwcrypto/jwa.py:959 label=Ed25519 scanner=ANY
+- jwcrypto-v11-013 jwcrypto/jwa.py:974 label=Ed448 scanner=ANY
+- jwcrypto-v11-014 jwcrypto/jwa.py:980 label=Ed448 scanner=ANY
+- jwcrypto-v11-020 jwcrypto/jwk.py:977 label=ECDSA scanner=ECDH
+- jwcrypto-v11-021 jwcrypto/jwk.py:984 label=ECDSA scanner=ECDH
+- synapse-v11-037 synapse/util/manhole.py:92 label=RSA scanner=ANY
+- synapse-v11-038 synapse/util/manhole.py:95 label=RSA scanner=ANY
+- keylime-v11-012 keylime/ca_impl_openssl.py:212 label=RSA scanner=ANY
+- keylime-v11-056 keylime/dsse/x509.py:73 label=ECDSA scanner=ANY
+- django-oauth-toolkit-v11-006 oauth2_provider/oauth2_validators.py:1927 label=RSA scanner=ANY
+False positives:
+- keylime keylime/ca_impl_openssl.py:296 ANY key_loading cacert.public_key()
+- autobahn-python src/autobahn/wamp/cryptobox.py:239 X25519 encryption box.encrypt()
+- autobahn-python src/autobahn/wamp/cryptobox.py:265 X25519 decryption box.decrypt()
+Missed core labels:
+- synapse-v11-036 synapse/replication/tcp/context.py:36 ANY load (Context.use_privatekey_file)
+- keylime-v11-020 keylime/ca_util.py:245 ANY load (Certificate.public_key())

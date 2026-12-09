@@ -56,7 +56,7 @@ from pqc_sentinel.crypto_registry import (
     FALLBACK_ALG_HINTS, FALLBACK_GENERATE_RE, FALLBACK_KEY_KWARGS, FALLBACK_KEYCLASS_METHOD_RE,
     FALLBACK_KEYCTOR_RE, FALLBACK_KEYED_OP_WORDS, FALLBACK_KEYFN_RE, FALLBACK_OP_WORDS, FALLBACK_PKG_SUBSTR,
     FALLBACK_PKG_WORDS, FALLBACK_SKIP_PREFIXES, FALLBACK_SYMMETRIC_RE,
-    ARG_EVIDENCE_SOURCES, COMMAND_RUNNER_RE, NATIVE_CALLS, Effect,
+    ARG_EVIDENCE_SOURCES, COMMAND_RUNNER_RE, NATIVE_CALLS, SYMMETRIC_KWARG, Effect,
 )
 import builtins as _builtins
 import sys as _sys
@@ -187,6 +187,8 @@ def pq_prefix_type(path: str):
 
 EMPTY = frozenset()
 MAX_SET = 24           # cap on abstract-value set size (keeps the fixed point cheap)
+MAX_STR_SET = 24       # cap on the string constants within a set
+MAX_FAMILY_SET = 64    # cap on instances/classes of one class family (see _FAMILY)
 MAX_ITERATIONS = 10
 
 # Directories never worth scanning: virtualenvs, caches, build output, VCS metadata.
@@ -405,7 +407,53 @@ def _vkey(x):
     return ("S", type(x).__name__, str(x))
 
 
+def _namedtuple_fields(node):
+    """Field names of `namedtuple("N", "a b")` / `namedtuple("N", ["a", "b"])`, if literal."""
+    spec = node.args[1] if len(node.args) > 1 else next(
+        (k.value for k in node.keywords if k.arg in ("field_names", "fields")), None)
+    if isinstance(spec, ast.Constant) and isinstance(spec.value, str):
+        names = spec.value.replace(",", " ").split()
+    elif isinstance(spec, (ast.List, ast.Tuple)) and all(
+            isinstance(e, ast.Constant) and isinstance(e.value, str) for e in spec.elts):
+        names = [e.value for e in spec.elts]
+    else:
+        return None
+    return tuple(names[:16]) if names and all(n.isidentifier() for n in names) else None
+
+
+# Project class -> its project base classes, set while a project is analysed. A set of instances
+# or classes of one family (jwcrypto's ~45 JWA algorithm classes behind one registry dict, all
+# subclasses of a common base) may grow to MAX_FAMILY_SET, so dispatch through such a registry
+# reaches every algorithm; any other set keeps MAX_SET. A global cap that high made Twisted 60% slower.
+_FAMILY: dict = {}
+
+
+def _one_family(vals):
+    common = None
+    for v in vals:
+        bases = _FAMILY.get(v[1])
+        if not bases:
+            return False
+        common = bases if common is None else common & bases
+        if not common:
+            return False
+    return True
+
+
 def _cap(s):
+    if len(s) > MAX_SET:
+        fam = [v for v in s if v[0] in ("inst", "cls")]
+        if len(fam) > MAX_SET and _one_family(fam):
+            fam = sorted(fam, key=_vkey)[:MAX_FAMILY_SET]
+            rest = [v for v in s if v[0] not in ("inst", "cls")]
+            return frozenset(fam) | _cap(frozenset(rest))
+    if len(s) > MAX_STR_SET:
+        strs = [v for v in s if v[0] == "str"]
+        if len(strs) > MAX_STR_SET:
+            # string constants (command fragments, config names) keep the old, smaller cap so
+            # unrelated literals do not pile up in shared helpers (Salt's cmd.run argv)
+            drop = set(sorted(strs, key=_vkey)[MAX_STR_SET:])
+            s = [v for v in s if v not in drop]
     if len(s) > MAX_SET:
         # keep crypto values preferentially; they are what we report on
         s = frozenset(sorted(s, key=lambda v: (v[0] != "t", _vkey(v)))[:MAX_SET])
@@ -677,6 +725,8 @@ class Project:
             return frozenset({("ext", f"{v[1]}.{attr}")})
         if k == "mod":
             return self.module_attr(v[1], attr, depth)
+        if k == "nt":
+            return v[2][v[1].index(attr)] if attr in v[1] else EMPTY
         if k in ("inst", "cls"):
             out = set()
             for c in self.mro(v[1]):
@@ -773,13 +823,21 @@ class Project:
 
     # ---------------------------------------------------------------- running
     def analyze(self):
-        for _ in range(MAX_ITERATIONS):
-            self.changed = False
-            self._pass(emit=False)
-            if not self.changed:
-                break
-        self._pass(emit=True)
-        return self._finalize()
+        _FAMILY.clear()
+        for cq in self.classes:
+            bases = frozenset(self.mro(cq)[1:])
+            if bases:
+                _FAMILY[cq] = bases
+        try:
+            for _ in range(MAX_ITERATIONS):
+                self.changed = False
+                self._pass(emit=False)
+                if not self.changed:
+                    break
+            self._pass(emit=True)
+            return self._finalize()
+        finally:
+            _FAMILY.clear()
 
     def _pass(self, emit):
         for mod in list(self.modules.values()):
@@ -931,6 +989,14 @@ class Project:
         recv = _short(node.func.value, 200)
         tables = self._pq_table_names()
         parents = self._parents(mod)
+        # 4. inside a function or class named only for a PQ scheme (jwcrypto's `class _RawMLDSA`
+        #    whose `sign` gets a key from a generic `get_op_key()` that can return any type)
+        up = node
+        while up in parents:
+            up = parents[up]
+            if isinstance(up, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and \
+                    _PQ_NAME_RE.search(up.name) and not _CLASSICAL_NAME_RE.search(up.name):
+                return True
         derived = set()
         cur, child = node, None
         chain = []
@@ -1068,6 +1134,7 @@ def _branch_paths(root):
 
 _HYBRID_KEX_ALGS = {"X25519", "X448", "ECDH", "DH", "ANY"}
 _PQ_NAME_RE = re.compile(r"(?i)ml_?dsa|ml_?kem|slh_?dsa")
+_CLASSICAL_NAME_RE = re.compile(r"(?i)rsa|ecdsa|ecdh|ed25519|ed448|x25519|x448|eddsa|hybrid|composite")
 
 
 def _mentions(node, names):
@@ -1296,8 +1363,10 @@ class Ctx:
                     env[s.name] = frozenset({("func", qn)})
                 elif qn in self.p.classes:
                     env[s.name] = frozenset({("cls", qn)})
-        elif isinstance(s, (ast.Import, ast.ImportFrom)) and self.func is not None:
-            # function-local (lazy) imports: `import jwt` / `from sigstore.verify import Verifier`
+        elif isinstance(s, (ast.Import, ast.ImportFrom)):
+            # function-local (lazy) imports: `import jwt` / `from sigstore.verify import Verifier`;
+            # at module level this keeps an import in a `try:` joined with the `except ImportError:`
+            # fallback that rebinds the name (jwcrypto's `Ed25519PrivateKey = Unimplemented...`)
             for al in s.names:
                 if al.name == "*":
                     continue
@@ -1518,7 +1587,7 @@ class Ctx:
                 self.ev(k, env)
         for v in node.values:
             vals |= self.ev(v, env)
-        kept = frozenset(x for x in vals if x[0] in ("t", "inst", "tuple", "ext", "cls"))
+        kept = frozenset(x for x in vals if x[0] in ("t", "inst", "tuple", "ext", "cls", "nt"))
         return frozenset({("seq", kept)}) if kept else EMPTY
 
     def _children(self, node, env):
@@ -1603,7 +1672,7 @@ class Ctx:
         out = set()
         func = node.func
         if isinstance(func, ast.Attribute):
-            recv = self.ev(func.value, env)
+            recv = self._ext_base_types(self.ev(func.value, env), func.attr)
             meth = func.attr
             typed_hit = False
             for v in recv:
@@ -1683,6 +1752,8 @@ class Ctx:
                                  note="algorithm inferred from the padding/scheme argument")
             if not recv and _COMMAND_RUNNER.search(func.attr):
                 self._subprocess(func.attr, node, args, kws)
+        elif isinstance(func, ast.Name) and func.id == "super" and not node.args and "super" not in env:
+            return self._super()
         else:
             fvals = self.ev(func, env)
             out |= self.call_value(fvals, node, args, kws, env)
@@ -1692,6 +1763,26 @@ class Ctx:
             if runner and not fvals and _COMMAND_RUNNER.search(runner):
                 self._subprocess(runner, node, args, kws)
         return _cap(out)
+
+    def _ext_base_types(self, recv, meth):
+        """A project subclass of an external key class (conda-content-trust's
+        `class PrivateKey(MixinKey, Ed25519PrivateKey)`): a method the project does not define
+        is the external class's, so the instance also counts as that tracked type."""
+        extra = set()
+        for v in recv:
+            if v[0] != "inst" or self.p.attr_of(v, meth):
+                continue
+            for b in self.p.ext_bases(v[1]):
+                extra |= {("t", t, None) for t in CLASS_TYPES.get(b, ())}
+        return recv | extra if extra else recv
+
+    def _super(self):
+        """`super()` inside a method of a project class with external bases: those bases, so
+        `super().from_private_bytes(b)` resolves to the external classmethod."""
+        cq = self.func.cls if self.func is not None else None
+        if not cq:
+            return EMPTY
+        return frozenset(("ext", b) for b in self.p.ext_bases(cq))
 
     # ---------------------------------------------------------------- crypto CLIs
     def _subprocess(self, path, node, args, kws):
@@ -1868,7 +1959,19 @@ class Ctx:
             args = [self._rehome_cli(a, n, node) for a, n in zip(args, node.args)] + list(args[len(node.args):])
         for f in fvals:
             k = f[0]
-            if k == "ext":
+            if k == "ext" and f[1] in ("collections.namedtuple", "typing.NamedTuple"):
+                fields = _namedtuple_fields(node)
+                if fields:
+                    out.add(("ntdef", fields))
+            elif k == "ntdef":
+                elems = [EMPTY] * len(f[1])
+                for i, a in enumerate(args[:len(f[1])]):
+                    elems[i] = a
+                for name, a in kws.items():
+                    if name in f[1]:
+                        elems[f[1].index(name)] = a
+                out.add(("nt", f[1], tuple(_cap(e) for e in elems)))
+            elif k == "ext":
                 out |= self.call_ext(f[1], node, args, kws)
             elif k == "func":
                 self._bind(f[1], args, kws, 0)
@@ -1904,6 +2007,11 @@ class Ctx:
             # post-quantum primitive: never a finding; remember it for hybrid detection
             self._note_pq({pq}, node)
             return frozenset({("t", pq, site)})
+        if src is not None and path in SYMMETRIC_KWARG:
+            kw, rx = SYMMETRIC_KWARG[path]
+            strs = {v[1] for v in kws.get(kw, EMPTY) if v[0] == "str"}
+            if strs and len(kws.get(kw, EMPTY)) == len(strs) and all(re.search(rx, x) for x in strs):
+                return EMPTY        # symmetric key (JWK kty="oct")
         if src is not None:
             alg = src.algorithm
             first = next((r for r in src.returns if r and r != "tuple"), None)

@@ -14,7 +14,7 @@ from pathlib import Path
 
 from pqc_sentinel import migration_rules as R
 from pqc_sentinel import protocol_specs as S
-from pqc_sentinel.crypto_scanner import _cap, _vkey, scan_project
+from pqc_sentinel.crypto_scanner import MAX_SET, MAX_STR_SET, _cap, _vkey, scan_project
 from pqc_sentinel.migration_classifier import classify_findings
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,7 +85,9 @@ def test_value_sort_key_does_not_use_set_order():
     b = frozenset({("seq", frozenset({("str", "a"), ("str", "b")})), ("t", "rsa.priv", ("x.py", 1, 0))})
     assert _vkey(a) == _vkey(b)
     big = frozenset(("str", str(i)) for i in range(100))
-    assert _cap(big) == frozenset(sorted(big)[:24])
+    assert _cap(big) == frozenset(sorted(big)[:MAX_STR_SET])
+    classes = frozenset(("cls", f"m.C{i:03d}") for i in range(100))
+    assert _cap(classes) == frozenset(sorted(classes)[:MAX_SET])
 
 
 def test_report_is_the_same_for_every_hash_seed(tmp_path):
