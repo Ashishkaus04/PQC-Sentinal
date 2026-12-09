@@ -203,6 +203,8 @@ def _matches(when, *, finding, lib, kind, contexts, flags, attr=None) -> bool:
         return False
     if "consumer_in_repo" in when and bool(attr.get("consumer_in_repo")) != when["consumer_in_repo"]:
         return False
+    if "openpgp_producer" in when and bool(attr.get("openpgp_producer")) != when["openpgp_producer"]:
+        return False
     if "hybrid" in when and bool(finding.hybrid) != when["hybrid"]:
         return False
     if "context" in when and not set(when["context"]) & set(contexts):
@@ -247,30 +249,22 @@ def _strong_interop(a) -> bool:
     return any(e.startswith("algorithm table") for e in a.interop) and len(a.interop) >= 2
 
 
-def classify(finding, ctx: ProjectContext) -> Classification:
-    lib = _canon_lib(finding.library)
+def _kind(lib, finding) -> str:
     if lib in R.PRIMITIVE_LIBS:
-        kind = "primitive"
-    elif lib and getattr(finding, "evidence", "") != "fallback":
-        kind = "protocol"
-    elif lib:
-        kind = "unknown-lib"     # structural fallback: a package the registry doesn't model
-    else:
-        kind = "unknown"
+        return "primitive"
+    if lib and getattr(finding, "evidence", "") != "fallback":
+        return "protocol"
+    if lib:
+        return "unknown-lib"     # structural fallback: a package the registry doesn't model
+    return "unknown"
+
+
+def _contexts(finding, ctx: ProjectContext, lib):
+    """(contexts, weak, attribution) for a finding: file/import/text contexts, then the attributed
+    protocol family's hand-rule context."""
     weak = set()
     contexts = ctx.contexts_for(finding, weak)
-    _, flags = ctx.project()
     a = ctx.attributor.attribute(finding.file, finding.line, lib)
-    is_kex = finding.algorithm.value in R.KEX_ALGS or finding.operation in KEX_OPS
-    if "kex_scope" in contexts and finding.operation == "load":
-        is_kex = True    # round 8: a key loaded inside a key-wrap / key-agreement function is a kex key
-    status = a.status(is_kex)
-    attr = {"spec_status": status, "spec_conflict": bool(a.conflict),
-            "interop": _strong_interop(a),
-            "unknown_dominant": a.unknown_dominant,
-            "closed_loop": ctx.closed_loop(finding),
-            "own_system": ctx.attributor.own_system(finding.file),
-            "consumer_in_repo": ctx.consumer_in_repo(finding)}
     if a.family:
         if a.family in FAMILY_CONTEXT:
             # Round 9: a hand-rule context that only a text match turned on yields to a different
@@ -286,6 +280,41 @@ def classify(finding, ctx: ProjectContext) -> Classification:
             # file's own attribution when it cites the spec or uses its library, e.g. Authlib's
             # jose/rfc7518 key classes cite RFC 7517/7518; merely naming "JWK" is not enough)
             contexts = contexts + [FAMILY_CONTEXT[a.family]]
+    return contexts, weak, a
+
+
+def _openpgp_producers(findings, ctx: ProjectContext) -> set:
+    """Round 13: project roots that make OpenPGP signatures or keys themselves with primitives
+    (PGPy's key generation and signing). Such a project implements OpenPGP and can add the RFC 9980
+    PQ composites; a project that only parses and verifies signatures someone made with GnuPG
+    (securesystemslib's _gpg) waits for the signer's tool."""
+    out = set()
+    for f in findings:
+        lib = _canon_lib(f.library)
+        if f.operation not in ("sign", "keygen") or _kind(lib, f) != "primitive":
+            continue
+        root = ctx.attributor._project_root(f.file)
+        if root not in out and "openpgp" in _contexts(f, ctx, lib)[0]:
+            out.add(root)
+    return out
+
+
+def classify(finding, ctx: ProjectContext) -> Classification:
+    lib = _canon_lib(finding.library)
+    kind = _kind(lib, finding)
+    contexts, weak, a = _contexts(finding, ctx, lib)
+    _, flags = ctx.project()
+    is_kex = finding.algorithm.value in R.KEX_ALGS or finding.operation in KEX_OPS
+    if "kex_scope" in contexts and finding.operation == "load":
+        is_kex = True    # round 8: a key loaded inside a key-wrap / key-agreement function is a kex key
+    status = a.status(is_kex)
+    attr = {"spec_status": status, "spec_conflict": bool(a.conflict),
+            "interop": _strong_interop(a),
+            "unknown_dominant": a.unknown_dominant,
+            "closed_loop": ctx.closed_loop(finding),
+            "own_system": ctx.attributor.own_system(finding.file),
+            "consumer_in_repo": ctx.consumer_in_repo(finding),
+            "openpgp_producer": ctx.attributor._project_root(finding.file) in getattr(ctx, "openpgp_producers", ())}
     if attr["interop"]:
         contexts = contexts + ["interop"]
     fam = S.SPEC_FAMILIES.get(a.family, {})
@@ -319,4 +348,5 @@ def classify_findings(findings, files=()):
     `files` so project-wide signals (imports, PQ already present) see every file."""
     ctx = ProjectContext(files or sorted({f.file for f in findings}))
     ctx.set_findings(findings)
+    ctx.openpgp_producers = _openpgp_producers(findings, ctx)
     return [(f, classify(f, ctx)) for f in findings]
